@@ -279,6 +279,10 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
   <div class="card" style="margin-top:18px"><h3>Import from the old app</h3><p class="small mut">Pick the backup file you made in the old Tax Ledger (Homes → Move to the new app). Everything in it is added to this account. Running it twice won't make duplicates.</p>
   <label class="drop"><input type="file" id="imFile" accept="application/json,.json"><b>Choose backup file</b></label><div class="small" id="imMsg" role="status"></div></div>
   <div class="actions"><button class="btn" type="button" onclick="__signOut()">Sign out</button></div>
+  <div class="card" style="margin-top:18px"><h3>Your account</h3><p class="small mut"><a href="#" data-legal="terms">Terms</a> · <a href="#" data-legal="privacy">Privacy Policy</a></p>
+  <p class="small">Deleting your account permanently removes your records and uploaded files. This can't be undone. Make a CPA packet first if you need a copy.</p>
+  <label for="delTxt" class="small">Type DELETE to confirm</label><input id="delTxt" autocomplete="off">
+  <div class="actions"><button class="btn" type="button" id="delGo">Delete my account</button></div><div class="small" id="delMsg" role="status"></div></div>
 </section>
 
 <!-- ADVISOR -->
@@ -560,7 +564,33 @@ details.ed summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;a
 .rain span{position:absolute;bottom:-70px;animation:rise 1.9s ease-out forwards;opacity:0}
 @keyframes rise{0%{transform:translateY(0) rotate(-10deg);opacity:0}12%{opacity:1}100%{transform:translateY(-108vh) rotate(25deg);opacity:0}}
 </style>
+
+<div id="setup" class="imp" hidden><div class="imp-bg"></div><div class="imp-sheet" role="dialog" aria-modal="true" aria-labelledby="suH" style="max-height:92vh">
+<div class="small mut" id="suStep"></div><h2 id="suH" style="margin:4px 0 10px">Welcome to Tax Ledger</h2><div id="suBody"></div>
+<div class="actions"><button class="btn" type="button" id="suBack">Back</button><button class="btn pri" type="button" id="suNext">Next</button></div>
+<p class="small mut" style="margin-top:8px">You can change all of this later under Homes.</p></div></div>
 <div class="imp" id="imp" hidden></div>
+<div id="legal" class="imp" style="z-index:60" hidden><div class="imp-bg" data-legalx></div><div class="imp-sheet" role="dialog" aria-modal="true" style="max-height:90vh">
+<div id="legalBody"></div><div class="actions"><button class="btn pri" type="button" data-legalx>Close</button></div></div></div>
+<template id="t-terms"><h2>Terms of Use</h2><p class="small mut">Last updated December 11, 2026</p>
+<p><b>What this app is.</b> Tax Ledger helps landlords keep rental records and see estimated tax figures. It does not prepare or file tax returns, and it is not tax, legal or financial advice. Every number it shows is an estimate based on what you enter. Check anything you rely on with a qualified tax professional before you file.</p>
+<p><b>AI features.</b> Receipt reading and the advisor use artificial intelligence, which can make mistakes. Review every amount, date and category before you save it, and treat advisor answers as general information, not advice.</p>
+<p><b>Your account.</b> You are responsible for the accuracy of your records and for keeping your password private. One person per account.</p>
+<p><b>Fair use.</b> AI features have a daily limit per account. Don't use the app to break the law, to store other people's data without permission, or to overload or attack the service.</p>
+<p><b>Beta service.</b> The app is offered as a test (beta) version, as is, without warranties. Features may change, and the service may be interrupted. Keep your own copies of important records.</p>
+<p><b>Limitation of liability.</b> To the fullest extent the law allows, the operator is not liable for tax penalties, interest, lost profits or other damages that result from using the app or relying on its estimates.</p>
+<p><b>Ending your use.</b> You can delete your account at any time from Homes → Delete my account. We may suspend accounts that misuse the service.</p>
+<p><b>Changes.</b> We may update these terms and will change the date above when we do.</p></template>
+<template id="t-privacy"><h2>Privacy Policy</h2><p class="small mut">Last updated December 11, 2026</p>
+<p><b>What we collect.</b> Your email address and password (stored securely by our sign-in provider), and what you put in the app: properties, rent, expenses, mileage, hours, notes and the receipt photos and documents you upload.</p>
+<p><b>How we use it.</b> Only to run the app for you: to save your records, calculate your estimates, and read receipts or answer questions when you use the AI features. We do not sell your data and do not use it for advertising.</p>
+<p><b>Who processes it.</b> Your data is stored with Supabase (database, files and sign-in). When you use receipt reading or the advisor, the receipt image or question and the relevant ledger figures are sent to Anthropic's Claude API to produce an answer. The app itself is served by GitHub Pages.</p>
+<p><b>Who can see it.</b> Each account can only read its own records; this is enforced by the database. As the operator, we can access the database to run and repair the service, and do not look at your records except when you ask for help or the law requires it.</p>
+<p><b>Keeping and deleting.</b> Your data is kept until you delete it. Homes → Delete my account permanently deletes your account, records and uploaded files.</p>
+<p><b>Security.</b> Data is sent over encrypted connections. No system is perfectly secure, so avoid uploading documents that show full account or Social Security numbers.</p>
+<p><b>Children.</b> The app is not meant for anyone under 18.</p>
+<p><b>Changes.</b> We'll update the date above if this policy changes.</p></template>
+
 
 <style>
 #gate{position:fixed;inset:0;z-index:50;background:var(--bg,#fff);display:flex;align-items:center;justify-content:center;padding:24px}
@@ -579,13 +609,13 @@ details.ed summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;a
   <button class="btn pri" type="submit" id="gIn">Sign in</button>
   <button class="btn" type="button" id="gUp">Create an account</button>
   <div id="gateMsg" role="status"></div>
-  <p class="small mut">Estimates only, not tax advice.</p>
+  <label class="chk small" style="margin-top:14px;align-items:flex-start;font-weight:400;line-height:1.45"><input type="checkbox" id="gAgree" style="flex:0 0 22px;margin-top:1px"><span>I agree to the <a href="#" data-legal="terms" style="color:var(--accent,#ff5a2c)">Terms</a> and <a href="#" data-legal="privacy" style="color:var(--accent,#ff5a2c)">Privacy Policy</a>, and I understand this app gives estimates, not tax advice.</span></label>
 </form></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* Supabase stand-in for the three services the app used to get from Claude */
 (()=>{const URL_='https://qaahczahhuuiustpzpph.supabase.co',KEY='sb_publishable_-7Qso0PK0DGgU2cR5yu-2w_S2q49SUb';
-const sb=window.supabase.createClient(URL_,KEY);window.__sb=sb;window.__uidFn=()=>uid;
+const sb=window.supabase.createClient(URL_,KEY);window.__sb=sb;window.__sbUrl=URL_;window.__sbKey=KEY;window.__uidFn=()=>uid;
 let uid=null,ready,readyRes;ready=new Promise(r=>readyRes=r);
 const gate=()=>document.getElementById('gate'),msg=t=>{document.getElementById('gateMsg').textContent=t||''};
 function signedIn(s){uid=s.user.id;gate().hidden=true;readyRes()}
@@ -595,7 +625,7 @@ async function start(){const{data}=await sb.auth.getSession();if(data&&data.sess
   const ok=c=>{if(!c.email||c.password.length<8){msg('Enter your email and a password of at least 8 characters.');return false}return true};
   document.getElementById('gateForm').addEventListener('submit',async e=>{e.preventDefault();const c=creds();if(!ok(c))return;msg('Signing in…');
     const{data,error}=await sb.auth.signInWithPassword(c);if(error){msg(/confirm/i.test(error.message)?'Confirm your email first: open the link we sent you.':'That email and password don’t match.');return}signedIn(data.session)});
-  document.getElementById('gUp').addEventListener('click',async()=>{const c=creds();if(!ok(c))return;msg('Creating your account…');
+  document.getElementById('gUp').addEventListener('click',async()=>{const c=creds();if(!ok(c))return;if(!document.getElementById('gAgree').checked){msg('Tick the box to agree to the Terms and Privacy Policy first.');return}msg('Creating your account…');
     const{data,error}=await sb.auth.signUp(c);if(error){msg(error.message);return}
     if(data.session)signedIn(data.session);else msg('Check your email and open the confirmation link, then sign in here.')})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
@@ -827,7 +857,7 @@ function calcReturn(withRental){const st=S.profile.settings,f=st.filing==='mfj'?
   const gross=bracket(ti,FB[f]),kids=+st.kids||0,ctc=Math.min(gross,Math.max(0,kids*2200-Math.ceil(Math.max(0,agi-(f==='mfj'?400000:200000))/1000)*50));
   const tax=gross-ctc,paid=(+st.fedWithheld||0)+(+st.fedEst||0),fedRef=paid-tax;
   const wagi=base+rW.allowed,[mx,start,rate]=WSTD[f],wstd=Math.max(0,mx-Math.max(0,wagi-start)*rate),ex=700*((f==='mfj'?2:1)+kids);
-  const wti=Math.max(0,wagi-wstd-ex),wtax=bracket(wti,WB[f]),wpaid=(+st.wiWithheld||0)+(+st.wiEst||0),wiRef=wpaid-wtax;
+  const wti=Math.max(0,wagi-wstd-ex),wtax=bracket(wti,WB[f]),wpaid=(+st.wiWithheld||0)+(+st.wiEst||0),wiRef=(st.state&&st.state!=='WI')?0:wpaid-wtax;
   return{f,base,rF,rW,agi,pi,salt,itemized,ded,qbi,ti,gross,ctc,tax,paid,fedRef,wagi,wstd,ex,wti,wtax,wpaid,wiRef}}
 function projection(){const now=new Date(),TY=now.getMonth()===11?NOW_YEAR+1:NOW_YEAR,Y=NOW_YEAR,st=S.profile.settings;
   const REC=['mortgage','insurance','taxes','utilities','management','advertising','interest'];let rent=0,exp=0;
@@ -855,7 +885,7 @@ function renderSetAside(){const P=projection(),st=S.profile.settings;
 $('#setCard').addEventListener('input',e=>{const t=e.target,P=projection();const key=t.id==='sSaved'?'saved'+P.TY:t.dataset.s;if(!key)return;
   S.profile.settings[key]=t.value===''?'':+t.value;renderSetAside();saveProfile()});
 const refTxt=v=>v>=0?'Refund '+money(v):'Owe '+money(-v);
-function renderRefund(){renderSetAside();const st=S.profile.settings,a=calcReturn(true),b=calcReturn(false);
+function renderRefund(){renderSetAside();const st=S.profile.settings,a=calcReturn(true),b=calcReturn(false);{const w=$('#rWi');if(w)w.parentElement.style.display=(st.state&&st.state!=='WI')?'none':''}
   const set=(id,v)=>{const el=$(id);el.textContent=money(Math.abs(v));el.className='num '+(v>=0?'pos':'neg');el.previousElementSibling.textContent=(id==='#rFed'?'Federal':'Wisconsin')+(v>=0?' refund':' you owe')};
   const has=(+st.wages||0)+(+st.otherIncome||0)+(+st.fedWithheld||0)+(+st.wiWithheld||0)>0;
   set('#rFed',a.fedRef);set('#rWi',a.wiRef);
@@ -1211,10 +1241,9 @@ function yeItems(){ensure();const Y=S.year,done=S.profile.ye[Y]||{},E=S.entries.
   const decInt=p=>E.some(e=>e.prop===p&&e.cat==='mortgage'&&String(e.date).slice(5,7)==='12'||(e.prop===p&&e.cat==='mortgage'&&/dec/i.test(e.desc||'')));
   const r=Math.round(rate()*100);
   const L=[
-   {k:'taxH',t:'Pay the quadplex property tax bill',d:`Wisconsin bills arrive in December. Paid by Dec 31, it is a ${Y} rental deduction worth about ${r}¢ per dollar.`,auto:has('huron','taxes'),log:{prop:'huron',scope:'common',cat:'taxes',vendor:'City of Sheboygan (property tax)',desc:'Property tax, quadplex'}},
-   {k:'taxD',t:'Pay the duplex property tax bill',d:'Half is a rental deduction; your half goes on Schedule A. Check first whether escrow pays it.',auto:has('hickory','taxes'),log:{prop:'hickory',scope:'common',cat:'taxes',vendor:'Village of Cleveland (property tax)',desc:'Property tax, duplex'}},
+   ...props().map(p=>({k:'tax-'+p.id,t:'Pay the property tax bill for '+p.name,d:`Paid by Dec 31, it counts as a ${Y} deduction${N(p.ownerUnits)?' (the share for the unit you live in goes on Schedule A)':''}. Check first whether your escrow pays it.`,auto:has(p.id,'taxes'),log:{prop:p.id,scope:'common',cat:'taxes',vendor:'Property tax',desc:'Property tax, '+p.name}})),
    {k:'util',t:'Pay December utility bills before Dec 31',d:'Cash basis: a bill counts in the year you pay it. The duplex electric and gas bills due 12/18 belong in '+Y+'.'},
-   {k:'mort',t:'Make sure both December mortgage payments post',d:'December interest is deductible this year only if the payment clears by Dec 31.',auto:decInt('huron')&&decInt('hickory')},
+   {k:'mort',t:'Make sure your December mortgage payments post',d:'December interest is deductible this year only if the payment clears by Dec 31.',auto:props().every(p=>decInt(p.id))},
    {k:'rep',t:'Pay for repairs you need anyway in December',d:'A needed repair paid in December is deducted this year instead of next. Don’t pay for work that won’t start until spring just for the deduction.'},
    {k:'apt4',t:'Apt 4: know what helps this year',d:'Repairs paid now are deductible now. Improvement costs only start depreciating when the unit is ready to rent (March), so buying them early doesn’t help '+Y+'.'},
    {k:'dep',t:'Count any deposit you kept from the evicted tenant',d:'A security deposit you kept for damage or unpaid rent is rental income for the year you kept it. Log it under Rent.'},
@@ -1265,7 +1294,7 @@ const TASKS=['Repairs & maintenance','Supervising contractors','Buying materials
 function renderHours(){const L=S.hours.filter(h=>yOf(h.date)===S.year).sort((a,b)=>String(b.date).localeCompare(a.date)),tot=L.reduce((a,h)=>a+N(h.hours),0);
   const d=new Date(),doy=S.year===d.getFullYear()?Math.max(1,Math.ceil((d-new Date(S.year,0,1))/864e5)):365,pace=tot/doy*365;
   $('#hrSum').innerHTML=`<div class="big2">${tot.toFixed(1)} <span style="font-size:22px">of 250 hrs</span></div><div class="prog"><i style="width:${Math.min(100,tot/2.5).toFixed(1)}%"></i></div><div class="small mut">${tot>=250?'You’ve reached the safe harbor for '+S.year+'.':S.year===d.getFullYear()&&d.getMonth()===11&&tot<200?`Too late to reach 250 for ${S.year}. Start fresh on Jan 1: about 5 hours a week gets you there.`:`On pace for about ${Math.round(pace)} hours. You need about ${((250-tot)/Math.max(1,(365-doy)/7)).toFixed(1)} hours a week to reach 250.`} Hours from your spouse count too; hours of employees or contractors do not count unless you pay them for rental work.</div>`;
-  if(!$('#hDate').value)$('#hDate').value=today();if(!$('#hProp').options.length)$('#hProp').innerHTML=propOpts('huron');if(!$('#hTask').options.length)$('#hTask').innerHTML=TASKS.map(t=>`<option>${esc(t)}</option>`).join('');
+  if(!$('#hDate').value)$('#hDate').value=today();if(!$('#hProp').options.length)$('#hProp').innerHTML=propOpts(props()[0]&&props()[0].id);if(!$('#hTask').options.length)$('#hTask').innerHTML=TASKS.map(t=>`<option>${esc(t)}</option>`).join('');
   $('#hQuick').innerHTML=[0.5,1,2,4,8].map(h=>`<button class="btn sm" type="button" data-hq="${h}">+${h} hr</button>`).join('');
   const byT={};L.forEach(h=>byT[h.task]=(byT[h.task]||0)+N(h.hours));
   $('#hrList').innerHTML=(Object.keys(byT).length?`<div class="small mut" style="margin-bottom:6px">${esc(Object.entries(byT).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v.toFixed(1)).join(' · '))}</div>`:'')+(L.length?L.map(h=>`<div class="erow"><div class="d"><b>${esc(h.task)}</b><div class="small mut">${esc(h.date)} · ${esc(propName(h.prop))}${h.note?' · '+esc(h.note):''}</div></div><div class="a">${N(h.hours)} hr<div><button class="btn sm" type="button" data-hdel="${esc(h.id)}">Delete</button></div></div></div>`).join(''):'<p class="mut">No hours logged yet.</p>')}
@@ -1365,7 +1394,7 @@ $('#v-project').addEventListener('change',e=>{const c=e.target.closest('[data-pj
 $('#v-project').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pj=S.profile.projects.apt4;
   if(b.dataset.pjx){pj.tasks.splice(+b.dataset.pjx,1);saveProfile();renderProject()}
   else if(b.id==='pjAddT'){const v=$('#pjNew').value.trim();if(!v)return;(pj.tasks=pj.tasks||[]).push({t:v,d:false});$('#pjNew').value='';saveProfile();renderProject()}
-  else if(b.id==='pjAddE'){location.hash='add';S.kind='expense';resetForm();$('#fProp').value='huron';$('#fScope').value='rental';$('#fProject').value='apt4';$('#fDesc').value='Apt 4: ';$('#fDesc').focus()}});
+  else if(b.id==='pjAddE'){location.hash='add';S.kind='expense';resetForm();$('#fProp').value=(S.profile.projects.apt4&&S.profile.projects.apt4.prop)||(props()[0]&&props()[0].id)||'general';$('#fScope').value='rental';$('#fProject').value='apt4';$('#fDesc').value='Apt 4: ';$('#fDesc').focus()}});
 
 /* ---------- tenant files ---------- */
 const FKINDS=['Lease','Move-in photos','Move-out photos','Deposit receipt','Notice / eviction','Inspection','ID / application','Other'];
@@ -1415,7 +1444,7 @@ S.pdK='huron';S.pd=structuredClone(PD0);
 function amort(bal,r,pay,extra,months){let i=0,int=0;for(;i<months&&bal>0.005;i++){const ii=bal*r;int+=ii;bal=Math.max(0,bal-(pay+extra-ii))}return{bal,int,m:i}}
 function renderPaydown(){const d=S.pd[S.pdK],f=(k,l,ph='')=>`<div><label for="pd-${k}">${l}</label><input id="pd-${k}" data-pdf="${k}" type="number" inputmode="decimal" value="${esc(d[k]??'')}" placeholder="${esc(ph)}"></div>`;
   $$('#pdPick button').forEach(b=>b.classList.toggle('on',b.dataset.pd===S.pdK));
-  if(!$('#pdForm').contains(document.activeElement))$('#pdForm').innerHTML=`<div class="grid2">${f('bal','Loan balance $')}${f('rateP','Interest rate %')}${f('pay','Principal + interest $/mo','from your statement')}${f('extra','Extra you could pay $/mo')}${f('ret','Return if invested instead %')}${f('yrs','Compare over (years)')}</div><p class="small mut" style="margin:8px 0 0">Starting balances are from your latest statements. ${S.pdK==='hickory'?'Enter the principal + interest (not the escrow part) from your mortgage statement.':''}</p>`;
+  if(!$('#pdForm').contains(document.activeElement))$('#pdForm').innerHTML=`<div class="grid2">${f('bal','Loan balance $')}${f('rateP','Interest rate %')}${f('pay','Principal + interest $/mo','from your statement')}${f('extra','Extra you could pay $/mo')}${f('ret','Return if invested instead %')}${f('yrs','Compare over (years)')}</div><p class="small mut" style="margin:8px 0 0">Starting balances are from your latest statements. Enter the principal + interest (not the escrow part) from your mortgage statement.</p>`;
   const r=N(d.rateP)/1200,pay=N(d.pay),ex=N(d.extra),H=Math.round(N(d.yrs)*12),fr=(+S.profile.settings.fedRate||0)/100,wr=(+S.profile.settings.wiRate||0)/100;
   if(!N(d.bal)||!pay||pay<=N(d.bal)*r){$('#pdOut').innerHTML='<p class="mut">Enter the balance, rate and a monthly payment bigger than the interest.</p>';return}
   const a=amort(N(d.bal),r,pay,0,1200),b=amort(N(d.bal),r,pay,ex,1200),aH=amort(N(d.bal),r,pay,0,H),bH=amort(N(d.bal),r,pay,ex,H);
@@ -1424,7 +1453,7 @@ function renderPaydown(){const d=S.pd[S.pdK],f=(k,l,ph='')=>`<div><label for="pd
   const win=fv>equity;
   $('#pdOut').innerHTML=`<div class="small mut">After ${esc(d.yrs)} years, ${esc(money(ex))}/mo is worth</div><div class="rgrid"><div><span class="small mut">Paid on the loan</span><div class="num" style="font-size:34px">${esc(money(equity))}</div></div><div><span class="small mut">Invested at ${esc(d.ret)}%</span><div class="num" style="font-size:34px">${esc(money(fv))}</div></div></div>
    ${row('Interest saved over the loan',esc(money(intSaved)),'pos')}${row('Paid off',yrsEarly>0?yrsEarly.toFixed(1)+' years sooner':'—')}${row('Your real interest rate after the tax deduction',afterRate.toFixed(2)+'%')}
-   <p class="small" style="margin:10px 0 0">${win?`Investing comes out ahead by about ${esc(money(fv-equity))}, but only if you actually earn ${esc(d.ret)}% a year. Paying the loan is a guaranteed ${afterRate.toFixed(2)}% after tax.`:`Paying down the loan comes out ahead by about ${esc(money(equity-fv))}. It's a guaranteed ${afterRate.toFixed(2)}% return after tax.`} ${S.pdK==='huron'?'On the quadplex, extra payments also get you to 80% loan-to-value sooner, so you can ask to drop the PMI ($334.88/mo).':''}</p>
+   <p class="small" style="margin:10px 0 0">${win?`Investing comes out ahead by about ${esc(money(fv-equity))}, but only if you actually earn ${esc(d.ret)}% a year. Paying the loan is a guaranteed ${afterRate.toFixed(2)}% after tax.`:`Paying down the loan comes out ahead by about ${esc(money(equity-fv))}. It's a guaranteed ${afterRate.toFixed(2)}% return after tax.`} If you pay PMI, extra payments also reach 80% loan-to-value sooner, so you can ask your lender to drop it.</p>
    <p class="small mut">Investment growth is shown before tax on the gains. Keep a cash reserve for repairs and vacancies before paying extra on any loan.</p>`}
 $('#pdPick').addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;S.pdK=b.dataset.pd;$('#pdForm').innerHTML='';renderPaydown()});
 $('#v-paydown').addEventListener('input',e=>{const t=e.target;if(!t.dataset.pdf)return;S.pd[S.pdK][t.dataset.pdf]=t.value===''?'':+t.value;renderPaydown()});
@@ -1494,7 +1523,7 @@ $('#pkPrint').addEventListener('click',()=>{try{window.print()}catch(x){toast('P
 $('#pkCopy').addEventListener('click',()=>copy($('#packet').innerText,'Packet copied'));
 
 /* ---------- routing hooks ---------- */
-function renderTool(v){v=v||location.hash.slice(1);const sec=document.getElementById('v-'+v),op=sec?[...sec.querySelectorAll('details.ed')].map(d=>d.open):[];try{({tools:renderHub,yearend:renderYE,trips:renderTrips,hours:renderHours,rent:renderRent,bills:renderBills,project:renderProject,tenants:renderTenants,deal:renderDeal,paydown:renderPaydown,f1098:renderF1098,packet:renderPacket,repair:()=>{if(!$('#rpProp').options.length)$('#rpProp').innerHTML=propOpts('huron')}}[v]||(()=>{}))()}catch(x){console.warn(x)}if(sec)[...sec.querySelectorAll('details.ed')].forEach((d,i)=>{if(op[i])d.open=true})}
+function renderTool(v){v=v||location.hash.slice(1);const sec=document.getElementById('v-'+v),op=sec?[...sec.querySelectorAll('details.ed')].map(d=>d.open):[];try{({tools:renderHub,yearend:renderYE,trips:renderTrips,hours:renderHours,rent:renderRent,bills:renderBills,project:renderProject,tenants:renderTenants,deal:renderDeal,paydown:renderPaydown,f1098:renderF1098,packet:renderPacket,repair:()=>{if(!$('#rpProp').options.length)$('#rpProp').innerHTML=propOpts(props()[0]&&props()[0].id)}}[v]||(()=>{}))()}catch(x){console.warn(x)}if(sec)[...sec.querySelectorAll('details.ed')].forEach((d,i)=>{if(op[i])d.open=true})}
 
 
 /* ---------- import a backup from the old app ---------- */
@@ -1512,6 +1541,49 @@ $('#imFile').addEventListener('change',async ev=>{const f=ev.target.files&&ev.ta
     m.textContent=`Done. ${count} entries here (${want} in the backup), ${ids.length-bad} receipts uploaded${bad?`, ${bad} failed`:''}. Backup expense total: ${money(sum,2)}. Reloading…`;
     setTimeout(()=>location.reload(),3500)}
   catch(x){m.textContent='Import stopped: '+(x&&x.message||x)+'. Nothing is lost; you can run it again.'}});
+
+/* ---------- legal pages ---------- */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-legal]');if(a){e.preventDefault();$('#legalBody').innerHTML=$('#t-'+a.dataset.legal).innerHTML;$('#legal').hidden=false;return}
+  if(e.target.closest('[data-legalx]'))$('#legal').hidden=true});
+/* ---------- delete account ---------- */
+$('#delGo').addEventListener('click',async()=>{const m=$('#delMsg');if($('#delTxt').value.trim()!=='DELETE'){m.textContent='Type DELETE in the box first.';return}
+  const b=$('#delGo');b.disabled=true;m.textContent='Deleting…';
+  try{const sb=window.__sb,{data:{session}}=await sb.auth.getSession();
+    const r=await fetch(window.__sbUrl+'/functions/v1/delete-account',{method:'POST',headers:{'Content-Type':'application/json',apikey:window.__sbKey,Authorization:'Bearer '+session.access_token},body:'{}'});
+    if(!r.ok)throw new Error('error '+r.status);m.textContent='Your account and data are deleted.';try{localStorage.clear()}catch(x){}await sb.auth.signOut();setTimeout(()=>location.reload(),1500)}
+  catch(x){m.textContent='Couldn’t delete right now ('+(x.message||x)+'). Try again later.';b.disabled=false}});
+/* ---------- first-time setup ---------- */
+const SU={i:0,d:{state:'WI',filing:'single',name:'',address:'',price:'',bought:'',landPct:20,units:2,ownerUnits:0,rents:[]}};
+const STATES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+function suRender(){const d=SU.d,i=SU.i,inp=(k,l,t='text',ph='')=>`<label for="su-${k}">${l}</label><input id="su-${k}" data-su="${k}" type="${t}" ${t==='number'?'inputmode="decimal"':''} value="${esc(d[k]??'')}" placeholder="${esc(ph)}">`;
+  $('#suStep').textContent=`Step ${i+1} of 3`;$('#suBack').style.visibility=i?'visible':'hidden';$('#suNext').textContent=i===2?'Finish':'Next';
+  if(i===0){$('#suH').textContent='Welcome to Tax Ledger';$('#suBody').innerHTML=`<p class="small">Three quick questions so your numbers fit you.</p>
+    <label for="su-state">State you file in</label><select id="su-state" data-su="state">${STATES.map(x=>`<option${x===d.state?' selected':''}>${x}</option>`).join('')}</select>
+    <p class="small mut">${d.state==='WI'?'Wisconsin gets full state estimates.':'State estimates are Wisconsin-only for now; you’ll see federal numbers.'}</p>
+    <label for="su-filing">Filing status</label><select id="su-filing" data-su="filing"><option value="single"${d.filing==='single'?' selected':''}>Single</option><option value="mfj"${d.filing==='mfj'?' selected':''}>Married filing jointly</option></select>`}
+  else if(i===1){$('#suH').textContent='Your first rental property';$('#suBody').innerHTML=inp('name','Nickname','text','Oak St duplex')+inp('address','Address','text','Street, city, state ZIP')+
+    `<div class="grid2"><div>${inp('price','Purchase price ($)','number')}</div><div>${inp('bought','First rented (date)','date')}</div><div>${inp('landPct','Land share (%)','number')}</div></div>
+    <label>Property type</label><div class="seg" id="suType" style="flex-wrap:wrap">${[[1,'Single-family'],[2,'Duplex'],[3,'Triplex'],[4,'Quadplex'],[5,'5+']].map(([n,l])=>`<button type="button" data-sut="${n}" class="${(n<5?N(d.units)===n:N(d.units)>=5)?'on':''}">${l}</button>`).join('')}</div>
+    ${N(d.units)>=5?inp('units','How many units?','number'):''}
+    <label class="chk"><input type="checkbox" data-su="ownerUnits" ${N(d.ownerUnits)?'checked':''}> I live in one of the units</label><p class="small mut">Land isn’t depreciated. 20% is a common starting guess; your county assessor’s land value is better.</p>`}
+  else{const n=Math.max(1,Math.min(20,N(d.units)||1)),rented=n-(N(d.ownerUnits)?1:0);$('#suH').textContent='Rent for each unit';
+    $('#suBody').innerHTML=rented?Array.from({length:rented},(_,k)=>`<label for="su-r${k}">Unit ${k+1} rent ($/month)</label><input id="su-r${k}" data-sur="${k}" type="number" inputmode="decimal" value="${esc(d.rents[k]??'')}">`).join(''):'<p class="small">No rented units yet. You can add them later under Tools → Rent tracker.</p>'}}
+$('#setup').addEventListener('input',e=>{const t=e.target;if(t.dataset.su){SU.d[t.dataset.su]=t.type==='checkbox'?(t.checked?1:0):t.value;if(t.dataset.su==='state')suRender()}if(t.dataset.sur)SU.d.rents[+t.dataset.sur]=t.value});
+$('#setup').addEventListener('change',e=>{if(e.target.dataset.su==='ownerUnits'||e.target.dataset.su==='state')suRender()});
+$('#setup').addEventListener('click',e=>{const b=e.target.closest('[data-sut]');if(!b)return;const n=+b.dataset.sut;SU.d.units=n<5?n:Math.max(5,N(SU.d.units));suRender();if(n===5){const u=$('#su-units');u&&u.focus()}});
+$('#suBack').addEventListener('click',()=>{if(SU.i){SU.i--;suRender()}});
+$('#suNext').addEventListener('click',()=>{const d=SU.d;if(SU.i===1&&!d.name.trim()){toast('Give the property a nickname');return}
+  if(SU.i<2){SU.i++;suRender();return}
+  const n=Math.max(1,Math.min(20,N(d.units)||1)),own=N(d.ownerUnits)?1:0,p=S.profile;
+  p.properties=[{id:'p1',name:d.name.trim(),address:d.address.trim(),units:n,ownerUnits:own,rentalPctOverride:'',price:N(d.price)||'',closing:'',landPct:N(d.landPct),inService:d.bought||'',marketValue:'',pub:''}];
+  p.units=Array.from({length:n-own},(_,k)=>({id:'u'+(k+1),prop:'p1',name:'Unit '+(k+1),tenant:'',rent:N(d.rents[k])||'',due:1,late:'',deposit:'',match:'Unit '+(k+1)}));
+  p.settings=Object.assign({},p.settings,{state:d.state,filing:d.filing});if(d.state!=='WI')p.settings.wiRate=0;
+  if(p.projects&&p.projects.apt4)p.projects.apt4.prop='p1';p.onboarded=true;saveProfile();$('#setup').hidden=true;renderAll();toast('All set. Snap your first receipt with +');location.hash='home'});
+let suChecked=false;
+function maybeSetup(){if(suChecked||!S.loaded)return;suChecked=true;const p=S.profile;
+  if(p.onboarded||S.entries.length||(p.properties||[]).some(x=>N(x.price)))return; // existing users skip
+  SU.d.state=(p.settings&&p.settings.state)||'WI';suRender();$('#setup').hidden=false}
+setInterval(maybeSetup,1500);
 /* ---------- boot ---------- */
 fillSelects();setKind('expense');resetForm();route();renderAll();renderChat();
 (async()=>{let to=setTimeout(()=>{if(S.mode==='connecting')setMode('connecting','Still connecting to your saved ledger…')},10000);
