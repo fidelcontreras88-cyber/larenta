@@ -224,6 +224,8 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.45}
 .msg .when{display:block;font-size:11.5px;color:var(--dim);margin-top:4px}
 .msg img{border-radius:12px;margin-top:8px;max-height:240px}
 .msg .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.who{font-size:12px;font-weight:700;color:var(--gold);margin:6px 0 -4px 38px;letter-spacing:.01em}.who.me{align-self:flex-end;margin:6px 4px -4px 0;color:var(--mut)}
+.msgrow{display:flex;gap:8px;align-items:flex-end}
 .day{align-self:center;font-size:12px;color:var(--dim);font-weight:650;margin:6px 0}
 .composer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));width:100%;max-width:480px;z-index:19;padding:10px 12px;background:linear-gradient(rgba(10,18,32,0),var(--bg) 30%);display:flex;gap:8px;align-items:flex-end}
 .composer .in{min-height:48px;max-height:140px;border-radius:24px;padding:12px 16px;resize:none}
@@ -401,7 +403,7 @@ const I = (n, s = 20, w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 
 const H = {
   sb: null, user: null, ready: false, none: false,
   units: [], unit: null, prop: null, mates: [], items: [], board: [], counts: [], mine: [],
-  wx: null, nws: [], look: store.get('look', 'auto'), urls: {}, ai: null, chat: [], install: null,
+  wx: null, nws: [], look: store.get('look', 'auto'), urls: {}, ai: null, chat: [], install: null, faces: {}, closed: false,
 };
 const U = () => (H.unit && H.unit.snap) || {};
 const P = () => (H.prop && H.prop.snap) || {};
@@ -417,18 +419,22 @@ const live = {
   async session() { const { data } = await H.sb.auth.getSession(); return data.session; },
   async load() {
     const me = H.user.id;
-    const { data: mem, error: e1 } = await H.sb.from('hub_members').select('unit_id,user_id,name,email,joined_at,seen_at');
+    let { data: mem, error: e1 } = await H.sb.from('hub_members').select('unit_id,user_id,name,email,joined_at,seen_at,photo,show_photo');
+    if (e1 && /photo/.test(e1.message || '')) ({ data: mem, error: e1 } = await H.sb.from('hub_members').select('unit_id,user_id,name,email,joined_at,seen_at'));
     if (e1) throw e1;
     const mine = (mem || []).filter(m => m.user_id === me);
     if (!mine.length) { H.none = true; return; }
     H.none = false;
-    const { data: units, error: e2 } = await H.sb.from('hub_units').select('id,prop_id,snap,updated_at').in('id', mine.map(m => m.unit_id));
+    let { data: units, error: e2 } = await H.sb.from('hub_units').select('id,prop_id,snap,updated_at,archived_at').in('id', mine.map(m => m.unit_id));
+    if (e2 && /archived/.test(e2.message || '')) ({ data: units, error: e2 } = await H.sb.from('hub_units').select('id,prop_id,snap,updated_at').in('id', mine.map(m => m.unit_id)));
     if (e2) throw e2;
-    H.units = units || [];
+    H.units = (units || []).sort((a, b) => (!!a.archived_at - !!b.archived_at) || String(b.updated_at).localeCompare(String(a.updated_at)));
     const want = store.get('unit', null);
-    H.unit = H.units.find(u => u.id === want) || H.units[0];
+    H.unit = H.units.find(u => u.id === want && !u.archived_at) || H.units[0];
     if (!H.unit) { H.none = true; return; }
+    H.closed = !!H.unit.archived_at;
     H.mates = (mem || []).filter(m => m.unit_id === H.unit.id);
+    if (H.closed) { H.prop = null; H.board = []; H.counts = []; H.mine = []; H.faces = {}; const it = await H.sb.from('hub_items').select('*').eq('unit_id', H.unit.id).order('created_at', { ascending: false }).limit(400); H.items = it.data || []; return; }
     const [pr, it, bd, ct, rx] = await Promise.all([
       H.sb.from('hub_props').select('id,snap,board_on,updated_at').eq('id', H.unit.prop_id).maybeSingle(),
       H.sb.from('hub_items').select('*').eq('unit_id', H.unit.id).order('created_at', { ascending: false }).limit(400),
@@ -437,7 +443,10 @@ const live = {
       H.sb.from('hub_reacts').select('board_id,kind,choice'),
     ]);
     H.prop = pr.data || null; H.items = it.data || []; H.board = bd.data || []; H.counts = ct.data || []; H.mine = rx.data || [];
+    H.faces = {}; try { const { data } = await H.sb.rpc('hub_faces', { p: H.unit.prop_id }); (data || []).forEach(f => { H.faces[f.user_id] = f.photo; }); } catch (e) {}
   },
+  removeFile(p) { if (p && !/^(demo|local):/.test(p)) H.sb.storage.from('hub').remove([p]).catch(() => {}); },
+  async setPhoto(patch) { const { error } = await H.sb.from('hub_members').update(patch).eq('unit_id', H.unit.id).eq('user_id', H.user.id); if (error) throw error; Object.assign(H.mates.find(x => x.user_id === H.user.id) || {}, patch); },
   async addItem(kind, data) {
     const { data: row, error } = await H.sb.from('hub_items').insert({ unit_id: H.unit.id, kind, data }).select().single();
     if (error) throw error; H.items.unshift(row); return row;
@@ -491,8 +500,10 @@ const live = {
 /* ============ data: demo (sample home, nothing leaves the phone) ============ */
 const DEMO_SVG = {
   shovel: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a55"/><stop offset="1" stop-color="#1d2a42"/></linearGradient><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2c22"/><stop offset="1" stop-color="#2a1f18"/></linearGradient><radialGradient id="l" cx=".3" cy=".1" r=".9"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient></defs><rect width="400" height="300" fill="url(#w)"/><rect width="400" height="300" fill="url(#l)"/><rect y="236" width="400" height="64" fill="url(#f)"/><rect x="40" y="96" width="170" height="10" rx="3" fill="#8b6a48"/><rect x="48" y="104" width="8" height="18" fill="#6e5238"/><rect x="194" y="104" width="8" height="18" fill="#6e5238"/><rect x="66" y="60" width="122" height="36" rx="6" fill="#f2c230"/><rect x="66" y="80" width="122" height="16" rx="4" fill="#1a1a1a"/><rect x="78" y="46" width="40" height="22" rx="4" fill="#1d1d1d"/><rect x="132" y="46" width="40" height="22" rx="4" fill="#1d1d1d"/><rect x="84" y="40" width="28" height="8" rx="2" fill="#f2c230"/><rect x="138" y="40" width="28" height="8" rx="2" fill="#f2c230"/><circle cx="176" cy="88" r="3.5" fill="#5EE6B0"/><path d="M96 128 L132 232" stroke="#cfd7e4" stroke-width="9" stroke-linecap="round"/><rect x="82" y="120" width="30" height="13" rx="6" fill="#f2c230"/><path d="M110 214 L176 198 L186 238 L118 250 Z" fill="#f2c230"/><path d="M110 214 L176 198 L180 214 L114 228 Z" fill="#1d1d1d" opacity=".35"/><path d="M250 150 h104 l-10 92 h-84 z" fill="#3f78c4"/><rect x="242" y="138" width="120" height="18" rx="6" fill="#6f9fdb"/><text x="302" y="204" font-family="Arial" font-size="22" font-weight="700" fill="#e8f1fb" text-anchor="middle">SALT</text><circle cx="280" cy="176" r="3" fill="#e8f1fb"/><circle cx="318" cy="170" r="3" fill="#e8f1fb"/><circle cx="296" cy="222" r="3" fill="#e8f1fb"/><circle cx="330" cy="228" r="3" fill="#e8f1fb"/><rect x="240" y="130" width="126" height="4" rx="2" fill="#000" opacity=".15"/></svg>`,
-  bill: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#f7f5ef"/><rect x="0" y="0" width="300" height="54" fill="#2c5aa0"/><text x="22" y="34" font-family="Arial" font-size="20" font-weight="700" fill="#fff">City Power &amp; Light</text><text x="22" y="92" font-family="Arial" font-size="13" fill="#555">Service: 402 Maple Ave · Unit 2</text><text x="22" y="114" font-family="Arial" font-size="13" fill="#555">Billing period: Nov 14 – Dec 13</text><rect x="22" y="136" width="256" height="1" fill="#ccc"/><text x="22" y="168" font-family="Arial" font-size="14" fill="#333">Electric usage</text><text x="278" y="168" font-family="Arial" font-size="14" fill="#333" text-anchor="end">1,712 kWh</text><text x="22" y="196" font-family="Arial" font-size="14" fill="#333">Delivery + supply</text><text x="278" y="196" font-family="Arial" font-size="14" fill="#333" text-anchor="end">$302.40</text><text x="22" y="224" font-family="Arial" font-size="14" fill="#333">Taxes and fees</text><text x="278" y="224" font-family="Arial" font-size="14" fill="#333" text-anchor="end">$17.60</text><rect x="22" y="244" width="256" height="1" fill="#ccc"/><text x="22" y="280" font-family="Arial" font-size="16" font-weight="700" fill="#111">Amount due</text><text x="278" y="280" font-family="Arial" font-size="22" font-weight="700" fill="#111" text-anchor="end">$320.00</text><g fill="#2c5aa0" opacity=".85"><rect x="30" y="340" width="18" height="30"/><rect x="58" y="332" width="18" height="38"/><rect x="86" y="344" width="18" height="26"/><rect x="114" y="336" width="18" height="34"/><rect x="142" y="320" width="18" height="50"/><rect x="170" y="300" width="18" height="70" fill="#d8893a"/></g><text x="22" y="392" font-family="Arial" font-size="10" fill="#888">Usage, last 6 months</text></svg>`,
+  bill: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#f7f5ef"/><rect x="0" y="0" width="300" height="54" fill="#2c5aa0"/><text x="22" y="34" font-family="Arial" font-size="20" font-weight="700" fill="#fff">City Power &amp; Light</text><text x="22" y="92" font-family="Arial" font-size="13" fill="#555">Service: 402 Maple Ave · building meter</text><text x="22" y="114" font-family="Arial" font-size="13" fill="#555">Account 4471-2290</text><rect x="22" y="136" width="256" height="1" fill="#ccc"/><text x="22" y="168" font-family="Arial" font-size="14" fill="#333">Electric usage</text><text x="278" y="168" font-family="Arial" font-size="14" fill="#333" text-anchor="end">1,712 kWh</text><text x="22" y="196" font-family="Arial" font-size="14" fill="#333">Delivery + supply</text><text x="278" y="196" font-family="Arial" font-size="14" fill="#333" text-anchor="end">$1,209.60</text><text x="22" y="224" font-family="Arial" font-size="14" fill="#333">Taxes and fees</text><text x="278" y="224" font-family="Arial" font-size="14" fill="#333" text-anchor="end">$70.40</text><rect x="22" y="244" width="256" height="1" fill="#ccc"/><text x="22" y="280" font-family="Arial" font-size="16" font-weight="700" fill="#111">Amount due</text><text x="278" y="280" font-family="Arial" font-size="22" font-weight="700" fill="#111" text-anchor="end">$1,280.00</text><g fill="#2c5aa0" opacity=".85"><rect x="30" y="340" width="18" height="30"/><rect x="58" y="332" width="18" height="38"/><rect x="86" y="344" width="18" height="26"/><rect x="114" y="336" width="18" height="34"/><rect x="142" y="320" width="18" height="50"/><rect x="170" y="300" width="18" height="70" fill="#d8893a"/></g><text x="22" y="392" font-family="Arial" font-size="10" fill="#888">Usage, last 6 months</text></svg>`,
 };
+const face = (bg, skin, hair, shirt, long) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${bg}"/><path d="M18 120c4-26 20-38 42-38s38 12 42 38z" fill="${shirt}"/><rect x="52" y="66" width="16" height="18" rx="6" fill="${skin}"/><ellipse cx="60" cy="54" rx="21" ry="24" fill="${skin}"/>${long ? `<path d="M37 56c-4-24 8-36 23-36s28 10 24 36c-2-10-6-18-12-20-8 6-22 8-35 20z" fill="${hair}"/><path d="M37 52c-2 18 0 34-6 44 8 0 12-8 12-20zM83 52c2 18 0 34 6 44-8 0-12-8-12-20z" fill="${hair}"/>` : `<path d="M38 52c-2-20 10-30 23-30 14 0 25 9 22 30-3-9-10-13-22-13-12 0-19 5-23 13z" fill="${hair}"/>`}</svg>`;
+Object.assign(DEMO_SVG, { alex: face('#2c4a6e', '#e2b18f', '#3a2a20', '#E2B95A', false), sam: face('#1f4d46', '#8d5a3b', '#1a1412', '#5EE6B0', false), priya: face('#4a2f55', '#c68b62', '#1d1414', '#F08A7A', true) });
 const demoUrl = k => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEMO_SVG[k] || '');
 function demoSeed() {
   const ym = ymNow(), t = today(), iso = (dd, h = 10) => { const d = new Date(); d.setDate(d.getDate() - dd); d.setHours(h, 12, 0, 0); return d.toISOString(); };
@@ -503,20 +514,21 @@ function demoSeed() {
     months.push({ ym: m, rent: 1200, paid, st: k <= 0 ? 'p' : 'f', on: true });
     if (k <= 0) { if (k === 0) { pays.push({ d: m + '-01', a: 800, m: 'Venmo' }); pays.push({ d: m + '-03', a: 400, m: 'Cash App' }); } else pays.push({ d: m + '-01', a: 1200, m: k % 3 ? 'Venmo' : 'Zelle' }); }
   }
-  const leaseEnd = (() => { const d = new Date(); d.setDate(d.getDate() + 128); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); })();
+  const leaseEnd = (() => { const d = new Date(); d.setDate(d.getDate() + 52); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); })();
   const leaseStart = ymAdd(leaseEnd.slice(0, 7), -11) + '-01';
   const bills = [];
   [165, 180, 150, 175, 260, 415].forEach((a, i) => { const m = ymAdd(ym, i - 6); bills.push({ ym: m, type: 'All utilities', amt: a }); });
   H.unit = {
     id: 'demo-unit', prop_id: 'demo-prop', snap: {
       v: 1, unit: 'Unit 2', tenant: 'Jordan Lee', co: [], street: '402 Maple Ave', city: 'Springfield, IL 62704', address: '402 Maple Ave, Springfield, IL 62704',
-      landlord: { name: 'Alex Morgan', phone: '(217) 555-0142', email: 'alex@example.com' }, rent: 1200, due: 1,
+      landlord: { name: 'Alex Morgan', phone: '(217) 555-0142', email: 'alex@example.com', photo: 'demo:alex' }, rent: 1200, due: 1, lmr: { amt: 1200, month: '' },
       lease: { start: leaseStart, end: leaseEnd, type: 'Fixed term' }, deposit: 1200, mailbox: 'Box 2 · code 4173', keys: '2 front door, 1 mailbox', parking: 'Spot 2 behind the building',
       pets: 'One cat is OK', utilsIn: ['heat', 'electric', 'gas', 'water', 'trash'], insurance: { need: true, has: true }, emergency: { name: 'Riley Lee', phone: '(217) 555-0199' },
       pay: { venmo: 'Alex-Morgan-Rentals', cashapp: '$AlexMRentals', zelle: 'alex@example.com', paypal: 'alexmrentals', note: 'Put “Unit 2 rent” in the note.' },
       months, pays: pays.reverse(), bills: { on: true, list: bills }, market: { low: 1350, high: 1500, note: '2-bed places nearby with utilities included' }, updated: new Date().toISOString(),
     }, updated_at: new Date().toISOString(),
   };
+  H.unit.snap.lmr.month = (d => +d.slice(8, 10) <= 3 ? ymAdd(d.slice(0, 7), -1) : d.slice(0, 7))(leaseEnd);
   H.units = [H.unit];
   H.prop = { id: 'demo-prop', board_on: true, snap: { name: '402 Maple', street: '402 Maple Ave', city: 'Springfield, IL 62704', units: 4, zip: '62704' } };
   H.user = { id: 'demo-me', email: 'jordan@example.com' };
@@ -525,7 +537,8 @@ function demoSeed() {
   H.items = [
     { id: 'm3', unit_id: 'demo-unit', kind: 'message', by_owner: true, status: 'open', created_at: iso(0, 9), data: { text: 'Thanks for the heads-up about the hallway light. I’ll swap the bulb Saturday morning.' } },
     { id: 'm2', unit_id: 'demo-unit', kind: 'message', by_owner: false, status: 'read', created_at: iso(1, 19), data: { text: 'Hi Alex, the hallway light by the stairs keeps flickering.' } },
-    { id: 'b1', unit_id: 'demo-unit', kind: 'bill', by_owner: true, status: 'open', created_at: iso(3, 12), data: { ym: ymAdd(ym, -1), type: 'Electric', amount: 320, photo: 'demo:bill', note: 'Electric ran high this month. Most of it was heating.' } },
+    { id: 'b1', unit_id: 'demo-unit', kind: 'bill', by_owner: true, status: 'open', created_at: iso(3, 12), data: { ym: ymAdd(ym, -1), type: 'Electric', util: 'electric', amount: 1280, share: 320, units: 4, usage: 1712, usageUnit: 'kWh', start: ymAdd(ym, -2) + '-14', end: ymAdd(ym, -1) + '-13', vendor: 'City Power & Light', photo: 'demo:bill', note: 'Electric ran high this month. Most of it was heating.' } },
+    { id: 'b0', unit_id: 'demo-unit', kind: 'bill', by_owner: true, status: 'open', created_at: iso(33, 12), data: { ym: ymAdd(ym, -2), type: 'Electric', util: 'electric', amount: 740, share: 185, units: 4, usage: 1240, usageUnit: 'kWh', vendor: 'City Power & Light' } },
     rcpt(0, 400, 'Cash App', ym + '-03'), rcpt(1, 1200, 'Venmo', ymAdd(ym, -1) + '-01'), rcpt(2, 1200, 'Venmo', ymAdd(ym, -2) + '-01'),
     { id: 'rp1', unit_id: 'demo-unit', kind: 'repair', by_owner: false, status: 'scheduled', created_at: iso(5, 8), data: { cat: 'Plumbing', where: 'Bathroom', text: 'Sink drains slowly.', enter: 'yes', when: 'Friday 10 AM', updates: [{ at: iso(5, 15), text: 'Got it. I’ll bring a drain snake Friday at 10 AM.', st: 'scheduled' }] } },
     { id: 'rp0', unit_id: 'demo-unit', kind: 'repair', by_owner: false, status: 'done', created_at: iso(40, 8), data: { cat: 'Heat', where: 'Living room', text: 'Radiator knocks at night.', enter: 'yes', updates: [{ at: iso(39), text: 'Bled the radiator. Should be quiet now.', st: 'done' }] } },
@@ -540,6 +553,8 @@ function demoSeed() {
     { id: 'n2', prop_id: 'demo-prop', kind: 'neighbor', by_owner: false, author_name: 'Priya · Unit 1', created_at: iso(2, 18), data: { text: 'Package room light is fixed. Thanks Alex!' } },
     { id: 't1', prop_id: 'demo-prop', kind: 'tip', by_owner: true, author_name: 'Alex Morgan', created_at: iso(6), data: { title: 'Cold snap tip', text: 'On nights below 0°, open the cabinet under the kitchen sink so the pipes stay warm.' } },
   ];
+  H.faces = { 'demo-sam': 'demo:sam', 'demo-priya': 'demo:priya' };
+  H.board.forEach(b => { if (/^Sam/.test(b.author_name || '')) b.author = 'demo-sam'; if (/^Priya/.test(b.author_name || '')) b.author = 'demo-priya'; });
   H.counts = [{ board_id: 'p1', kind: 'thanks', choice: 0, n: 3 }, { board_id: 'p1', kind: 'seen', choice: 0, n: 4 }, { board_id: 'pl1', kind: 'vote', choice: 0, n: 2 }, { board_id: 'pl1', kind: 'vote', choice: 1, n: 1 }];
   H.mine = [];
 }
@@ -556,6 +571,7 @@ const demo = {
   async seenMany() {},
   async upload(blob) { const p = 'local:' + rid(); H.urls[p] = URL.createObjectURL(blob); return p; },
   async sign() {}, async rename() {}, async seen() {}, async leave() { throw new Error('demo'); },
+  async setPhoto(patch) { Object.assign(H.mates.find(x => x.user_id === 'demo-me') || {}, patch); },
   async ai() { throw new Error('demo'); }, listen() {},
 };
 function demoReply(row) {
@@ -777,6 +793,7 @@ function rentInfo() {
   const nxt = M.find(m => m.ym === ymAdd(ym, 1)) || { ym: ymAdd(ym, 1), rent: N(s.rent), paid: 0, st: 'f' };
   const earlier = M.filter(m => m.ym < ym && (m.st === 'm' || m.st === 'h')).reduce((a, m) => a + Math.max(0, N(m.rent) - N(m.paid)), 0);
   const claims = H.items.filter(i => i.kind === 'paid' && i.status === 'open');
+  if (!M.some(m => m.ym === ym)) { const f = M.filter(m => m.ym > ym).sort((a, b) => a.ym.localeCompare(b.ym))[0]; if (f && N(f.rent)) return { mode: 'next', first: true, month: f.ym, amount: Math.max(0, N(f.rent) - N(f.paid)), rent: N(f.rent), paid: N(f.paid), due: f.ym + '-' + pad(due), prev: null, earlier: 0, claims }; }
   if (!cur || !N(cur.rent)) return { none: true, claims, earlier: 0 };
   const day = +today().slice(8, 10);
   if (cur.st === 'p' || cur.st === 'v' || N(cur.paid) >= N(cur.rent)) {
@@ -794,9 +811,10 @@ function streak() {
 }
 function leaseInfo() {
   const l = U().lease || {}, end = l.end || '', start = l.start || '';
-  const ans = H.items.find(i => i.kind === 'renewal');
-  const offer = H.items.find(i => i.kind === 'offer');
-  return { end, start, type: l.type || '', days: end ? daysTo(end) : null, ans, offer };
+  const ans = H.items.find(i => i.kind === 'renewal' && (!i.data.leaseEnd || i.data.leaseEnd === end));
+  const offer = H.items.find(i => i.kind === 'offer' && (!i.data.leaseEnd || i.data.leaseEnd === end));
+  const days = end ? daysTo(end) : null, opens = end ? (() => { const d = dParse(end); d.setDate(d.getDate() - 60); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); })() : '';
+  return { end, start, type: l.type || '', days, ans, offer, ask: days != null && days <= 60 && days >= -30, opens };
 }
 const ANS = { yes: 'Yes, I’d like to renew', unsure: 'I’m not sure yet', moving: 'I’m planning to move out' };
 function boardLists() {
@@ -818,13 +836,13 @@ const unreadMsgs = () => H.items.filter(i => i.kind === 'message' && i.by_owner 
 const openRepairs = () => H.items.filter(i => i.kind === 'repair' && i.status !== 'done' && i.status !== 'closed');
 function billsInfo() {
   const b = U().bills || {}, L = (b.list || []).slice();
-  H.items.filter(i => i.kind === 'bill' && i.data.ym && N(i.data.amount)).forEach(i => { if (!(b.list || []).some(x => x.ym === i.data.ym) && !L.some(x => x.ym === i.data.ym && x.type === i.data.type)) L.push({ ym: i.data.ym, type: i.data.type || 'Utility', amt: N(i.data.amount) }); });
+  H.items.filter(i => i.kind === 'bill' && i.data.ym && N(i.data.amount)).forEach(i => { if (!(b.list || []).some(x => x.ym === i.data.ym) && !L.some(x => x.ym === i.data.ym && x.type === i.data.type)) L.push({ ym: i.data.ym, type: i.data.type || 'Utility', amt: N(i.data.share) || N(i.data.amount) }); });
   const by = {}; L.forEach(x => { by[x.ym] = (by[x.ym] || 0) + N(x.amt); });
   const months = Object.keys(by).sort().filter(ym => by[ym] > 0).slice(-6).map(ym => ({ ym, amt: Math.round(by[ym]) }));
   const shared = H.items.filter(i => i.kind === 'bill');
   if (!months.length) return { on: !!b.on || shared.length > 0, months, shared };
   const last = months[months.length - 1], prior = months.slice(0, -1).map(m => m.amt).sort((a, c) => a - c);
-  const usual = prior.length ? prior[Math.floor((prior.length - 1) / 2)] : last.amt;
+  const usual = prior.length ? prior[Math.floor((prior.length - 1) / 2)] : 0;
   const ratio = usual ? last.amt / usual : 1;
   const recent = months.slice(-3).reduce((a, m) => a + m.amt, 0) / Math.min(3, months.length);
   const base = prior.length ? prior.reduce((a, c) => a + c, 0) / prior.length : recent;
@@ -844,12 +862,24 @@ function allPaths() {
   H.items.forEach(i => { const d = i.data || {}; if (d.photo) P_.push(d.photo); (d.photos || []).forEach(x => P_.push(x)); });
   H.board.forEach(b => { const d = b.data || {}; if (d.photo) P_.push(d.photo); (d.photos || []).forEach(x => P_.push(x)); });
   if (P().cover) P_.push(P().cover);
+  if (meRow().photo) P_.push(meRow().photo); if ((U().landlord || {}).photo) P_.push(U().landlord.photo); Object.values(H.faces || {}).forEach(x => P_.push(x));
   return P_.filter(p => p && !p.startsWith('demo:') && !p.startsWith('local:'));
+}
+
+/* ============ faces ============ */
+const meRow = () => H.mates.find(x => H.user && x.user_id === H.user.id) || {};
+const myPhoto = () => img(meRow().photo);
+const llPhoto = () => img((U().landlord || {}).photo);
+const facePhoto = uid => (uid && H.user && uid === H.user.id) || (DEMO && uid === 'demo-me') ? myPhoto() : (uid && H.faces[uid] ? img(H.faces[uid]) : '');
+function avatar(name, url, size = 42, gold) {
+  const st = `width:${size}px;height:${size}px;border-radius:${size / 2}px;flex:none`;
+  return url ? `<img class="avatar" src="${esc(url)}" alt="" style="${st};object-fit:cover;padding:0${gold ? ';border:2px solid var(--goldline)' : ''}">` : `<span class="avatar" style="${st};font-size:${Math.round(size * .34)}px${gold ? ';background:var(--goldbg);border-color:var(--goldline);color:var(--gold)' : ''}">${esc(initials(name))}</span>`;
 }
 
 /* ============ shared pieces ============ */
 const navItems = [['home', 'Home', 'home'], ['rent', 'Rent', 'rent'], ['ask', 'Ask', 'spark'], ['board', 'Board', 'board'], ['me', 'My home', 'key']];
 function navHTML(cur) {
+  if (H.closed) return '';
   const dotB = H.board.some(b => b.by_owner && !mineR(b.id, 'seen') && (b.kind === 'post' || b.kind === 'poll'));
   return `<nav class="nav" aria-label="Main">${navItems.map(([k, l, ic]) => k === 'ask'
     ? `<a class="ask" href="#ask"${cur === k ? ' aria-current="page"' : ''}><span class="orb">${I('spark', 25)}</span>${l}</a>`
@@ -861,7 +891,7 @@ function rentCard(big) {
   const r = rentInfo(), ll = LL();
   if (r.none) return `<div class="card lift"><div class="row"><span class="ico g">${I('rent')}</span><div class="grow"><div class="t1">Rent details are on the way</div><div class="t2">${esc(ll)} is finishing setup. Check back soon.</div></div></div></div>`;
   const next = r.mode === 'next', late = r.mode === 'late';
-  const label = next ? 'Next rent' : late ? 'Left to pay for ' + mon(r.month) : 'Rent balance';
+  const label = r.first ? 'Your first rent' : next ? 'Next rent' : late ? 'Left to pay for ' + mon(r.month) : 'Rent balance';
   const dueTxt = next ? `Due ${fDay(r.due)}` : late ? `Was due ${fDay(r.due)}` : `Due ${fDay(r.due)}`;
   const pct = next ? 100 : Math.min(100, r.rent ? r.paid / r.rent * 100 : 0);
   const claim = r.claims[0];
@@ -870,8 +900,8 @@ function rentCard(big) {
     <div class="big" style="font-size:${big ? 46 : 42}px">${money(r.amount, 2)}</div>
     <div class="t2" style="${late ? 'color:var(--amb);font-weight:600' : ''}">${dueTxt}</div>
     <div class="btns c2" style="margin-top:14px"><a class="btn pri" href="#pay" data-act="pay">Pay rent ${I('out', 16, 2.4)}</a><a class="btn" href="#paid">${I('check', 16, 2.4)} I paid</a></div>
-    <div class="bar" role="img" aria-label="${next ? mon(r.prev.ym) + ' paid in full' : money(r.paid) + ' of ' + money(r.rent) + ' paid'}"><i style="width:${pct}%"></i></div>
-    <div class="barl">${next ? `<span class="em" style="font-weight:650">${I('check', 13, 2.6)} ${r.ahead ? 'Paid through ' + mon(r.prev.ym) : mon(r.prev.ym) + ' paid in full'}</span><span class="mut">${money(r.prev.rent)}</span>` : `<span class="em" style="font-weight:650">${money(r.paid)} paid</span><span class="mut">${money(r.rent)} total</span>`}</div>
+    ${r.first ? `<div class="t2" style="margin-top:12px;color:var(--em);font-weight:600">${I('home2', 14, 2)} Welcome home! Your rent starts in ${mon(r.month)}.</div>` : `<div class="bar" role="img" aria-label="${next ? mon(r.prev.ym) + ' paid in full' : money(r.paid) + ' of ' + money(r.rent) + ' paid'}"><i style="width:${pct}%"></i></div>
+    <div class="barl">${next ? `<span class="em" style="font-weight:650">${I('check', 13, 2.6)} ${r.ahead ? 'Paid through ' + mon(r.prev.ym) : mon(r.prev.ym) + ' paid in full'}</span><span class="mut">${money(r.prev.rent)}</span>` : `<span class="em" style="font-weight:650">${money(r.paid)} paid</span><span class="mut">${money(r.rent)} total</span>`}</div>`}
     ${r.earlier ? `<div class="t2" style="color:var(--amb);margin-top:8px">Plus ${money(r.earlier)} from earlier months</div>` : ''}
     ${claim ? `<div class="pend"><span class="spin"></span><span class="grow">Waiting for ${esc(ll)} to confirm <b>${money2(claim.data.amount)}</b> · sent ${fShort(claim.created_at)}</span></div>` : ''}</div>`;
 }
@@ -889,12 +919,12 @@ function vHome() {
   let h = heroHTML(372) + `<div class="page" style="padding-top:calc(12px + env(safe-area-inset-top))">
   <header class="top"><div class="brand"><img src="icon-192.png" alt="">Larenta${DEMO ? `<span class="demo-tag">${I('spark', 12)} Demo</span>` : ''}</div><div class="top-r">${lookChip()}
     <a class="ibtn" href="#alerts" aria-label="Alerts${ac ? ', ' + ac + ' new' : ''}">${I('bell', 20)}${ac ? `<span class="dot">${ac}</span>` : ''}</a>
-    <a class="avatar" href="#me" aria-label="My home">${esc(initials(myName()))}</a></div></header>
+    <a href="#me" aria-label="My home" style="display:flex">${avatar(myName(), myPhoto(), 42)}</a></div></header>
   <div class="hello"><div><div class="t2" style="color:#c9d3e2">${hi},</div><h1 class="h1" style="text-shadow:0 2px 18px rgba(0,0,0,.5)">${esc(nm || 'neighbor')}</h1>
     <div class="sub" style="color:#c9d3e2">${I('pin', 15, 2)}${esc(s.street || P().street || '')}${s.unit ? ' · ' + esc(s.unit) : ''}</div></div></div>
   <div class="spacer-hero">${al ? `<a class="apill" href="${al.go}"><span class="bang">${al.soft ? I(LOOKS[lookNow()].icon, 14, 2.4) : '!'}</span><span class="t">${esc(al.text)}</span>${I('chev', 14, 2.4)}</a>` : ''}</div>
   ${rentCard()}`;
-  if (L.end && L.days != null && L.days <= 150 && L.days >= -45) {
+  if (L.end && L.days != null && (L.ask || (L.offer && L.days >= -30))) {
     const a = L.ans && L.ans.data.answer;
     h += `<div class="card kg" style="margin-top:12px"><a class="row" href="#lease"><span class="ico g">${I('cal')}</span><div class="grow"><div class="t1">${L.days >= 0 ? 'Your lease ends ' + fDay(L.end) : 'Your lease ended ' + fDay(L.end)}</div>
       <div class="t2">${L.offer ? esc(ll) + ' sent your renewal offer · tap to see it' : a ? 'You told ' + esc(ll) + ': ' + ANS[a].replace('I’d like to ', '').replace('I’m ', '') : (L.days >= 0 ? L.days + ' days left · will you renew?' : 'Talk to ' + esc(ll) + ' about what’s next')}</div></div>${I('chev', 18, 2)}</a>
@@ -956,8 +986,8 @@ function vRent() {
   h += `<a class="card tight row" href="#plan" data-act="plan" style="margin-top:12px"><span class="ico s">${I('clock')}</span><div class="grow"><div class="t1">Need more time?</div><div class="t2">Ask ${esc(ll)} for a payment plan</div></div>${I('chev', 18, 2)}</a>`;
   if (s.market && N(s.market.low)) h += `<a class="card tight row" href="#rentcheck" style="margin-top:12px"><span class="ico g">${I('star')}</span><div class="grow"><div class="t1">Is my rent a good deal?</div><div class="t2">${rentVerdict().short}</div></div>${I('chev', 18, 2)}</a>`;
   h += `<div class="eyebrow">History</div><div class="card" style="padding:4px 16px"><div class="list">${M.slice(0, 12).map(m => {
-    const rr = rc.find(i => i.data.month === m.ym), pill = m.st === 'p' ? `<span class="pill e">${I('check', 12, 3)} Paid</span>` : m.st === 'h' ? '<span class="pill a">Partial</span>' : m.st === 'm' ? '<span class="pill c">Not paid</span>' : m.st === 'f' ? '<span class="pill">Not due yet</span>' : '<span class="pill">—</span>';
-    return `<${rr ? `a href="#receipt/${esc(rr.id)}"` : 'div class="li"'}><div class="grow"><div class="t1">${mon(m.ym)} ${m.ym.slice(0, 4)}</div><div class="t2">${money(m.paid)} of ${money(m.rent)}${rr ? ' · receipt' : ''}</div></div>${pill}${rr ? I('chev', 16, 2) : ''}</${rr ? 'a' : 'div'}>`;
+    const rr = rc.find(i => i.data.month === m.ym), pill = m.pre && m.st === 'p' ? `<span class="pill e">${I('check', 12, 3)} Prepaid</span>` : m.st === 'p' ? `<span class="pill e">${I('check', 12, 3)} Paid</span>` : m.st === 'h' ? '<span class="pill a">Partial</span>' : m.st === 'm' ? '<span class="pill c">Not paid</span>' : m.st === 'f' ? '<span class="pill">Not due yet</span>' : '<span class="pill">—</span>';
+    return `<${rr ? `a href="#receipt/${esc(rr.id)}"` : 'div class="li"'}><div class="grow"><div class="t1">${mon(m.ym)} ${m.ym.slice(0, 4)}</div><div class="t2">${m.pre ? 'Covered by your last month’s rent' : money(m.paid) + ' of ' + money(m.rent)}${rr ? ' · receipt' : ''}</div></div>${pill}${rr ? I('chev', 16, 2) : ''}</${rr ? 'a' : 'div'}>`;
   }).join('') || '<div class="li"><span class="t2">No rent history yet.</span></div>'}</div></div>`;
   if (rc.length) h += `<div class="eyebrow">Receipts</div><div class="card" style="padding:4px 16px"><div class="list">${rc.slice(0, 8).map(i => `<a href="#receipt/${esc(i.id)}"><span class="ico e" style="width:36px;height:36px;border-radius:11px">${I('receipt', 18)}</span><div class="grow"><div class="t1">${money2(i.data.amount)} · ${mon(i.data.month)}</div><div class="t2">${esc(i.data.method || '')} · ${fShort(i.data.date || i.created_at)}</div></div>${I('down', 18, 2)}</a>`).join('')}</div></div>`;
   return h + `</div>${navHTML('rent')}`;
@@ -1031,8 +1061,8 @@ function vBoard() {
   if (b.reminders.length) h += `<div class="eyebrow">Reminders</div><div class="card" style="padding:2px 14px">${b.reminders.map((r, i) => remRow(r, i)).join('')}</div>`;
   if (b.polls.length) h += `<div class="eyebrow">Building poll</div>` + b.polls.map(pollCard).join('');
   if (on) {
-    h += `<div class="eyebrow">From your neighbors</div><button class="card tight row" data-act="npost" style="width:100%;text-align:left;margin-bottom:10px"><span class="avatar" style="width:38px;height:38px;font-size:13px">${esc(initials(myName()))}</span><span class="grow t2" style="margin:0">Share something with your neighbors…</span><span class="ico g" style="width:36px;height:36px;border-radius:11px">${I('plus', 18, 2.2)}</span></button>`;
-    h += b.neighbors.map(nb => `<div class="card" style="margin-top:10px"><div class="byline"><span class="av" style="background:#15304a;color:var(--sky)">${esc(initials(nb.author_name))}</span><b style="color:var(--ink);font-weight:650">${esc(nb.author_name || 'Neighbor')}</b> · ${ago(nb.created_at)}${nb.author === (H.user && H.user.id) || (DEMO && nb.author === 'demo-me') ? `<button class="btn link" style="margin-left:auto;font-size:13px" data-act="ndel" data-id="${esc(nb.id)}">Delete</button>` : ''}</div><div style="margin-top:8px;font-size:15px;white-space:pre-wrap">${esc(nb.data.text || '')}</div>${nb.data.photo && img(nb.data.photo) ? `<div class="photos n1"><button data-act="view" data-src="${esc(img(nb.data.photo))}"><img src="${esc(img(nb.data.photo))}" alt="Neighbor photo"></button></div>` : ''}</div>`).join('') || '<div class="t2" style="padding:4px 4px 0">No neighbor posts yet. Say hi!</div>';
+    h += `<div class="eyebrow">From your neighbors</div><button class="card tight row" data-act="npost" style="width:100%;text-align:left;margin-bottom:10px">${avatar(myName(), myPhoto(), 38)}<span class="grow t2" style="margin:0">Share something with your neighbors…</span><span class="ico g" style="width:36px;height:36px;border-radius:11px">${I('plus', 18, 2.2)}</span></button>`;
+    h += b.neighbors.map(nb => `<div class="card" style="margin-top:10px"><div class="byline">${avatar(nb.author_name, facePhoto(nb.author), 28)}<b style="color:var(--ink);font-weight:650">${esc(nb.author_name || 'Neighbor')}</b> · ${ago(nb.created_at)}${nb.author === (H.user && H.user.id) || (DEMO && nb.author === 'demo-me') ? `<button class="btn link" style="margin-left:auto;font-size:13px" data-act="ndel" data-id="${esc(nb.id)}">Delete</button>` : ''}</div><div style="margin-top:8px;font-size:15px;white-space:pre-wrap">${esc(nb.data.text || '')}</div>${nb.data.photo && img(nb.data.photo) ? `<div class="photos n1"><button data-act="view" data-src="${esc(img(nb.data.photo))}"><img src="${esc(img(nb.data.photo))}" alt="Neighbor photo"></button></div>` : ''}</div>`).join('') || '<div class="t2" style="padding:4px 4px 0">No neighbor posts yet. Say hi!</div>';
   }
   if (b.tips.length) h += `<div class="eyebrow">Tips</div>` + b.tips.map(t => `<div class="card ke" style="margin-top:10px"><div class="row at"><span class="ico e">${I('bulb')}</span><div class="grow"><div class="t1">${esc(t.data.title || 'Tip')}</div><div class="t2">${esc(t.data.text || '')}</div></div></div></div>`).join('');
   if (!posts.length && !b.reminders.length && !b.polls.length && !b.alerts.length && !b.tips.length && !(on && b.neighbors.length)) h += `<div class="empty"><div class="ico g">${I('mega', 26)}</div><div class="t1">Nothing posted yet</div><div class="t2">${esc(ll)} will share building news, reminders and polls here.</div></div>`;
@@ -1040,7 +1070,7 @@ function vBoard() {
 }
 function postCard(p) {
   const P_ = (p.data.photos || []).filter(x => img(x)), th = cnt(p.id, 'thanks'), sn = cnt(p.id, 'seen'), mine = mineR(p.id, 'thanks');
-  return `<article class="card" style="margin-top:10px"><div class="byline"><span class="av">${esc(initials(p.author_name || LL()))}</span><span>From <b style="color:var(--ink);font-weight:650">${esc(first(p.author_name) || LL())}</b> · ${ago(p.created_at)}</span>${p.pinned ? `<span class="pill g" style="margin-left:auto">Pinned</span>` : ''}</div>
+  return `<article class="card" style="margin-top:10px"><div class="byline">${avatar(p.author_name || LL(), llPhoto(), 28, true)}<span>From <b style="color:var(--ink);font-weight:650">${esc(first(p.author_name) || LL())}</b> · ${ago(p.created_at)}</span>${p.pinned ? `<span class="pill g" style="margin-left:auto">Pinned</span>` : ''}</div>
     <h3 class="h3" style="margin-top:10px;font-size:18px">${esc(p.data.title || 'Update')}</h3>${p.data.text ? `<div style="margin-top:6px;font-size:15px;color:#d5dce8;white-space:pre-wrap">${esc(p.data.text)}</div>` : ''}
     ${P_.length ? `<div class="photos n${Math.min(2, P_.length)}">${P_.slice(0, 4).map(x => `<button data-act="view" data-src="${esc(img(x))}" aria-label="Open picture"><img src="${esc(img(x))}" alt="Picture from ${esc(LL())}"></button>`).join('')}</div>` : ''}
     <div class="react"><button class="chip${mine ? ' on' : ''}" aria-pressed="${!!mine}" data-act="thanks" data-id="${esc(p.id)}">${I('heart', 16, 2)} Thanks${th ? ' · ' + th : ''}</button><button class="chip" data-act="ask" data-q="${esc('Question about: ' + (p.data.title || 'the post'))}">${I('chat', 16)} Ask a question</button>${sn ? `<span class="t2" style="margin-left:auto">${I('eye', 14)} Seen by ${sn}</span>` : ''}</div></article>`;
@@ -1074,13 +1104,14 @@ function vMe() {
   const row = (ic, k, v, c = '') => v ? `<div class="li"><span class="ico ${c}" style="width:38px;height:38px;border-radius:12px">${I(ic, 19)}</span><div class="grow"><div class="t2" style="margin:0">${k}</div><div class="t1" style="font-weight:600">${v}</div></div></div>` : '';
   const ins = s.insurance || {};
   let h = `<div class="page">${ph('My home', '')}
-    <div class="card kg lift" style="margin-top:8px"><div class="row"><span class="avatar" style="width:56px;height:56px;border-radius:28px;font-size:18px">${esc(initials(myName()))}</span><div class="grow"><div class="t1" style="font-size:18px">${esc(myName())}</div><div class="t2">${esc([s.unit, s.street].filter(Boolean).join(' · '))}</div><div class="t2">${esc(s.city || '')}</div></div><button class="btn xs" data-act="rename">Edit</button></div>
+    <div class="card kg lift" style="margin-top:8px"><div class="row"><button data-act="photo" aria-label="Profile photo" style="position:relative;border:0;background:none;padding:0;display:flex">${avatar(myName(), myPhoto(), 60)}<span style="position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:12px;background:var(--gold);color:#0A1220;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)">${I('camera', 13, 2.2)}</span></button><div class="grow"><div class="t1" style="font-size:18px">${esc(myName())}</div><div class="t2">${esc([s.unit, s.street].filter(Boolean).join(' · '))}</div><div class="t2">${esc(s.city || '')}</div>${meRow().photo && meRow().show_photo === false ? `<div class="t2" style="color:var(--amb)">${I('eyeOff', 13)} Photo hidden from others</div>` : ''}</div><button class="btn xs" data-act="rename">Edit</button></div>
     ${co.length || mates.length ? `<div class="divider"></div><div class="t2" style="margin:0">${I('users', 14)} Living with ${esc([...new Set(co.concat(mates.map(m => m.name)).filter(Boolean))].join(', '))}</div>` : ''}</div>
     <div class="card" id="mail" style="margin-top:12px"><div class="row"><span class="ico g">${I('mailbox', 22)}</span><div class="grow"><div class="t2" style="margin:0">Mailbox</div><div class="t1" style="font-size:18px">${s.mailbox ? maskCode(s.mailbox, show) : 'Not on file yet'}</div></div>${s.mailbox && /\d{3,}/.test(s.mailbox) ? `<button class="btn sm soft" data-act="code" aria-pressed="${!!show}">${I(show ? 'eyeOff' : 'eye', 17)} ${show ? 'Hide' : 'Show'}</button>` : ''}</div>${s.keysMail ? `<div class="t2" style="margin-top:8px">Mailbox key: ${esc(s.keysMail)}</div>` : ''}</div>
     ${L.end ? `<a class="card tight row" href="#lease" style="margin-top:12px"><span class="ico s">${I('cal')}</span><div class="grow"><div class="t1">Lease</div><div class="t2">${L.start ? fShort(L.start) + ' – ' : 'Through '}${fDayY(L.end)}${L.days != null && L.days >= 0 ? ' · ' + L.days + ' days left' : ''}</div></div>${I('chev', 18, 2)}</a>` : ''}
     <div class="eyebrow">Your place</div><div class="card" style="padding:2px 16px"><div class="list">
       ${row('rent', 'Rent', s.rent ? money(s.rent) + ' a month · due on the ' + ordinal(N(s.due) || 1) : '', 'g')}
       ${row('shield', 'Security deposit', s.deposit ? money(s.deposit) : '', 'e')}
+      ${s.lmr && s.lmr.amt ? row('calcheck', 'Last month’s rent', money(s.lmr.amt) + ' paid at move-in' + (s.lmr.month ? ' · covers ' + mon(s.lmr.month) + ' ' + s.lmr.month.slice(0, 4) : ''), 'e') : ''}
       ${row('key', 'Keys', esc([s.keys, s.keysDoor].filter(Boolean).join(' · ')), '')}
       ${row('car', 'Parking', esc(s.parking || ''), 's')}
       ${row('paw', 'Pets', esc(s.pets || ''), '')}
@@ -1089,7 +1120,7 @@ function vMe() {
       ${s.emergency && (s.emergency.name || s.emergency.phone) ? row('phone', 'Your emergency contact', esc([s.emergency.name, s.emergency.phone].filter(Boolean).join(' · ')), 'c') : ''}
     </div></div>
     <button class="btn link" style="margin:10px 4px 0;font-size:14px" data-act="contact">Something out of date? Tell ${esc(ll)} ${I('chev', 14, 2.4)}</button>
-    <div class="eyebrow">Your landlord</div><div class="card"><div class="row"><span class="avatar" style="background:var(--goldbg);border-color:var(--goldline);color:var(--gold)">${esc(initials(lld.name || ll))}</span><div class="grow"><div class="t1">${esc(lld.name || ll)}</div><div class="t2">Landlord</div></div></div>
+    <div class="eyebrow">Your landlord</div><div class="card"><div class="row">${avatar(lld.name || ll, llPhoto(), 46, true)}<div class="grow"><div class="t1">${esc(lld.name || ll)}</div><div class="t2">Landlord</div></div></div>
       <div class="btns" style="grid-template-columns:repeat(${(1 + !!lld.phone * 2 + !!lld.email) === 4 ? 2 : 1 + !!lld.phone * 2 + !!lld.email},minmax(0,1fr));margin-top:12px">${lld.phone ? `<a class="btn sm soft" href="tel:${esc(lld.phone.replace(/[^\d+]/g, ''))}">${I('phone', 16)} Call</a><a class="btn sm soft" href="sms:${esc(lld.phone.replace(/[^\d+]/g, ''))}">${I('sms', 16)} Text</a>` : ''}${lld.email ? `<a class="btn sm soft" href="mailto:${esc(lld.email)}">${I('mail', 16)} Email</a>` : ''}<a class="btn sm soft" href="#messages">${I('chat', 16)} Message</a></div></div>
     <div class="eyebrow">Settings</div><div class="card" style="padding:2px 16px"><div class="list">
       <button data-act="look"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I(LOOKS[lookNow()].icon, 19)}</span><div class="grow"><div class="t1">App look</div><div class="t2">${H.look === 'auto' ? 'Follows the weather · now ' + LOOKS[lookNow()].label : LOOKS[H.look].label}</div></div>${I('chev', 16, 2)}</button>
@@ -1113,7 +1144,8 @@ function vLease() {
     <div class="card kg" style="margin-top:12px"><div class="row" style="gap:16px"><div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="#22304A" stroke-width="10"/><circle cx="66" cy="66" r="56" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - done)).toFixed(1)}"/><defs><linearGradient id="lg"><stop offset="0" stop-color="#F3D58E"/><stop offset="1" stop-color="#E2B95A"/></linearGradient></defs></svg><div><b>${Math.max(0, L.days)}</b><span>days left</span></div></div>
     <div class="grow"><div class="t2" style="margin:0">Ends</div><div class="t1" style="font-size:19px">${fDayY(L.end)}</div>${L.start ? `<div class="t2" style="margin-top:8px">Started ${fDayY(L.start)}</div>` : ''}${L.type ? `<div class="t2">${esc(L.type)}</div>` : ''}<div class="t2">${money(s.rent)} a month</div></div></div></div>`;
   if (L.offer) { const o = L.offer.data; h += `<div class="card ke" style="margin-top:12px"><div class="row at"><span class="ico e">${I('gift')}</span><div class="grow"><div class="t2" style="margin:0">${esc(ll)}’s renewal offer</div><div class="t1" style="font-size:18px">${o.rent ? money(o.rent) + ' a month' : 'New lease'}${o.term ? ' · ' + esc(o.term) : ''}</div>${o.note ? `<div class="t2" style="margin-top:6px">${esc(o.note)}</div>` : ''}${o.by ? `<div class="t2" style="margin-top:6px;color:var(--em);font-weight:650">Please answer by ${fDay(o.by)}</div>` : ''}</div></div></div>`; }
-  h += `<div class="eyebrow">Will you renew?</div><div class="card">${a && !H.renewEdit ? `<div class="row"><span class="ico e">${I('check', 22, 2.4)}</span><div class="grow"><div class="t2" style="margin:0">You told ${esc(ll)} on ${fShort(L.ans.created_at)}</div><div class="t1">${ANS[a]}</div>${L.ans.data.note ? `<div class="t2">“${esc(L.ans.data.note)}”</div>` : ''}</div></div><button class="btn sm full" style="margin-top:12px" data-act="renewEdit">Change my answer</button>`
+  if (!L.ask && !a && !L.offer) h += `<div class="eyebrow">Renewing</div><div class="card flat"><div class="row"><span class="ico s">${I('clock')}</span><div class="grow"><div class="t1">${L.days > 60 ? 'We’ll ask on ' + fDay(L.opens) : 'Talk to ' + esc(ll)}</div><div class="t2">${L.days > 60 ? 'That’s 60 days before your lease ends. You’ll see a reminder on Home.' : 'Your lease has ended. Message ' + esc(ll) + ' about what’s next.'}</div></div></div></div>`;
+  else h += `<div class="eyebrow">Will you renew?</div><div class="card">${a && !H.renewEdit ? `<div class="row"><span class="ico e">${I('check', 22, 2.4)}</span><div class="grow"><div class="t2" style="margin:0">You told ${esc(ll)} on ${fShort(L.ans.created_at)}</div><div class="t1">${ANS[a]}</div>${L.ans.data.note ? `<div class="t2">“${esc(L.ans.data.note)}”</div>` : ''}</div></div><button class="btn sm full" style="margin-top:12px" data-act="renewEdit">Change my answer</button>`
     : `<div class="t2" style="margin:0 0 10px">Letting ${esc(ll)} know early helps you both plan. You can change it later.</div>
       ${Object.entries(ANS).map(([k, v]) => `<button class="opt-r chip${pick === k ? ' on' : ''}" style="width:100%;height:52px;margin-top:8px;justify-content:flex-start;border-radius:14px" data-act="renewPick" data-v="${k}" aria-pressed="${pick === k}"><span style="width:20px;height:20px;border-radius:10px;border:2px solid ${pick === k ? 'var(--gold)' : 'var(--edge)'};display:grid;place-items:center">${pick === k ? '<i style="width:10px;height:10px;border-radius:5px;background:var(--gold)"></i>' : ''}</span>${v}</button>`).join('')}
       <div class="field"><label for="rnNote">Anything to add? <span class="dim">(optional)</span></label><textarea class="in" id="rnNote" placeholder="${pick === 'moving' ? 'Your move-out date, forwarding address…' : 'Questions about renewing…'}"></textarea></div>
@@ -1130,18 +1162,27 @@ function vUtil() {
   if (bi.months.length) {
     const max = Math.max(...bi.months.map(m => m.amt), bi.usual || 0) * 1.15 || 1;
     if (bi.high) h += `<div class="card ka" style="margin-top:12px"><div class="row at"><span class="ico a">${I('alert')}</span><div class="grow"><div class="t1">${mon(bi.last.ym)} utilities: ${money(bi.last.amt)}</div><div class="t2">${bi.ratio >= 2.15 ? 'More than double' : bi.ratio >= 1.85 ? 'About double' : 'About ' + Math.round((bi.ratio - 1) * 100) + '% more than'} your usual ${money(bi.usual)}. Being mindful helps keep costs, and future rent, down.</div></div></div></div>`;
-    h += `<div class="card" style="margin-top:12px"><div class="row at"><div class="grow"><div class="t1">All bills for your home</div><div class="t2">Last ${bi.months.length} months · shared by ${esc(ll)}</div></div>${bi.usual ? `<div class="t2" style="margin:2px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap"><i style="width:16px;border-top:2px dashed var(--gold)"></i>Usual ${money(bi.usual)}</div>` : ''}</div>
+    h += `<div class="card" style="margin-top:12px"><div class="row at"><div class="grow"><div class="t1">All bills for your home</div><div class="t2">${bi.months.length === 1 ? 'Last month' : 'Last ' + bi.months.length + ' months'} · shared by ${esc(ll)}</div></div>${bi.usual ? `<div class="t2" style="margin:2px 0 0;display:flex;align-items:center;gap:6px;white-space:nowrap"><i style="width:16px;border-top:2px dashed var(--gold)"></i>Usual ${money(bi.usual)}</div>` : ''}</div>
       <div class="chart" role="img" aria-label="${bi.months.map(m => mon3(m.ym) + ' ' + money(m.amt)).join(', ')}">${bi.months.map((m, i) => `<div class="b${i === bi.months.length - 1 && bi.high ? ' hi' : ''}" style="height:${(m.amt / max * 128).toFixed(0)}px"><em>${money(m.amt)}</em><span>${mon3(m.ym)}</span></div>`).join('')}${bi.usual ? `<div class="usual" style="bottom:${(22 + bi.usual / max * 128).toFixed(0)}px"><b>Usual ${money(bi.usual)}</b></div>` : ''}</div></div>`;
     const pos = bi.trend <= 1.1 ? 0 : bi.trend <= 1.35 ? 1 : 2, labs = ['Likely the same', 'Might go up a little', 'More likely to go up'];
-    h += `<div class="card" style="margin-top:12px"><div class="row"><span class="ico g">${I('home2')}</span><div class="grow"><div class="t2" style="margin:0">Rent at renewal, based on utility costs</div><div class="t1" style="font-size:17px">${labs[pos]}</div></div></div>
+    if (bi.months.length >= 3) h += `<div class="card" style="margin-top:12px"><div class="row"><span class="ico g">${I('home2')}</span><div class="grow"><div class="t2" style="margin:0">Rent at renewal, based on utility costs</div><div class="t1" style="font-size:17px">${labs[pos]}</div></div></div>
       <div class="meter" role="img" aria-label="${labs[pos]}"><i style="left:${[14, 50, 86][pos]}%"></i></div><div class="meterl"><span>Same</span><span>A little more</span><span>More</span></div>
       <div class="t2" style="margin-top:12px">${pos === 0 ? 'Bills are steady. Nice work.' : 'Bills have been running higher than usual lately.'} This is a guide based only on utility costs, so you can see what ${esc(ll)} sees. ${esc(ll)} decides renewal terms and will talk with you first.</div></div>`;
   }
-  if (bi.shared.length) h += `<div class="eyebrow">Bills shared by ${esc(ll)}</div><div class="card" style="padding:4px 16px"><div class="list">${bi.shared.map(b => `<button data-act="bill" data-id="${esc(b.id)}"><span class="thumb" style="width:52px;height:52px;border-radius:12px">${b.data.photo && img(b.data.photo) ? `<img src="${esc(img(b.data.photo))}" alt="">` : `<span style="display:grid;place-items:center;height:100%;color:var(--sky)">${I('receipt', 22)}</span>`}</span><div class="grow"><div class="t1">${esc(b.data.type || 'Utility')} · ${b.data.ym ? mon(b.data.ym) : ''}</div><div class="t2">${money2(b.data.amount)}${b.data.note ? ' · ' + esc(b.data.note) : ''}</div></div>${I('chev', 16, 2)}</button>`).join('')}</div></div>`;
+  const use = usageTrend();
+  if (use) h += `<div class="card" style="margin-top:12px"><div class="row"><span class="ico ${use.pct > 15 ? 'a' : 'e'}">${I(use.util === 'gas' ? 'flame' : use.util === 'water' ? 'drop' : 'bolt')}</span><div class="grow"><div class="t2" style="margin:0">${esc(use.type)} use in ${mon(use.cur.data.ym)}</div><div class="t1" style="font-size:17px">${N(use.cur.data.usage).toLocaleString('en-US')} ${esc(use.unit)}${use.pct != null ? ` <span class="${use.pct > 15 ? 'amb' : use.pct < -5 ? 'em' : 'mut'}" style="font-size:14px">${use.pct > 0 ? '▲ up' : '▼ down'} ${Math.abs(use.pct)}% from ${mon(use.prev.data.ym)}</span>` : ''}</div></div></div><div class="t2" style="margin-top:8px">Read from the bill by Larenta. Usage tracks the weather and habits, not just prices.</div></div>`;
+  if (bi.shared.length) h += `<div class="eyebrow">Bills shared by ${esc(ll)}</div><div class="card" style="padding:4px 16px"><div class="list">${bi.shared.map(b => `<button data-act="bill" data-id="${esc(b.id)}"><span class="thumb" style="width:52px;height:52px;border-radius:12px">${b.data.photo && img(b.data.photo) ? `<img src="${esc(img(b.data.photo))}" alt="">` : `<span style="display:grid;place-items:center;height:100%;color:var(--sky)">${I('receipt', 22)}</span>`}</span><div class="grow"><div class="t1">${esc(b.data.type || 'Utility')} · ${b.data.ym ? mon(b.data.ym) : ''}</div><div class="t2">${N(b.data.share) && N(b.data.units) > 1 ? 'Your share ' + money2(b.data.share) + ' of ' + money2(b.data.amount) : money2(b.data.amount)}${N(b.data.usage) ? ' · ' + N(b.data.usage).toLocaleString('en-US') + ' ' + esc(b.data.usageUnit || '') : ''}</div></div>${I('chev', 16, 2)}</button>`).join('')}</div></div>`;
   if (!bi.months.length && !bi.shared.length) h += `<div class="card flat" style="margin-top:12px"><div class="t2" style="margin:0">${esc(ll)} hasn’t shared utility bills yet. When they do, you’ll see each month here.</div></div>`;
   const tips = ['Keep the heat around 68°F when you’re home and a few degrees lower at night.', 'Close windows when the heat or air is on.', 'Turn off lights and unplug chargers you’re not using.', 'Run the dishwasher and laundry with full loads.', 'Tell ' + ll + ' about drafts or drips. Fixing them saves money.'];
   h += `<div class="eyebrow">Easy ways to save</div><div class="card ke">${tips.map(t => `<div class="row at" style="padding:6px 0"><span class="em" style="margin-top:2px">${I('leaf', 17, 2)}</span><div class="grow" style="font-size:14.5px">${esc(t)}</div></div>`).join('')}</div>`;
   return h + `</div>${navHTML('home')}`;
+}
+
+function usageTrend() {
+  const B = H.items.filter(i => i.kind === 'bill' && N(i.data.usage) && i.data.ym).sort((a, b) => b.data.ym.localeCompare(a.data.ym));
+  if (!B.length) return null;
+  const cur = B[0], util = cur.data.util || cur.data.type, prev = B.find(x => x !== cur && (x.data.util || x.data.type) === util && x.data.ym < cur.data.ym && (x.data.usageUnit || '') === (cur.data.usageUnit || ''));
+  return { cur, prev, util: cur.data.util || '', type: cur.data.type || 'Utility', unit: cur.data.usageUnit || '', pct: prev ? Math.round((N(cur.data.usage) / N(prev.data.usage) - 1) * 100) : null };
 }
 
 /* ============ Repairs ============ */
@@ -1174,19 +1215,28 @@ function vRepairNew() {
 
 /* ============ Messages ============ */
 function vMsgs() {
-  const ll = LL(), lld = U().landlord || {}, ph_ = lld.phone;
+  const ll = LL(), lld = U().landlord || {}, ph_ = (lld.phone || '').replace(/[^\d+]/g, ''), nm = first(myName()) || 'You';
   const evs = H.items.filter(i => ['message', 'paid', 'repair', 'renewal', 'plan', 'contact', 'receipt', 'offer', 'bill'].includes(i.kind)).slice().sort((a, b) => a.created_at.localeCompare(b.created_at));
-  let day = '', body = '';
+  let day = '', body = '', last = '';
   for (const e of evs) {
     const d = new Date(e.created_at).toDateString();
-    if (d !== day) { day = d; body += `<div class="day">${d === new Date().toDateString() ? 'Today' : fDayY(e.created_at.slice(0, 10))}</div>`; }
-    if (e.kind === 'message') body += `<div class="msg ${e.by_owner ? '' : 'me'}">${esc(e.data.text || '')}${e.data.photo && img(e.data.photo) ? `<img src="${esc(img(e.data.photo))}" alt="" data-act="view" data-src="${esc(img(e.data.photo))}">` : ''}<span class="when">${clock(e.created_at)}</span></div>`;
-    else body += `<div class="day" style="display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:14px;color:var(--mut)">${evLine(e)}</div>`;
+    if (d !== day) { day = d; last = ''; body += `<div class="day">${d === new Date().toDateString() ? 'Today' : fDayY(e.created_at.slice(0, 10))}</div>`; }
+    if (e.kind === 'message') {
+      const mine = !e.by_owner, who = mine ? 'me' : 'll', lab = who !== last; last = who;
+      const bub = `<div class="msg ${mine ? 'me' : ''}" style="${mine ? '' : 'align-self:auto;max-width:100%'}">${esc(e.data.text || '')}${e.data.photo && img(e.data.photo) ? `<img src="${esc(img(e.data.photo))}" alt="" data-act="view" data-src="${esc(img(e.data.photo))}">` : ''}<span class="when">${clock(e.created_at)}</span></div>`;
+      body += mine ? `${lab ? `<div class="who me">You</div>` : ''}${bub}`
+        : `${lab ? `<div class="who">${esc(first(lld.name) || ll)} · landlord</div>` : ''}<div class="msgrow"><span style="width:30px;flex:none">${lab ? avatar(lld.name || ll, llPhoto(), 30, true) : ''}</span><div style="max-width:84%">${bub}</div></div>`;
+    } else { last = ''; body += `<div class="day" style="display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:14px;color:var(--mut)">${evLine(e)}</div>`; }
   }
+  const talk = ph_ ? `<div class="row" style="justify-content:center;gap:8px;margin-top:10px"><span class="t2" style="margin:0">Prefer to talk?</span><a class="btn xs soft" href="tel:${esc(ph_)}">${I('phone', 14)} Call</a><a class="btn xs soft" href="sms:${esc(ph_)}">${I('sms', 14)} Text</a></div>` : '';
   return `<div class="page" style="padding-bottom:calc(170px + env(safe-area-inset-bottom))">${back('#home', 'Home')}
-    <div class="ph"><div class="row"><span class="avatar" style="background:var(--goldbg);border-color:var(--goldline);color:var(--gold)">${esc(initials(lld.name || ll))}</span><div><h1 class="h2" style="font-size:22px">${esc(lld.name || ll)}</h1><div class="sub" style="margin-top:0">Your landlord</div></div></div>${ph_ ? `<a class="ibtn" href="tel:${esc(ph_.replace(/[^\d+]/g, ''))}" aria-label="Call ${esc(ll)}">${I('phone', 19)}</a>` : ''}</div>
-    <div class="chat" style="margin-top:12px">${body || `<div class="empty"><div class="ico g">${I('chat', 26)}</div><div class="t1">Say hello</div><div class="t2">Messages here go straight to ${esc(ll)}.</div></div>`}</div></div>
-    <form class="composer" id="msgF"><label class="ibtn" aria-label="Add a photo">${I('camera', 20)}<input type="file" accept="image/*" id="msgShot" hidden></label><textarea class="in" id="msgIn" rows="1" placeholder="Message ${esc(ll)}…" aria-label="Message"></textarea><button class="ibtn send" type="submit" aria-label="Send">${I('send', 20, 2)}</button></form>${navHTML('home')}`;
+    <div class="card kg" style="margin-top:4px"><div class="row"><span style="position:relative;display:flex;flex:none;padding:0 10px 8px 0">${avatar(lld.name || ll, llPhoto(), 50, true)}<span style="position:absolute;right:0;bottom:0;border-radius:50%;box-shadow:0 0 0 3px var(--card);display:flex">${avatar(myName(), myPhoto(), 28)}</span></span>
+      <div class="grow"><h1 class="h2" style="font-size:22px">You & ${esc(first(lld.name) || ll)}</h1><div class="sub" style="margin-top:2px">${I('lock', 14, 2)} Private · only you two see this</div></div>
+      ${ph_ ? `<a class="ibtn" href="tel:${esc(ph_)}" aria-label="Call ${esc(ll)}">${I('phone', 19)}</a><a class="ibtn" href="sms:${esc(ph_)}" aria-label="Text ${esc(ll)}">${I('sms', 19)}</a>` : ''}</div></div>
+    <div class="chat" style="margin-top:14px">
+      <div class="card flat tight" style="text-align:center;font-size:13.5px;color:var(--mut)">${I('lock', 15, 2)} Messages here go only to <b style="color:var(--ink)">${esc(lld.name || ll)}</b>, your landlord. Your neighbors can’t see them.${talk}</div>
+      ${body || `<div class="empty"><div class="t1">Say hello</div><div class="t2">Ask a question, send a photo, or give ${esc(ll)} a heads-up.</div></div>`}</div></div>
+    <form class="composer" id="msgF"><label class="ibtn" aria-label="Add a photo">${I('camera', 20)}<input type="file" accept="image/*" id="msgShot" hidden></label><textarea class="in" id="msgIn" rows="1" placeholder="Message ${esc(ll)} privately…" aria-label="Message to ${esc(ll)}"></textarea><button class="ibtn send" type="submit" aria-label="Send to ${esc(ll)}">${I('send', 20, 2)}</button></form>${navHTML('home')}`;
 }
 function evLine(e) {
   const d = e.data || {}, ll = LL();
@@ -1225,6 +1275,7 @@ function lookPicker() {
 /* ============ sign in and join ============ */
 const JOIN = (Q.get('join') || store.get('join', '') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 if (Q.get('join')) store.set('join', JOIN);
+const clearJoin = () => { store.set('join', ''); if (Q.get('join')) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} };
 function vWelcome() {
   const pv = H.preview, st = H.auth || {};
   const who = pv ? `<div class="card gold" style="margin-bottom:14px"><div class="row"><span class="ico g">${I('home2')}</span><div class="grow"><div class="t2" style="margin:0">${esc(pv.landlord || 'Your landlord')} invited you to</div><div class="t1" style="font-size:17px">${esc([pv.unit, pv.place].filter(Boolean).join(' at '))}</div></div></div></div>` : '';
@@ -1253,6 +1304,14 @@ function vNoHome() {
     <p class="note" style="text-align:center;margin-top:14px">Signed in as ${esc(H.user && H.user.email || '')} · <button class="btn link" style="font-size:13px" data-act="signout">Sign out</button></p></div></div>`;
 }
 
+function vClosed() {
+  const s = U(), rc = H.items.filter(i => i.kind === 'receipt'), until = (() => { const d = new Date(H.unit.archived_at); d.setDate(d.getDate() + 90); return d.toISOString().slice(0, 10); })();
+  return `<div class="welcome">${heroHTML(310, true)}<div class="brand wb"><img src="icon-192.png" alt="">Larenta</div><div class="panel">
+    <h1 class="h1">You’ve moved out</h1><p class="mut" style="margin:8px 0 18px">${esc([s.unit, s.street].filter(Boolean).join(' at '))} is closed in Larenta. Your rent receipts stay here, read-only, until ${fDay(until)}. Download any you want to keep.</p>
+    <div class="card" style="padding:4px 16px"><div class="list">${rc.map(i => `<a href="#receipt/${esc(i.id)}"><span class="ico e" style="width:36px;height:36px;border-radius:11px">${I('receipt', 18)}</span><div class="grow"><div class="t1">${money2(i.data.amount)} · ${mon(i.data.month)} ${String(i.data.month).slice(0, 4)}</div><div class="t2">${esc(i.data.method || '')} · ${fShort(i.data.date || i.created_at)}</div></div>${I('down', 18, 2)}</a>`).join('') || '<div class="li"><span class="t2">No receipts from this home.</span></div>'}</div></div>
+    <div class="btns" style="margin-top:16px"><a class="btn" href="#join">${I('home2', 18)} Moving into a new Larenta home? Enter its code</a><button class="btn link" data-act="signout">Sign out</button></div></div></div>`;
+}
+
 /* ============ Ask: answers from the home's own records ============ */
 function answer(q) {
   const t = ' ' + q.toLowerCase().replace(/[’']/g, "'") + ' ', s = U(), r = rentInfo(), L = leaseInfo(), ll = LL(), lld = s.landlord || {}, b = boardLists();
@@ -1269,7 +1328,7 @@ function answer(q) {
   if (has('late fee', 'grace')) return { text: s.late ? `Rent is due on the ${ordinal(N(s.due) || 1)}. ${s.late}` : `Rent is due on the ${ordinal(N(s.due) || 1)}. Your lease has the details on late fees, or ${ll} can tell you.`, acts: [{ label: 'Ask ' + ll, act: 'askLL', q }] };
   if (has('rent', 'owe', 'balance', ' due', 'how much')) {
     if (r.none) return { text: `${ll} is still setting up your rent details.` };
-    const tx = r.mode === 'next' ? `You’re all paid up for ${mon(r.prev.ym)}. Your next rent is ${money(r.amount, 2)}, due ${fDay(r.due)}.` : `You have ${money(r.amount, 2)} left for ${mon(r.month)}${r.mode === 'late' ? ', which was due ' + fDay(r.due) : ', due ' + fDay(r.due)}.`;
+    const tx = r.first ? `Your first rent is ${money(r.amount, 2)}, due ${fDay(r.due)}.` : r.mode === 'next' ? `You’re all paid up for ${mon(r.prev.ym)}. Your next rent is ${money(r.amount, 2)}, due ${fDay(r.due)}.` : `You have ${money(r.amount, 2)} left for ${mon(r.month)}${r.mode === 'late' ? ', which was due ' + fDay(r.due) : ', due ' + fDay(r.due)}.`;
     return { text: tx + (r.earlier ? ` There’s also ${money(r.earlier)} from earlier months.` : '') + (r.claims.length ? ` ${ll} still needs to confirm the ${money2(r.claims[0].data.amount)} you sent.` : ''), acts: [{ label: 'Pay rent', act: 'pay', pri: true }, { label: 'See rent', href: '#rent' }] };
   }
   if (has('lease', 'renew', 'move out', 'moving out', 'end date')) return L.end ? { text: `Your lease ${L.days >= 0 ? 'ends' : 'ended'} ${fDayY(L.end)}${L.days >= 0 ? ', ' + L.days + ' days from now' : ''}.${L.ans ? ' You told ' + ll + ': ' + ANS[L.ans.data.answer].toLowerCase().replace('i’d', 'you’d').replace('i’m', 'you’re') + '.' : ' Let ' + ll + ' know if you plan to renew.'}`, acts: [{ label: 'Open lease', href: '#lease', pri: !L.ans }] } : { text: `${ll} hasn’t added your lease dates yet.` };
@@ -1277,6 +1336,7 @@ function answer(q) {
   if (has('park', ' car ', 'plow', 'tow')) { const rm = b.reminders.find(x => /car|street|park|plow|snow/i.test(x.data.title + ' ' + (x.data.text || ''))); return { text: [s.parking ? 'Your parking: ' + s.parking + '.' : '', rm ? `${ll} posted: “${rm.data.title}${rm.data.text ? ' · ' + rm.data.text : ''}” for ${fDay(rm.data.date)}.` : ''].filter(Boolean).join(' ') || `${ll} hasn’t added parking info yet.`, acts: s.parking || rm ? [] : [{ label: 'Ask ' + ll, act: 'askLL', q }] }; }
   if (has(' pet', ' dog', ' cat ', ' cats', 'dogs')) return { text: s.pets ? `Pets: ${s.pets}.` : `${ll} hasn’t added a pet rule here. Check your lease or ask.`, acts: s.pets ? [] : [{ label: 'Ask ' + ll, act: 'askLL', q }] };
   if (has('locked out', 'lost key', 'lost my key', ' keys', ' key ')) return { text: (s.keys ? `Keys on file: ${s.keys}. ` : '') + (has('locked out', 'lost') ? `Call ${ll} for a spare.` : ''), acts: callAct.length ? callAct : [{ label: 'Message ' + ll, href: '#messages' }] };
+  if (has('last month', "last month's rent", 'prepaid', 'prepay')) return s.lmr && s.lmr.amt ? { text: `You paid your last month’s rent (${money(s.lmr.amt)}) when you moved in${s.lmr.month ? `, so ${mon(s.lmr.month)} ${s.lmr.month.slice(0, 4)} is already covered` : ''}. Your security deposit is separate.` } : { text: `${ll} doesn’t have a prepaid last month’s rent on file for you.`, acts: [{ label: 'Ask ' + ll, act: 'askLL', q }] };
   if (has('deposit')) return { text: s.deposit ? `Your security deposit is ${money(s.deposit)}.` : `${ll} hasn’t added your deposit amount here.` };
   if (has('utilit', 'electric', 'water bill', 'heat', 'gas bill', 'included')) { const inc = (s.utilsIn || []).map(u => (UT[u] || u).toLowerCase()); return { text: inc.length ? `${ll} pays for ${inc.join(', ').replace(/, ([^,]*)$/, ' and $1')}. Those come with your rent.` : `Your utilities info isn’t on file yet.`, acts: [{ label: 'Utilities', href: '#utilities' }] }; }
   if (has('wifi', 'wi-fi', 'internet password', 'router')) return { text: `I don’t have the Wi-Fi details. Want me to ask ${ll}?`, acts: [{ label: 'Ask ' + ll, act: 'askLL', q, pri: true }] };
@@ -1303,6 +1363,11 @@ async function ask(q) {
 const saveChat = () => store.set('chat-' + (H.unit && H.unit.id), H.chat.slice(-40));
 
 /* ============ files: photos, PDF receipts, calendar ============ */
+async function square(file, size = 480) {
+  const b = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(file)), s = Math.min(b.width, b.height), c = document.createElement('canvas'); c.width = c.height = size;
+  c.getContext('2d').drawImage(b, (b.width - s) / 2, (b.height - s) / 2, s, s, 0, 0, size, size);
+  return await new Promise(r => c.toBlob(x => r(x), 'image/jpeg', .86));
+}
 async function shrink(file, max = 1600, q = .82) {
   if (!file || !/^image\//.test(file.type) || /gif$/.test(file.type)) return file;
   try {
@@ -1369,6 +1434,7 @@ function render(keepScroll) {
   if (!H.user && !DEMO) { root.innerHTML = vWelcome(); afterRender('welcome'); return; }
   if (H.none) { root.innerHTML = vNoHome(); afterRender('nohome'); return; }
   const [k, arg] = (location.hash.slice(1) || 'home').split('/');
+  if (H.closed) { root.innerHTML = k === 'receipt' ? vReceipt(arg) : k === 'join' ? vNoHome() : vClosed(); afterRender('closed'); if (!keepScroll) scrollTo(0, 0); return; }
   const fn = k === 'receipt' ? () => vReceipt(arg) : (ROUTES[k] || vHome);
   root.innerHTML = fn();
   curView = k; applyTone();
@@ -1442,7 +1508,7 @@ const ACT = {
   renewEdit() { H.renewEdit = true; H.renewPick = ''; render(true); },
   async renewSend(el) {
     if (!H.renewPick) return; busy(el, true);
-    try { await api.addItem('renewal', { answer: H.renewPick, note: ($('#rnNote') || {}).value || '' }); H.renewEdit = false; H.renewPick = ''; toast(I('check', 18) + ' Sent to ' + esc(LL())); render(true); } catch (e) { busy(el, false); fail(e); }
+    try { await api.addItem('renewal', { answer: H.renewPick, note: ($('#rnNote') || {}).value || '', leaseEnd: leaseInfo().end }); H.renewEdit = false; H.renewPick = ''; toast(I('check', 18) + ' Sent to ' + esc(LL())); render(true); } catch (e) { busy(el, false); fail(e); }
   },
   remind(el) { const b = H.board.find(x => x.id === el.dataset.id); if (b) remind(b); },
   async thanks(el) { const id = el.dataset.id, on = !mineR(id, 'thanks'); try { await api.react(id, 'thanks', 0, on); render(true); } catch (e) { fail(e); } },
@@ -1504,9 +1570,30 @@ const ACT = {
   },
   bill(el) {
     const b = H.items.find(i => i.id === el.dataset.id); if (!b) return; const d = b.data;
-    sheet(`<h2>${esc(d.type || 'Utility')} bill</h2><div class="t2">${d.ym ? mon(d.ym) + ' ' + d.ym.slice(0, 4) + ' · ' : ''}${money2(d.amount)}</div>${d.note ? `<div class="card flat" style="margin-top:12px">${esc(d.note)}</div>` : ''}${d.photo && img(d.photo) ? `<button style="border:0;padding:0;margin-top:12px;border-radius:14px;overflow:hidden;width:100%" data-act="view" data-src="${esc(img(d.photo))}"><img src="${esc(img(d.photo))}" alt="Copy of the bill" style="width:100%"></button>` : ''}<div class="note">Shared by ${esc(LL())} so you can see what the building uses.</div>`);
+    const prev = H.items.find(x => x.kind === 'bill' && x !== b && (x.data.util || x.data.type) === (d.util || d.type) && N(x.data.usage) && x.data.ym < d.ym && (x.data.usageUnit || '') === (d.usageUnit || ''));
+    const pct = prev && N(d.usage) ? Math.round((N(d.usage) / N(prev.data.usage) - 1) * 100) : null;
+    const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><b>${v}</b></div>` : '';
+    sheet(`<h2>${esc(d.type || 'Utility')} bill</h2><div class="t2">${d.ym ? mon(d.ym) + ' ' + d.ym.slice(0, 4) : ''}${d.vendor ? ' · ' + esc(d.vendor) : ''}</div>
+      <div class="card" style="margin-top:12px;padding:4px 16px">${kv(N(d.units) > 1 ? 'Your share' : 'Amount', money2(N(d.share) || N(d.amount)))}${N(d.units) > 1 ? kv('Whole bill', money2(d.amount) + ' ÷ ' + d.units + ' units') : ''}${kv('Usage', N(d.usage) ? N(d.usage).toLocaleString('en-US') + ' ' + esc(d.usageUnit || '') + (pct != null ? ` <span class="${pct > 15 ? 'amb' : 'mut'}" style="font-weight:600">(${pct > 0 ? '+' : ''}${pct}% vs ${mon3(prev.data.ym)})</span>` : '') : '')}${kv('Billing period', d.start && d.end ? fShort(d.start) + ' – ' + fShort(d.end) : '')}</div>
+      ${d.note ? `<div class="card flat" style="margin-top:12px">${esc(d.note)}</div>` : ''}${d.photo && img(d.photo) ? `<button style="border:0;padding:0;margin-top:12px;border-radius:14px;overflow:hidden;width:100%" data-act="view" data-src="${esc(img(d.photo))}"><img src="${esc(img(d.photo))}" alt="Copy of the bill" style="width:100%"></button>` : ''}<div class="note">Shared by ${esc(LL())}. Numbers read from the bill by Larenta.</div>`);
   },
   close() { closeSheet(); },
+  photo() {
+    const m = meRow(), url = myPhoto(), show = m.show_photo !== false;
+    sheet(`<h2>Profile photo</h2><div class="t2">Helps ${esc(LL())} and your neighbors know who’s who.</div>
+      <div style="display:flex;justify-content:center;margin:20px 0 16px">${avatar(myName(), url, 128)}</div>
+      <div class="btns ${url ? 'c2' : ''}"><label class="btn pri" style="cursor:pointer">${I('camera', 18, 2)} ${url ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" id="phFile" hidden></label>${url ? `<button class="btn" data-act="photoDel">Remove</button>` : ''}</div>
+      ${url ? `<div class="row" style="margin-top:20px"><div class="grow"><div class="t1">Show my photo</div><div class="t2">${show ? esc(LL()) + ' and your neighbors can see it' : 'Hidden. Everyone else sees your initials'}</div></div><button class="switch" role="switch" aria-checked="${show}" data-act="photoShow" aria-label="Show my photo"></button></div>` : ''}
+      <div class="err" id="phErr"></div>`, el => {
+      $('#phFile', el).addEventListener('change', async e => {
+        const f = e.target.files[0]; if (!f) return; const er = $('#phErr', el); er.textContent = 'Saving…';
+        try { const blob = await square(f), old = meRow().photo, path = await api.upload(blob, 'p'); await api.setPhoto({ photo: path }); if (old && api.removeFile) api.removeFile(old); await api.sign(allPaths()); render(true); ACT.photo(); toast(I('check', 18) + ' Photo saved'); }
+        catch (x) { fail(x, er); }
+      });
+    });
+  },
+  async photoShow() { const on = meRow().show_photo === false; try { await api.setPhoto({ show_photo: on }); render(true); ACT.photo(); toast(on ? I('eye', 18) + ' Others can see your photo' : I('eyeOff', 18) + ' Photo hidden from others'); } catch (x) { fail(x); } },
+  async photoDel() { const old = meRow().photo; try { await api.setPhoto({ photo: null }); if (old && api.removeFile) api.removeFile(old); render(true); ACT.photo(); } catch (x) { fail(x); } },
   rpPick(el) { const d = H.rpDraft; d[el.dataset.k] = el.dataset.v; d.text = ($('#rpText') || {}).value || d.text; render(true); },
   rpUrgent() { const d = H.rpDraft; d.urgent = !d.urgent; d.text = ($('#rpText') || {}).value || d.text; render(true); },
   rpDel(el) { const d = H.rpDraft; d.photos.splice(+el.dataset.i, 1); d.text = ($('#rpText') || {}).value || d.text; render(true); },
@@ -1586,7 +1673,7 @@ document.addEventListener('submit', async e => {
     const code = $('#jCode').value, name = $('#jName').value.trim(), err = $('#jErr');
     if (!code.trim()) { err.textContent = 'Type the invite code.'; return; }
     busy(btn, true, 'Joining…');
-    try { await api.join(code, name); store.set('join', ''); H.ready = false; render(); await boot2(); } catch (x) { busy(btn, false); err.textContent = joinErr(x); }
+    try { await api.join(code, name); clearJoin(); H.ready = false; render(); await boot2(); } catch (x) { busy(btn, false); err.textContent = joinErr(x); }
   }
 });
 document.addEventListener('input', e => {
@@ -1605,17 +1692,18 @@ document.addEventListener('change', async e => {
   if (t.id === 'rpShot' && t.files[0]) { const b = await shrink(t.files[0]); H.rpDraft.photos.push({ blob: b, url: URL.createObjectURL(b) }); H.rpDraft.text = $('#rpText').value; render(true); }
   if (t.id === 'msgShot' && t.files[0]) { H.msgFile = await shrink(t.files[0]); toast(I('image', 18) + ' Photo added. Tap send.'); }
 });
-const joinErr = x => { const m = x && x.message || ''; return /bad_code/.test(m) ? 'That code didn’t work. Check it with your landlord.' : /expired/.test(m) ? 'That invite has expired. Ask your landlord for a new one.' : /used_up/.test(m) ? 'That invite was already used. Ask your landlord for a new one.' : /own_home/.test(m) ? 'This is your own rental. Invite your tenant with this link instead.' : 'Couldn’t join right now. Try again.'; };
+const joinErr = x => { const m = x && x.message || ''; return /bad_code/.test(m) ? 'That code didn’t work. Check it with your landlord.' : /expired/.test(m) ? 'That invite has expired. Ask your landlord for a new one.' : /used_up/.test(m) ? 'That invite was already used. Ask your landlord for a new one.' : /own_home/.test(m) ? 'This is your own rental. Invite your tenant with this link instead.' : /closed/.test(m) ? 'That home is closed. Ask your landlord for a new invite.' : 'Couldn’t join right now. Try again.'; };
 
 /* ============ start ============ */
 async function afterSignIn() {
   if (H.signingIn) return; H.signingIn = true;
-  if (JOIN) { try { await api.join(JOIN, (H.auth && H.auth.name) || store.get('pending-name', '') || ''); store.set('join', ''); } catch (x) { if (!/already/i.test(x.message || '')) { H.joinErr = joinErr(x); } } }
+  if (JOIN) { try { await api.join(JOIN, (H.auth && H.auth.name) || store.get('pending-name', '') || ''); clearJoin(); } catch (x) { H.joinErr = joinErr(x); } }
   H.ready = false; render(); await boot2();
 }
 async function boot2() {
   try { await api.load(); } catch (e) { console.warn(e); H.ready = true; $('#app').innerHTML = `<div class="page"><div class="empty" style="padding-top:120px"><div class="ico c">${I('alert', 26)}</div><div class="t1">Couldn’t load your home</div><div class="t2">Check your connection and try again.</div><button class="btn pri" style="margin-top:16px" onclick="location.reload()">Try again</button></div></div>`; return; }
   H.chat = store.get('chat-' + (H.unit && H.unit.id), []);
+  if (!H.none) clearJoin();
   H.ready = true; render(true);
   if (H.none) return;
   api.sign(allPaths()).then(() => render(true)).catch(() => {});
@@ -1643,7 +1731,7 @@ async function boot() {
     H.sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' && s && !H.user) { H.user = s.user; afterSignIn(); } });
     return;
   }
-  if (JOIN) { try { await api.join(JOIN, store.get('pending-name', '') || ''); store.set('join', ''); } catch (x) { H.joinErr = joinErr(x); } }
+  if (JOIN) { try { await api.join(JOIN, store.get('pending-name', '') || ''); clearJoin(); } catch (x) { H.joinErr = joinErr(x); } }
   await boot2();
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); H.install = e; });
