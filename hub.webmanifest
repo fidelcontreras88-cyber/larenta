@@ -1,0 +1,16 @@
+{
+  "name": "Larenta · Your home",
+  "short_name": "My home",
+  "description": "Pay rent, ask for repairs and see building news from your landlord.",
+  "start_url": "/hub",
+  "scope": "/hub",
+  "id": "/hub",
+  "display": "standalone",
+  "background_color": "#0A1220",
+  "theme_color": "#0A1220",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
