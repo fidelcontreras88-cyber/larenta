@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /hub
+Disallow: /oauth/
+
+Sitemap: https://getlarenta.com/sitemap.xml
