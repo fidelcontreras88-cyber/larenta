@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+u2TV93e896vJtaQXUxs6c4CyHgHlz2B5luiNw56Wtc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BkQbwvI5EpEAhSMBVuv+AdYiLRoO9E/Z/6kawr24KtA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -262,7 +262,7 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.45}
 .paper::after{content:"";position:absolute;left:14px;right:14px;bottom:-7px;height:8px;background:linear-gradient(135deg,#FBF8F1 33%,transparent 34%) 0 0/12px 8px repeat-x,linear-gradient(225deg,#FBF8F1 33%,transparent 34%) 0 0/12px 8px repeat-x}
 .paper .rh{display:flex;align-items:center;justify-content:space-between}
 .paper .rh b{font-family:var(--serif);font-size:22px}
-.paper .amt{font-family:var(--serif);font-size:40px;font-weight:700;margin:14px 0 2px}
+.paper .amt,.money-in input{font-variant-numeric:lining-nums}.paper .amt{font-family:var(--serif);font-size:40px;font-weight:700;margin:14px 0 2px}
 .paper .kv{border-color:#E6E0D3;font-size:14.5px}
 .paper .kv span{color:#6B665B}
 .paper .stamp{position:absolute;right:18px;top:64px;transform:rotate(-12deg);border:3px solid #1E8A5E;color:#1E8A5E;border-radius:10px;padding:4px 10px;font-weight:900;letter-spacing:.08em;font-size:14px;opacity:.85}
@@ -431,13 +431,16 @@ const live = {
     if (e1 && /photo/.test(e1.message || '')) ({ data: mem, error: e1 } = await H.sb.from('hub_members').select('unit_id,user_id,name,email,joined_at,seen_at'));
     if (e1) throw e1;
     const mine = (mem || []).filter(m => m.user_id === me);
-    if (!mine.length) { H.none = true; return; }
+    const want0 = store.get('unit', null), wantOwn = /^own:/.test(want0 || ''); H.mode = '';
+    try { await oLive.load(); } catch (e) { if (!mine.length) throw e; }   // records a renter keeps on their own
+    if (!mine.length) { H.units = []; if (O.homes.length) { oPick(wantOwn ? want0.slice(4) : ''); return; } H.none = true; return; }
     H.none = false;
     let { data: units, error: e2 } = await H.sb.from('hub_units').select('id,prop_id,snap,updated_at,archived_at').in('id', mine.map(m => m.unit_id));
     if (e2 && /archived/.test(e2.message || '')) ({ data: units, error: e2 } = await H.sb.from('hub_units').select('id,prop_id,snap,updated_at').in('id', mine.map(m => m.unit_id)));
     if (e2) throw e2;
     H.units = (units || []).sort((a, b) => (!!a.archived_at - !!b.archived_at) || String(b.updated_at).localeCompare(String(a.updated_at)));
-    const want = store.get('unit', null);
+    if (wantOwn && O.homes.length) { oPick(want0.slice(4)); return; }
+    const want = want0;
     H.unit = H.units.find(u => u.id === want && !u.archived_at) || H.units[0];
     if (!H.unit) { H.none = true; return; }
     H.closed = !!H.unit.archived_at;
@@ -924,6 +927,7 @@ function avatar(name, url, size = 42, gold) {
 /* ============ shared pieces ============ */
 const navItems = [['home', 'Home', 'home'], ['rent', 'Rent', 'rent'], ['ask', 'Ask', 'spark'], ['board', 'Board', 'board'], ['me', 'My home', 'key']];
 function navHTML(cur) {
+  if (OWN()) return oNav(cur);
   if (H.closed) return '';
   const dotB = H.board.some(b => b.by_owner && !mineR(b.id, 'seen') && (b.kind === 'post' || b.kind === 'poll'));
   return `<nav class="nav" aria-label="Main">${navItems.map(([k, l, ic]) => k === 'ask'
@@ -1170,7 +1174,7 @@ function vMe() {
     <div class="eyebrow">Settings</div><div class="card" style="padding:2px 16px"><div class="list">
       <button data-act="look"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I(LOOKS[lookNow()].icon, 19)}</span><div class="grow"><div class="t1">App look</div><div class="t2">${H.look === 'auto' ? 'Follows the weather · now ' + LOOKS[lookNow()].label : LOOKS[H.look].label}</div></div>${I('chev', 16, 2)}</button>
       ${H.install ? `<button data-act="install"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('down', 19)}</span><div class="grow"><div class="t1">Add to home screen</div><div class="t2">Open your home like an app</div></div>${I('chev', 16, 2)}</button>` : ''}
-      ${H.units.length > 1 ? `<button data-act="switch"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('home2', 19)}</span><div class="grow"><div class="t1">Switch home</div><div class="t2">${H.units.length} homes</div></div>${I('chev', 16, 2)}</button>` : ''}
+      ${H.units.length + O.homes.length > 1 ? `<button data-act="switch"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('home2', 19)}</span><div class="grow"><div class="t1">Switch home</div><div class="t2">${H.units.length + O.homes.length} homes</div></div>${I('chev', 16, 2)}</button>` : ''}
       ${DEMO ? `<a href="?"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('logout', 19)}</span><div class="grow"><div class="t1">Leave the demo</div></div></a>` : `<button data-act="signout"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('logout', 19)}</span><div class="grow"><div class="t1">Sign out</div><div class="t2">${esc(H.user && H.user.email || '')}</div></div></button>
       <button data-act="signoutall"><span class="ico a" style="width:38px;height:38px;border-radius:12px">${I('shield', 19)}</span><div class="grow"><div class="t1">Sign out everywhere</div><div class="t2">Lost a phone? This ends every device.</div></div></button>`}
     </div></div>
@@ -1318,14 +1322,14 @@ function evLine(e) {
 /* ============ Alerts ============ */
 function vAlerts() {
   const w = H.wx, look = lookNow(), b = boardLists(), ll = LL();
-  let h = `<div class="page">${back('#home', 'Home')}${ph('Alerts', 'Weather and building news for your home')}`;
+  let h = `<div class="page">${back('#home', 'Home')}${ph('Alerts', OWN() ? 'Weather at your home' : 'Weather and building news for your home')}`;
   if (w) h += `<div class="card lift" style="margin-top:12px;background:linear-gradient(160deg,#18284a,#111C2E 65%)"><div class="row"><span style="color:var(--tone)">${I(LOOKS[WMO(w.code)] ? (WMO(w.code) === 'clear' && w.day ? 'sun' : LOOKS[WMO(w.code)].icon) : 'cloud', 46, 1.5)}</span><div class="grow"><div class="big">${w.temp}°</div><div class="t2">${WTXT(w.code)} · feels like ${w.feels}°</div></div><div style="text-align:right" class="t2">${I('wind', 14)} ${w.wind} mph<br>H ${w.hi}° · L ${w.lo}°</div></div>
     ${(w.days || []).length ? `<div class="btns c3" style="margin-top:14px">${w.days.slice(0, 3).map((d, i) => `<div class="card flat tight" style="text-align:center;padding:10px 6px"><div class="t2" style="margin:0">${i ? d.d.toLocaleDateString('en-US', { weekday: 'short' }) : 'Today'}</div><div style="color:var(--tone);display:flex;justify-content:center;margin:4px 0">${I(WMO(d.code) === 'clear' ? 'sun' : LOOKS[WMO(d.code)].icon, 22)}</div><div class="t1" style="font-size:14px">${d.hi}° <span class="dim" style="font-weight:500">${d.lo}°</span></div></div>`).join('')}</div>` : ''}</div>`;
   if ((H.nws || []).length) h += `<div class="eyebrow">Weather alerts</div>` + H.nws.map((a, i) => `<div class="card ${a.sev === 'Extreme' || a.sev === 'Severe' ? 'kc' : 'ka'}" style="margin-top:10px"><div class="row at"><span class="ico ${a.sev === 'Extreme' || a.sev === 'Severe' ? 'c' : 'a'}">${I('alert')}</span><div class="grow"><div class="t1">${esc(a.event)}</div><div class="t2">${esc(a.headline)}</div>${a.until ? `<div class="t2" style="margin-top:4px">Until ${new Date(a.until).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</div>` : ''}
     ${a.inst ? `<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2);font-size:14px"><b style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:4px">What to do</b>${esc(a.inst.slice(0, 600))}</div>` : ''}
     ${a.desc ? `<details style="margin-top:8px"><summary class="t2" style="cursor:pointer;color:var(--gold);font-weight:650">Details</summary><div class="t2" style="white-space:pre-wrap;margin-top:6px">${esc(a.desc.slice(0, 1500))}</div></details>` : ''}</div></div></div>`).join('') + `<div class="note">Weather alerts come from the National Weather Service.</div>`;
   if (b.alerts.length) h += `<div class="eyebrow">Building</div>` + b.alerts.map(a => `<div class="card ka" style="margin-top:10px"><div class="row at"><span class="ico a">${I('home2')}</span><div class="grow"><div class="t1">${esc(a.data.title)}</div><div class="t2">${esc(a.data.text || '')}</div>${a.data.date ? `<div class="t2" style="margin-top:4px;color:var(--amb);font-weight:650">${fDay(a.data.date)}</div>` : ''}<div class="t2" style="margin-top:4px">From ${esc(ll)} · ${ago(a.created_at)}</div></div></div></div>`).join('');
-  if (!(H.nws || []).length && !b.alerts.length) h += `<div class="card ke" style="margin-top:12px"><div class="row"><span class="ico e">${I('check', 22, 2.4)}</span><div class="grow"><div class="t1">No alerts right now</div><div class="t2">We’ll show weather warnings and building news here.</div></div></div></div>`;
+  if (!(H.nws || []).length && !b.alerts.length) h += `<div class="card ke" style="margin-top:12px"><div class="row"><span class="ico e">${I('check', 22, 2.4)}</span><div class="grow"><div class="t1">No alerts right now</div><div class="t2">We’ll show weather warnings${OWN() ? '' : ' and building news'} here.</div></div></div></div>`;
   const tips = wxTips(look);
   if (tips.length) h += `<div class="eyebrow">For this weather</div><div class="card">${tips.map(t => `<div class="row at" style="padding:6px 0"><span style="color:var(--tone);margin-top:2px">${I(LOOKS[look].icon, 17, 2)}</span><div class="grow" style="font-size:14.5px">${esc(t)}</div></div>`).join('')}</div>`;
   h += `<div class="eyebrow">App look</div><div class="card">${lookPicker()}<div class="note">Auto changes the picture of your home with the weather: snow, rain, clear skies or a cold snap.</div></div>`;
@@ -1336,9 +1340,551 @@ function lookPicker() {
   return `<div class="chips">${opts.map(([k, l]) => `<button class="chip" aria-pressed="${H.look === k}" data-act="setLook" data-v="${k}">${k === 'auto' ? I('sparkO', 15, 2) : I(LOOKS[k].icon, 15, 2)} ${l}</button>`).join('')}</div>`;
 }
 
+/* ============ PDFs: receipts, repair reports, letters and the renter résumé ============ */
+/* The built-in PDF letters cover English and Western European text. Anything else falls back to its plain letter. */
+const WIN = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
+const pt = s => [...String(s ?? '').normalize('NFC')].map(c => c === '\n' || (c >= ' ' && c <= '~') || (c >= '\u00a0' && c <= 'ÿ') || WIN.includes(c) ? c : c.normalize('NFD').replace(/[^\x20-\x7e]/g, '')).join('');
+const needPDF = src => window.jspdf ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = src || 'lib-jspdf.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+function pdfPage(kicker, line) {
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'pt', format: 'letter' }), W = 612, X = 48; let y = 0;
+  const head = () => {
+    doc.setFillColor(10, 18, 32); doc.rect(0, 0, W, 92, 'F'); doc.setFillColor(226, 185, 90); doc.rect(0, 92, W, 3, 'F');
+    doc.setTextColor(226, 185, 90); doc.setFont('times', 'bold'); doc.setFontSize(26); doc.text('Larenta', X, 57);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(238, 242, 248); doc.text(pt(kicker), W - X, 48, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(170, 182, 202); if (line) doc.text(pt(line), W - X, 65, { align: 'right' });
+    y = 132;
+  };
+  head();
+  const T = {
+    doc, W, X, get y() { return y; }, set y(v) { y = v; },
+    room(h) { if (y + h > 716) { doc.addPage(); y = 60; } },
+    text(s, o = {}) {
+      const sz = o.size || 11, lh = o.lh || sz * 1.42; doc.setFont(o.serif ? 'times' : 'helvetica', o.bold ? 'bold' : 'normal'); doc.setFontSize(sz);
+      const L = doc.splitTextToSize(pt(s), o.w || W - X * 2 - (o.in || 0));
+      L.forEach(l => { T.room(lh); doc.setFont(o.serif ? 'times' : 'helvetica', o.bold ? 'bold' : 'normal'); doc.setFontSize(sz); doc.setTextColor(...(o.c || [30, 30, 30])); doc.text(l, X + (o.in || 0), y); y += lh; });
+      y += o.after || 0; return T;
+    },
+    h(s) { T.room(48); y += 14; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(140, 104, 28); doc.text(pt(s), X, y); y += 8; doc.setDrawColor(226, 185, 90); doc.setLineWidth(1); doc.line(X, y, W - X, y); y += 18; return T; },
+    kv(k, v) { if (v == null || v === '') return T; doc.setFont('helvetica', 'bold'); doc.setFontSize(11); const L = doc.splitTextToSize(pt(v), 330); T.room(L.length * 15 + 8); doc.setFont('helvetica', 'normal'); doc.setTextColor(110, 105, 95); doc.text(pt(k), X, y); doc.setFont('helvetica', 'bold'); doc.setTextColor(25, 25, 25); L.forEach((l, i) => doc.text(l, W - X, y + i * 15, { align: 'right' })); y += (L.length - 1) * 15 + 8; doc.setDrawColor(230, 226, 216); doc.setLineWidth(.75); doc.line(X, y, W - X, y); y += 16; return T; },
+    table(cols, rows) {
+      const hd = () => { doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(110, 105, 95); cols.forEach(c => doc.text(pt(c.t), c.x, y, c.r ? { align: 'right' } : {})); y += 7; doc.setDrawColor(200, 194, 180); doc.setLineWidth(.75); doc.line(X, y, W - X, y); y += 14; };
+      T.room(60); hd();
+      rows.forEach(r => { if (y + 16 > 716) { doc.addPage(); y = 60; hd(); } cols.forEach((c, i) => { doc.setFont('helvetica', c.b ? 'bold' : 'normal'); doc.setFontSize(10); doc.setTextColor(...(c.c && c.c(r) || [35, 35, 35])); doc.text(pt(r[i]), c.x, y, c.r ? { align: 'right' } : {}); }); y += 6; doc.setDrawColor(238, 235, 227); doc.line(X, y, W - X, y); y += 12; }); return T;
+    },
+    foot(s) { const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(125, 125, 125); doc.splitTextToSize(pt(s), W - X * 2 - 60).slice(0, 3).forEach((l, k) => doc.text(l, X, 742 + k * 11)); if (n > 1) doc.text(i + ' of ' + n, W - X, 742, { align: 'right' }); } return T; },
+    save(name) { return { doc, name: pt(name).replace(/[^\w .()-]/g, '').replace(/\s+/g, ' ').trim() + '.pdf' }; },
+  };
+  return T;
+}
+/* A payment on paper. It only says RECEIPT once the landlord has confirmed it. */
+function pdfPayment(d) {
+  const ok = !!d.confirmed, T = pdfPage(ok ? 'RENT RECEIPT' : 'PAYMENT RECORD', ok ? 'Confirmed ' + d.confirmed.day : 'Recorded by the renter'), doc = T.doc;
+  T.text(ok ? 'Amount received' : 'Amount paid', { size: 12, c: [90, 90, 90] }); T.y += 22; T.text(money(d.amount, 2), { size: 40, serif: 1, bold: 1, lh: 26 }); T.text(mon(d.month) + ' ' + String(d.month).slice(0, 4) + ' rent', { size: 13, c: [90, 90, 90], after: 14 });
+  const c = ok ? [30, 138, 94] : [150, 112, 30], l = ok ? 'CONFIRMED' : 'RECORDED'; doc.setDrawColor(...c); doc.setTextColor(...c); doc.setLineWidth(2); doc.roundedRect(T.W - 48 - 128, 132, 128, 36, 7, 7); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(l, T.W - 48 - 64, 155, { align: 'center' });
+  T.kv('Paid by', d.tenant).kv('For', [d.unit, d.street, d.city].filter(Boolean).join(', ')).kv('Paid on', d.approx ? (d.late ? 'Paid late, exact date not recorded' : 'On time, exact date not recorded') : d.date ? fDayY(d.date) : '').kv('Payment method', d.method).kv('Rent for the month', N(d.rent) ? money(d.rent, 2) : '').kv('Landlord', d.landlord).kv('Added to Larenta Home', d.recorded).kv('Note', d.note);
+  if (ok) T.kv('Confirmed by', (d.confirmed.name || d.landlord || 'The landlord') + ' on ' + d.confirmed.at);
+  T.foot(ok ? 'Confirmed through a private link the renter sent to the landlord. Larenta doesn’t check anyone’s identity and never holds rent money. getlarenta.com' : 'This is the renter’s own record, not a receipt. The landlord hasn’t confirmed it in Larenta. getlarenta.com');
+  return T.save(`${ok ? 'Rent receipt' : 'Payment record'} ${mon(d.month)} ${String(d.month).slice(0, 4)}`);
+}
+
+/* ============ Renting on your own: a renter's own record, no Larenta landlord needed ============ */
+const O = { homes: [], home: null, items: [], links: [], off: false, d: null, past: null, let: null, rez: null };
+const OWN = () => H.mode === 'own';
+const oD = () => (O.home && O.home.data) || {};
+const oLL = () => first(oD().ll_name) || 'your landlord';
+const oYMD = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const oDays = (s, k) => { const d = dParse(s); d.setDate(d.getDate() + k); return oYMD(d); };
+const oStamp = iso => { const d = new Date(iso); return MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear() + ' at ' + clock(iso); };
+const oDue = ym => { const [y, m] = ym.split('-').map(Number), last = new Date(y, m, 0).getDate(); return ym + '-' + pad(Math.min(N(oD().due) || 1, last)); };
+const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b || a + 's');
+const oAnd = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
+const oTel = s => String(s || '').replace(/[^\d+]/g, '');
+
+/* ---- data ---- */
+const oLive = {
+  async load() {
+    const { data: homes, error } = await H.sb.from('renter_homes').select('*').order('created_at', { ascending: false });
+    if (error) { O.off = /renter_homes|schema cache|does not exist/i.test(error.message || ''); O.homes = []; if (!O.off) throw error; return; }
+    O.off = false; O.homes = homes || [];
+    if (!O.homes.length) return;
+    const [it, ln] = await Promise.all([
+      H.sb.from('renter_items').select('*').order('created_at', { ascending: false }).limit(1000),
+      H.sb.from('renter_links').select('code,home_id,item_id,kind,snap,created_at,opened_at,answer,answered_at,note,name,planned,log').order('created_at', { ascending: false }).limit(400),
+    ]);
+    if (it.error) throw it.error; O.items = it.data || []; O.links = ln.data || [];
+  },
+  async saveHome(data, id) {
+    const q = id ? H.sb.from('renter_homes').update({ data }).eq('id', id) : H.sb.from('renter_homes').insert({ data });
+    const { data: row, error } = await q.select().single(); if (error) throw error; return row;
+  },
+  async dropHome(id) { const { error } = await H.sb.from('renter_homes').delete().eq('id', id); if (error) throw error; },
+  async add(kind, rows) { const { data, error } = await H.sb.from('renter_items').insert(rows.map(d => ({ home_id: O.home.id, kind, data: d }))).select(); if (error) throw error; O.items.unshift(...data); return data; },
+  async edit(id, data) { const { data: row, error } = await H.sb.from('renter_items').update({ data }).eq('id', id).select().single(); if (error) throw error; O.items = O.items.map(i => i.id === id ? row : i); return row; },
+  async drop(id) { const { error } = await H.sb.from('renter_items').delete().eq('id', id); if (error) throw error; O.items = O.items.filter(i => i.id !== id); O.links = O.links.filter(l => l.item_id !== id); },
+  async link(item) {
+    let photos = null;
+    if (item && (item.data.photos || []).length) { const { data, error } = await H.sb.storage.from('renter').createSignedUrls(item.data.photos, 270 * 86400); if (error) throw error; photos = data.map(x => x.signedUrl).filter(Boolean); }
+    const { data: code, error } = await H.sb.rpc('renter_link_make', { p_home: O.home.id, p_item: item ? item.id : null, p_photos: photos }); if (error) throw error;
+    const { data } = await H.sb.from('renter_links').select('code,home_id,item_id,kind,snap,created_at,opened_at,answer,answered_at,note,name,planned,log').eq('code', code).single();
+    if (data) O.links = [data, ...O.links.filter(l => l.code !== code)]; return code;
+  },
+  async upload(blob) { const path = `${H.user.id}/${Date.now().toString(36)}-${rid()}.${blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg'}`; const { error } = await H.sb.storage.from('renter').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false }); if (error) throw error; return path; },
+  async sign() { const need = O.items.flatMap(i => i.data.photos || []).filter(p => !H.urls[p]); if (!need.length) return; const { data } = await H.sb.storage.from('renter').createSignedUrls(need.slice(0, 100), 6 * 3600); (data || []).forEach(d => { if (d.signedUrl) H.urls[d.path] = d.signedUrl; }); },
+  unfile(paths) { if (paths && paths.length) H.sb.storage.from('renter').remove(paths).catch(() => {}); },
+  listen(fn) { try { if (H.chan) H.sb.removeChannel(H.chan); H.chan = H.sb.channel('own-' + H.user.id).on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'renter_links', filter: 'user_id=eq.' + H.user.id }, fn).subscribe(); } catch (e) {} },
+};
+const oDemo = {
+  async load() { if (!O.homes.length) oSeed(); },
+  async saveHome(data, id) { if (id) { const h = O.homes.find(x => x.id === id); h.data = data; return h; } const h = { id: 'dh' + rid(), data, created_at: new Date().toISOString() }; O.homes.unshift(h); return h; },
+  async dropHome(id) { O.homes = O.homes.filter(h => h.id !== id); },
+  async add(kind, rows) { const L = rows.map(d => ({ id: 'd' + rid(), home_id: O.home.id, kind, data: d, created_at: new Date().toISOString() })); O.items.unshift(...L); return L; },
+  async edit(id, data) { const i = O.items.find(x => x.id === id); i.data = data; return i; },
+  async drop(id) { O.items = O.items.filter(i => i.id !== id); O.links = O.links.filter(l => l.item_id !== id); },
+  async link(item) {
+    const kind = item ? item.kind : 'history', had = item && O.links.find(l => l.item_id === item.id && !['no', 'wrong'].includes(l.answer)); if (had) return had.code;
+    const code = 'demo-' + kind + '-' + rid(); O.links.unshift({ code, home_id: O.home.id, item_id: item ? item.id : null, kind, snap: item ? { ...item.data } : { rows: oPays().map(i => ({ id: i.id, month: i.data.month, amount: i.data.amount })) }, created_at: new Date().toISOString(), log: [] }); return code;
+  },
+  async upload(blob) { const k = 'local:' + rid(); H.urls[k] = URL.createObjectURL(blob); return k; },
+  async sign() {}, unfile() {}, listen() {},
+};
+const oApi = DEMO ? oDemo : oLive;
+/* the shared picture, weather and greeting read the home from here */
+function oWear() {
+  const d = oD(), H0 = O.home; if (!H0) return;
+  const address = [d.street, d.city].filter(Boolean).join(', ');
+  H.unit = { id: 'own-' + H0.id, prop_id: 'own', snap: { unit: d.unit, tenant: d.tenant, street: d.street, city: d.city, address, rent: N(d.rent), due: N(d.due) || 1, landlord: { name: d.ll_name, phone: d.ll_phone, email: d.ll_email }, lease: { start: d.start, end: d.end }, utilsIn: d.incl || [], months: [], pays: [], bills: {}, pay: {} } };
+  H.prop = { id: H0.id, board_on: false, snap: { street: d.street, city: d.city, address, units: d.unit ? 4 : 1 } };
+  H.items = []; H.board = []; H.counts = []; H.mine = []; H.mates = []; H.closed = false;
+}
+function oPick(id) { O.home = O.homes.find(h => h.id === id) || O.homes.find(h => !h.data.moved) || O.homes[0] || null; H.mode = O.home ? 'own' : ''; if (O.home) { H.none = false; oWear(); } }
+const oItems = (kind, home) => O.items.filter(i => i.kind === kind && i.home_id === (home || O.home).id);
+const oPays = home => oItems('payment', home).sort((a, b) => String(b.data.month).localeCompare(String(a.data.month)) || b.created_at.localeCompare(a.created_at));
+
+/* ---- what the landlord said about a record ---- */
+const sameMoney = (s, d) => Math.abs(N(s.amount) - N(d.amount)) < .005 && s.month === d.month;
+function oState(i) {
+  const d = i.data, L = O.links.filter(l => l.item_id === i.id), hist = i.kind === 'payment' ? O.links.filter(l => l.kind === 'history' && ((l.snap || {}).rows || []).some(r => r.id === i.id && sameMoney(r, d))) : [];
+  if (i.kind === 'payment') {
+    const yes = L.find(l => l.answer === 'yes' && sameMoney(l.snap || {}, d)) || hist.find(l => l.answer === 'yes');
+    if (yes) return { k: 'yes', l: yes, t: 'Confirmed', c: 'e' };
+    const l = L[0]; if (l) { if (l.answer === 'no') return { k: 'no', l, t: 'Check this', c: 'c' }; if (l.answer === 'wrong') return { k: 'wrong', l, t: 'Wrong contact', c: 'c' }; if (l.opened_at) return { k: 'opened', l, t: 'Opened', c: 's' }; if ((d.sent || []).length) return { k: 'sent', l, t: 'Waiting', c: 's' }; }
+    const h = hist[0]; if (h && !l) { if (h.answer === 'no') return { k: 'no', l: h, t: 'Check this', c: 'c' }; if (!h.answer) return { k: h.opened_at ? 'opened' : 'asked', l: h, t: h.opened_at ? 'Opened' : 'Asked', c: 's' }; }
+    return { k: 'none', t: 'Recorded', c: '' };
+  }
+  const l = L[0];
+  if (d.fixed || (l && l.answer === 'done')) return { k: 'done', l, t: 'Fixed', c: 'e', n: 3 };
+  if (l && l.answer === 'wrong') return { k: 'wrong', l, t: 'Wrong contact', c: 'c', n: 0 };
+  if (l && l.answer === 'seen') return { k: 'seen', l, t: l.planned ? 'Planned' : 'Got it', c: 'g', n: 2 };
+  if (l && l.opened_at) return { k: 'opened', l, t: 'Opened', c: 's', n: 1 };
+  if ((d.sent || []).length) return { k: 'sent', l, t: 'Sent', c: 's', n: 0 };
+  return { k: 'none', l, t: 'Not sent', c: 'a', n: -1 };
+}
+/* one line per month: what was paid, when, and whether it was on time */
+function oMonths(home) {
+  const h = home || O.home, d = h.data, by = {}; oPays(h).forEach(i => (by[i.data.month] = by[i.data.month] || []).push(i));
+  return Object.keys(by).sort().reverse().map(ym => {
+    const L = by[ym], sum = L.reduce((a, i) => a + N(i.data.amount), 0), y = +ym.slice(0, 4), m = +ym.slice(5, 7), due = ym + '-' + pad(Math.min(N(d.due) || 1, new Date(y, m, 0).getDate()));
+    const rent = N(L[0].data.rent) || N(d.rent), approx = L.some(i => i.data.approx), late = approx ? L.some(i => i.data.late) : L.filter(i => String(i.data.date) <= due).reduce((a, i) => a + N(i.data.amount), 0) + .005 < Math.min(rent || sum, sum);
+    return { ym, L, sum, rent, full: !rent || sum + .005 >= rent, on: !late && (!rent || sum + .005 >= rent), approx, yes: L.every(i => oState(i).k === 'yes') };
+  });
+}
+function oFacts(home) {
+  const h = home || O.home, M = oMonths(h).filter(m => m.ym <= ymAdd(ymNow(), 1)), on = M.filter(m => m.on).length; let run = 0;
+  for (let i = 0; i < M.length; i++) { if (M[i].on && (!i || M[i].ym === ymAdd(M[i - 1].ym, -1))) run++; else break; }
+  const st = h.data.start, end = h.data.moved || today(), mths = st ? Math.max(0, (+end.slice(0, 4) - +st.slice(0, 4)) * 12 + (+end.slice(5, 7) - +st.slice(5, 7)) - (end.slice(8, 10) < st.slice(8, 10) ? 1 : 0)) : 0;
+  return { M, n: M.length, on, run, yes: M.filter(m => m.yes).length, mths };
+}
+const oSpan = m => m < 1 ? 'under a month' : m < 12 ? pl(m, 'month') : pl(Math.floor(m / 12), 'year') + (m % 12 ? ' and ' + pl(m % 12, 'month') : '');
+function oUtil(home) {
+  const B = oItems('bill', home || O.home); if (!B.length) return null;
+  const by = {}; B.forEach(b => { by[b.data.ym] = (by[b.data.ym] || 0) + N(b.data.amount); });
+  const K = Object.keys(by).sort(), last = K.slice(-12), avg = last.reduce((a, k) => a + by[k], 0) / last.length;
+  const T = last.filter(k => by[ymAdd(k, -12)] != null), a = T.reduce((s, k) => s + by[k], 0), b = T.reduce((s, k) => s + by[ymAdd(k, -12)], 0);
+  return { n: K.length, avg, by, K, yoy: T.length >= 3 && b ? Math.round((a / b - 1) * 100) : null, same: T.length };
+}
+
+/* ---- shared pieces ---- */
+const oNavItems = [['home', 'Home', 'home'], ['rent', 'Rent', 'rent'], ['add', 'Add', 'plus'], ['repairs', 'Repairs', 'wrench'], ['me', 'My home', 'key']];
+const oNav = cur => `<nav class="nav" aria-label="Main">${oNavItems.map(([k, l, ic]) => k === 'add' ? `<a class="ask" href="#add" data-act="oAdd"><span class="orb">${I('plus', 27, 2.4)}</span>${l}</a>` : `<a href="#${k}"${cur === k ? ' aria-current="page"' : ''}>${I(ic, 23, cur === k ? 2 : 1.8)}${l}</a>`).join('')}</nav>`;
+const oPill = s => `<span class="pill ${s.c}">${s.k === 'yes' || s.k === 'done' ? I('check', 12, 3) + ' ' : ''}${s.t}</span>`;
+const oOpt = (id, L, cur, act = 'chipPick') => `<div class="chips" id="${id}">${L.map(([v, l]) => `<button type="button" class="chip" aria-pressed="${String(v) === String(cur)}" data-act="${act}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+const oVal = id => { const e = $('#' + id); return e ? e.value.trim() : ''; };
+const oChip = id => { const e = $(`#${id} [aria-pressed="true"]`); return e ? e.dataset.v : ''; };
+const oMoney = s => Math.round(N(String(s).replace(/[^\d.]/g, '')) * 100) / 100;
+
+/* ============ set up ============ */
+const oBlank = () => ({ tenant: (H.auth && H.auth.name) || (O.homes[0] && O.homes[0].data.tenant) || '', phone: (O.homes[0] && O.homes[0].data.phone) || '', street: '', unit: '', city: '', beds: '', rent: '', due: 1, start: '', end: '', incl: [], ll_name: '', ll_phone: '', ll_email: '' });
+function vStart() {
+  const d = O.d || (O.d = oBlank()), step = O.step || 1, edit = !!O.editing;
+  const f = (id, l, v, o = {}) => `<div class="field"${o.top ? ' style="margin-top:0"' : ''}><label for="${id}">${l}${o.opt ? ' <span class="dim">(optional)</span>' : ''}</label><input class="in" id="${id}" value="${esc(v ?? '')}" ${o.a || ''} placeholder="${esc(o.p || '')}"></div>`;
+  const body = step === 1
+    ? `<form id="oS1" class="card" autocomplete="on">${f('sN', 'Your name', d.tenant, { top: 1, a: 'autocomplete="name"', p: 'First and last name' })}
+      ${f('sSt', 'Street address', d.street, { a: 'autocomplete="address-line1"', p: '402 Maple Ave' })}
+      <div class="btns c2" style="grid-template-columns:1fr 2fr;align-items:end">${f('sU', 'Unit', d.unit, { a: 'autocomplete="address-line2"', p: 'Apt 2' })}${f('sC', 'City, state and ZIP', d.city, { p: 'Springfield, IL 62704' })}</div>
+      <div class="field"><span class="lab">Bedrooms</span>${oOpt('sB', [['0', 'Studio'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4+']], d.beds)}</div>
+      <div class="field"><label for="sR">Rent each month</label><div class="money-in"><span>$</span><input class="in" id="sR" inputmode="decimal" value="${esc(d.rent || '')}" placeholder="0"></div></div>
+      <div class="field"><label for="sD">Rent is due on the</label><select class="in" id="sD">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${N(d.due) === i + 1 ? ' selected' : ''}>${ordinal(i + 1)}</option>`).join('')}</select></div>
+      <div class="btns c2">${f('sA', 'Moved in', d.start, { a: `type="date" max="${oDays(today(), 120)}"` })}${f('sE', 'Lease ends', d.end, { a: 'type="date"', opt: 1 })}</div>
+      <div class="field"><span class="lab">What’s included in your rent?</span><div class="chips" id="sI">${Object.keys(UT).filter(k => k !== 'cable').map(k => `<button type="button" class="chip" aria-pressed="${(d.incl || []).includes(k)}" data-act="oTog" data-v="${k}">${UT[k]}</button>`).join('')}</div></div>
+      <div class="err" id="sErr" role="alert"></div><button class="btn pri full" style="height:52px" type="submit">Next</button></form>`
+    : `<form id="oS2" class="card">${f('sLn', 'Landlord or property manager', d.ll_name, { top: 1, p: 'Name' })}
+      ${f('sLp', 'Their phone', d.ll_phone, { a: 'type="tel" inputmode="tel" autocomplete="off"', p: '(217) 555-0142', opt: 1 })}${f('sLe', 'Their email', d.ll_email, { a: 'type="email" inputmode="email" autocomplete="off" autocapitalize="off"', p: 'name@example.com', opt: 1 })}
+      <div class="note">Larenta never contacts them. You send everything yourself, from your own phone.</div>
+      ${f('sP', 'Your phone', d.phone, { a: 'type="tel" inputmode="tel" autocomplete="tel"', p: 'Shown on letters and your résumé', opt: 1 })}
+      <div class="err" id="sErr" role="alert"></div><button class="btn pri full" style="height:52px" type="submit">${edit ? 'Save' : 'Start my record'}</button></form>`;
+  return `<div class="page">${edit ? back('#me', 'My home') : step === 2 ? `<button class="back" data-act="oStep1">${I('chevL', 20, 2.2)}Back</button>` : O.homes.length ? back('#me', 'My home') : back('#join', 'Back')}
+    ${ph(edit ? 'Edit details' : step === 1 ? 'Your place' : 'Your landlord', step === 1 ? 'Only you can see this' : 'So your messages are ready to send')}
+    ${edit ? '' : `<div class="status" style="margin:12px 0 14px"><i class="on"></i><i class="${step === 2 ? 'on' : ''}"></i></div>`}${body}</div>`;
+}
+function oGrab1() { Object.assign(O.d, { tenant: oVal('sN'), street: oVal('sSt'), unit: oVal('sU'), city: oVal('sC'), beds: oChip('sB'), rent: oMoney(oVal('sR')) || '', due: N(oVal('sD')) || 1, start: oVal('sA'), end: oVal('sE'), incl: $$('#sI [aria-pressed="true"]').map(b => b.dataset.v) }); }
+
+/* ============ Home ============ */
+function oRentCard(big) {
+  if (oD().moved) return `<a class="card lift row" href="#resume"><span class="ico e">${I('check', 20, 2.4)}</span><div class="grow"><div class="t1">You moved out ${fDay(oD().moved)}</div><div class="t2">This record is saved for your résumé</div></div>${I('chev', 18, 2)}</a>`;
+  const d = oD(), ym = ymNow(), M = oMonths(), cur = M.find(m => m.ym === ym), nx = M.find(m => m.ym === ymAdd(ym, 1)), rent = N(d.rent), t = today();
+  const need = !cur || !cur.full, startYm = (d.start || '').slice(0, 7), future = startYm > ym, target = future ? startYm : need ? ym : nx && nx.full ? ymAdd(ym, 2) : ymAdd(ym, 1);
+  const tm = M.find(m => m.ym === target), left = Math.max(0, rent - (tm ? tm.sum : 0)), due = oDue(target), dd = daysTo(due), late = dd < 0;
+  const done = target === ym || future ? null : target === ymAdd(ym, 1) ? cur : nx, s = done ? done.L.map(oState) : [], ds = done && (s.every(x => x.k === 'yes') ? { t: 'confirmed by ' + oLL(), c: 'em' } : s.some(x => x.k === 'no') ? { t: oLL() + ' has a question', c: 'cor' } : { t: s.some(x => ['sent', 'opened', 'asked'].includes(x.k)) ? 'waiting for ' + oLL() : 'recorded, not sent yet', c: 'mut' });
+  return `<div class="card lift"><div class="row" style="justify-content:space-between"><div class="t2" style="margin:0">${tm && tm.sum ? 'Left for ' + mon(target) : mon(target) + ' rent'}</div>${late ? '<span class="pill a">Was due ' + fShort(due) + '</span>' : dd <= 31 ? `<span class="pill s">${dd ? 'In ' + pl(dd, 'day') : 'Due today'}</span>` : ''}</div>
+    <div class="big" style="font-size:${big ? 46 : 42}px">${money(left, left % 1 ? 2 : 0)}</div><div class="t2">Due ${fDay(due)}</div>
+    <a class="btn pri full" style="margin-top:14px;height:50px" href="#paid">${I('check', 17, 2.6)} I paid</a>
+    ${done ? `<a class="row" href="#month/${done.ym}" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)"><span class="em" style="display:flex">${I('check', 16, 2.8)}</span><span class="grow" style="font-size:14px"><b>${mon(done.ym)} paid</b> <span class="${ds.c}">· ${esc(ds.t)}</span></span>${I('chev', 16, 2)}</a>` : ''}</div>`;
+}
+function oHome() {
+  const d = oD(), F = oFacts(), hr = new Date().getHours(), hi = hr < 5 ? 'Good evening' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening', al = topAlert(), ac = (H.nws || []).length;
+  const rp = oItems('repair').filter(i => oState(i).k !== 'done'), lt = oItems('letter')[0], days = d.end ? daysTo(d.end) : null;
+  const tile = (h, ic, l, n, act) => `<a class="tile" href="${h}"${act ? ` data-act="${act}"` : ''}><span class="ti">${I(ic, 22)}</span>${l}${n ? `<span class="bd">${n}</span>` : ''}</a>`;
+  let h = heroHTML(372) + `<div class="page" style="padding-top:calc(12px + env(safe-area-inset-top))">
+  <header class="top"><div class="brand"><img src="icon-192.png" alt="">Larenta${DEMO ? `<span class="demo-tag">${I('spark', 12)} Demo</span>` : ''}</div><div class="top-r">${lookChip()}
+    <a class="ibtn" href="#alerts" aria-label="Weather alerts${ac ? ', ' + ac + ' now' : ''}">${I('bell', 20)}${ac ? `<span class="dot">${ac}</span>` : ''}</a><a href="#me" aria-label="My home" style="display:flex">${avatar(d.tenant, '', 42)}</a></div></header>
+  <div class="hello"><div><div class="t2" style="color:#c9d3e2">${hi},</div><h1 class="h1" style="text-shadow:0 2px 18px rgba(0,0,0,.5)">${esc(first(d.tenant) || 'neighbor')}</h1><div class="sub" style="color:#c9d3e2">${I('pin', 15, 2)}${esc(d.street || '')}${d.unit ? ' · ' + esc(d.unit) : ''}</div></div></div>
+  <div class="spacer-hero">${al ? `<a class="apill" href="#alerts"><span class="bang">!</span><span class="t">${esc(al.text)}</span>${I('chev', 14, 2.4)}</a>` : ''}</div>
+  ${oRentCard()}
+  <div class="tiles">${tile('#repairs', 'wrench', 'Repairs', rp.length)}${tile('#letter', 'mail', 'Rent letter')}${tile('#resume', 'medal', 'Résumé')}${tile('#bills', 'bolt', 'Bills')}</div>`;
+  const no = O.items.filter(i => i.home_id === O.home.id && ['no', 'wrong'].includes(oState(i).k));
+  no.slice(0, 3).forEach(i => { const s = oState(i); h += `<a class="card kc tight row" href="#${i.kind}/${esc(i.id)}" style="margin-top:12px"><span class="ico c">${I('alert')}</span><div class="grow"><div class="t1">${s.k === 'wrong' ? 'That wasn’t your landlord’s contact' : esc(oLL()) + ' has a question about ' + mon(i.data.month)}</div><div class="t2">${s.l.note ? '“' + esc(s.l.note) + '”' : 'Tap to check it and send it again'}</div></div>${I('chev', 18, 2)}</a>`; });
+  rp.filter(i => oState(i).k === 'none').slice(0, 2).forEach(i => { h += `<a class="card ka tight row" href="#repair/${esc(i.id)}" style="margin-top:12px"><span class="ico a">${I('send')}</span><div class="grow"><div class="t1">Send your ${esc(String(i.data.cat || 'repair').toLowerCase())} report</div><div class="t2">${esc(oLL())} hasn’t gotten it yet</div></div>${I('chev', 18, 2)}</a>`; });
+  if (days != null && days >= 0 && days <= 90 && !(lt && lt.created_at > new Date(Date.now() - 60 * 864e5).toISOString())) h += `<a class="card kg tight row" href="#letter" style="margin-top:12px"><span class="ico g">${I('cal')}</span><div class="grow"><div class="t1">Your lease ends ${fDay(d.end)}</div><div class="t2">Want to stay? Write to ${esc(oLL())} now</div></div>${I('chev', 18, 2)}</a>`;
+  if (F.n < 2) h += oTodo(F);
+  else h += `<a class="card ke row" href="#rent" style="margin-top:14px"><span class="ico e">${I('medal', 22)}</span><div class="grow"><div class="t1" style="font-size:17px">${F.run >= 2 ? pl(F.run, 'month') + ' on time in a row' : F.on + ' of ' + pl(F.n, 'month') + ' on time'}</div><div class="t2">${F.yes ? F.yes + ' of ' + F.n + ' confirmed by ' + esc(oLL()) : 'Ask ' + esc(oLL()) + ' to confirm them in one tap'}</div></div>${I('chev', 18, 2)}</a>`;
+  return h + `</div>${oNav('home')}`;
+}
+function oTodo(F) {
+  const old = oD().start && oD().start.slice(0, 7) < ymNow(), step = (done, href, t, s) => `<a href="${href}"><span class="ico ${done ? 'e' : 'g'}" style="width:36px;height:36px;border-radius:12px">${I(done ? 'check' : 'chev', 18, 2.4)}</span><div class="grow"><div class="t1">${t}</div><div class="t2">${s}</div></div></a>`;
+  return `<div class="eyebrow">Get your record going</div><div class="card" style="padding:4px 16px"><div class="list">${old ? step(F.n > 1, '#past', 'Add rent you’ve already paid', 'Pick the months. It takes a minute') : ''}${step(false, '#paid', 'Add your next rent payment', 'Then text ' + esc(oLL()) + ' to confirm it')}${step(false, '#repair-new', 'Something broken? Report it', 'With photos and the date')}</div></div>`;
+}
+
+/* ============ Rent ============ */
+function oRent() {
+  const F = oFacts(), d = oD(), un = oPays().filter(i => oState(i).k !== 'yes'), asked = O.links.find(l => l.kind === 'history' && l.home_id === O.home.id), waiting = asked && !asked.answer && un.length;
+  const startYm = (d.start || '').slice(0, 7), have = new Set(F.M.map(m => m.ym)), gaps = []; if (startYm) for (let k = 0, ym = ymNow(); k < 36 && ym >= startYm; k++, ym = ymAdd(ym, -1)) if (!have.has(ym) && ym < ymNow()) gaps.push(ym);
+  let h = `<div class="page">${ph('Rent', I('pin', 14, 2) + esc([d.street, d.unit].filter(Boolean).join(' · ')))}<div style="margin-top:12px">${oRentCard(true)}</div>`;
+  if (F.n) h += `<div class="card" style="margin-top:12px"><div class="btns c3" style="text-align:center">${[[F.n, 'Months recorded'], [F.on, 'Paid on time'], [F.yes, 'Confirmed']].map(([n, l], i) => `<div><div class="big" style="font-size:30px;${i === 1 ? 'color:var(--em)' : i === 2 ? 'color:var(--gold)' : ''}">${n}</div><div class="t2">${l}</div></div>`).join('')}</div>
+    ${un.length > 1 ? `<div class="divider"></div>${waiting ? `<div class="t2" style="margin:0 0 10px">${asked.opened_at ? esc(oLL()) + ' opened your history ' + ago(asked.opened_at) + '.' : 'You made a link for ' + esc(oLL()) + ' ' + ago(asked.created_at) + '.'}</div>` : asked && asked.answer === 'no' ? `<div class="t2 cor" style="margin:0 0 10px">${esc(oLL())} said something’s off${asked.note ? ': “' + esc(asked.note) + '”' : '.'}</div>` : ''}<button class="btn full" data-act="oSendHist">${I('send', 17, 2)} ${waiting ? 'Send it again' : 'Ask ' + esc(oLL()) + ' to confirm them all'}</button>` : ''}</div>`;
+  if (gaps.length) h += `<a class="card tight row" href="#past" style="margin-top:12px"><span class="ico s">${I('cal')}</span><div class="grow"><div class="t1">Add past payments</div><div class="t2">${pl(gaps.length, 'month')} since you moved in ${gaps.length === 1 ? 'isn’t' : 'aren’t'} here yet</div></div>${I('chev', 18, 2)}</a>`;
+  h += `<div class="eyebrow">History</div><div class="card" style="padding:4px 16px"><div class="list">${F.M.map(m => { const st = m.L.map(oState), s = st.every(x => x.k === 'yes') ? st[0] : st.find(x => x.k === 'no' || x.k === 'wrong') || st.find(x => x.k !== 'yes'); return `<a href="#month/${m.ym}"><div class="grow"><div class="t1">${mon(m.ym)} ${m.ym.slice(0, 4)}</div><div class="t2">${money2(m.sum)}${m.full ? '' : ' of ' + money2(m.rent)} · ${m.on ? 'on time' : m.full ? 'late' : 'partly paid'}</div></div>${oPill(s)}${I('chev', 16, 2)}</a>`; }).join('') || `<div class="li"><span class="t2">Tap <b>I paid</b> after your next payment. It takes a few seconds.</span></div>`}</div></div>`;
+  return h + `</div>${oNav('rent')}`;
+}
+function oMonthV(ym) { const m = oMonths().find(x => x.ym === ym); if (!m) return oRent(); if (m.L.length === 1) return oPayV(m.L[0].id, true); return `<div class="page">${back('#rent', 'Rent')}${ph(mon(ym) + ' ' + ym.slice(0, 4), money2(m.sum) + (m.rent ? ' of ' + money2(m.rent) : ''))}<div class="card" style="padding:4px 16px;margin-top:12px"><div class="list">${m.L.map(i => `<a href="#payment/${esc(i.id)}"><div class="grow"><div class="t1">${money2(i.data.amount)}</div><div class="t2">${esc(i.data.method || '')}${i.data.date && !i.data.approx ? ' · ' + fShort(i.data.date) : ''}</div></div>${oPill(oState(i))}${I('chev', 16, 2)}</a>`).join('')}</div></div></div>${oNav('rent')}`; }
+const METHODS = ['Venmo', 'Cash App', 'Zelle', 'PayPal', 'Check', 'Cash', 'Money order', 'Bank transfer', 'Online portal', 'Other'];
+function oPaid() {
+  const d = oD(), M = oMonths(), ed = O.editPay && O.items.find(i => i.id === O.editPay), v = ed ? ed.data : {}, ym = ymNow(), full = k => { const m = M.find(x => x.ym === k); return m && m.full; };
+  const start = (d.start || '').slice(0, 7), opts = []; for (let k = 1; k >= -6; k--) { const x = ymAdd(ym, k); if (!start || x >= start) opts.push(x); } if (v.month && !opts.includes(v.month)) opts.push(v.month); if (!opts.length) opts.push(start || ym);
+  const m0 = v.month || (full(ym) || !opts.includes(ym) ? opts[0] : ym), part = M.find(x => x.ym === m0), amt = ed ? v.amount : Math.max(0, N(d.rent) - (part && !part.full ? part.sum : 0)) || N(d.rent);
+  return `<div class="page">${back(ed ? '#payment/' + esc(ed.id) : '#rent', ed ? 'Payment' : 'Rent')}${ph(ed ? 'Fix this payment' : 'I paid rent', 'Saved to your record with today’s date')}
+    <form id="oPayF" class="card" style="margin-top:12px" autocomplete="off"><div class="field" style="margin-top:0"><label for="oA">Amount</label><div class="money-in"><span>$</span><input class="in" id="oA" inputmode="decimal" value="${amt || ''}"></div></div>
+      <div class="field"><label for="oM">For</label><select class="in" id="oM">${opts.map(m => `<option value="${m}"${m === m0 ? ' selected' : ''}>${mon(m)} ${m.slice(0, 4)} rent</option>`).join('')}</select></div>
+      <div class="field"><label for="oDt">Date you paid</label><input class="in" type="date" id="oDt" value="${esc(v.date || today())}" max="${today()}"></div>
+      <div class="field"><span class="lab">How you paid</span>${oOpt('oMe', METHODS.map(x => [x, x]), v.method || store.get('own-method', 'Zelle'))}</div>
+      <div class="field"><label for="oN">Note <span class="dim">(optional)</span></label><input class="in" id="oN" maxlength="200" value="${esc(v.note || '')}" placeholder="Like a check or confirmation number"></div>
+      <div class="err" id="oErr" role="alert"></div><button class="btn pri full" style="height:52px" type="submit">Save</button></form></div>${oNav('rent')}`;
+}
+function oPayV(id, fromMonth) {
+  const i = O.items.find(x => x.id === id && x.kind === 'payment'); if (!i) return oRent();
+  const d = i.data, s = oState(i), h = oD(), ok = s.k === 'yes', m = oMonths().find(x => x.ym === d.month), who = ok && (s.l.name || oLL());
+  const line = s.k === 'yes' ? '' : s.k === 'no' ? `<div class="card kc" style="margin-top:14px"><div class="t1">${esc(oLL())} says something’s off</div>${s.l.note ? `<div style="margin-top:6px">“${esc(s.l.note)}”</div>` : ''}<div class="t2" style="margin-top:6px">Check the amount and date. You can fix it here and send it again.</div></div>` : s.k === 'wrong' ? `<div class="card kc" style="margin-top:14px"><div class="t1">Someone else got this</div><div class="t2">They said they’re not your landlord. Check the phone or email in My home, then send it again.</div></div>` : s.l ? `<div class="pend"><span class="spin"></span><span class="grow">${s.k === 'opened' ? esc(oLL()) + ' opened it ' + oStamp(s.l.opened_at) : 'Waiting for ' + esc(oLL()) + ' to confirm'}</span></div>` : '';
+  return `<div class="page">${back(!fromMonth && m && m.L.length > 1 ? '#month/' + d.month : '#rent', 'Rent')}${ph(ok ? 'Rent receipt' : 'Payment record', ok ? 'Confirmed by ' + esc(who) : 'Your record')}
+    <div class="paper" style="margin-top:16px"><div class="rh"><b>Larenta</b><span style="font-size:12px;font-weight:800;letter-spacing:.1em;color:#8a7a52">${ok ? 'RENT RECEIPT' : 'PAYMENT RECORD'}</span></div>${ok ? '<div class="stamp">CONFIRMED</div>' : ''}
+      <div class="amt">${money(d.amount, 2)}</div><div style="font-size:14px;color:#6B665B">${mon(d.month)} ${String(d.month).slice(0, 4)} rent</div><div style="margin-top:14px">${[['Paid by', h.tenant], ['For', [h.unit, h.street].filter(Boolean).join(' · ')], ['Paid on', d.approx ? (d.late ? 'Late, no exact date' : 'On time, no exact date') : d.date ? fDayY(d.date) : ''], ['Method', d.method], ['Landlord', h.ll_name], ['Note', d.note], ['Recorded', oStamp(i.created_at)], ['You sent it', (d.sent || []).length ? 'By ' + d.sent[d.sent.length - 1].via + ', ' + oStamp(d.sent[d.sent.length - 1].at) : ''], ['Opened', s.l && s.l.opened_at ? oStamp(s.l.opened_at) : ''], ['Confirmed', ok ? oStamp(s.l.answered_at) : '']].filter(x => x[1]).map(([k, v]) => `<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></div>
+    ${line}<div class="btns" style="margin-top:22px">${ok ? '' : `<button class="btn pri full" style="height:52px" data-act="oSend" data-id="${esc(id)}">${I('send', 18, 2)} ${s.l ? 'Send it again' : 'Send to ' + esc(oLL()) + ' to confirm'}</button>`}</div>
+    <div class="btns c2" style="margin-top:8px"><button class="btn${ok ? ' pri' : ''}" data-act="oPdfPay" data-id="${esc(id)}">${I('down', 18, 2)} Save PDF</button>${ok ? `<button class="btn" data-act="oPdfPay" data-share="1" data-id="${esc(id)}">${I('share', 18)} Share</button>` : `<button class="btn" data-act="oEditPay" data-id="${esc(id)}">Edit</button>`}</div>
+    <button class="btn link" style="margin:16px 4px 0;color:var(--dim);font-size:13.5px" data-act="oDrop" data-id="${esc(id)}">Remove this payment</button></div>${oNav('rent')}`;
+}
+/* months already paid, before the app */
+function oPast() {
+  const d = oD(), have = new Set(oPays().map(i => i.data.month)), st = (d.start || '').slice(0, 7) || ymAdd(ymNow(), -11), P0 = O.past || (O.past = { pick: {}, rent: N(d.rent), method: store.get('own-method', 'Zelle') }), L = [];
+  for (let k = 0, ym = ymNow(); k < 60 && ym >= st; k++, ym = ymAdd(ym, -1)) if (!have.has(ym)) L.push(ym);
+  const n = L.filter(m => P0.pick[m]).length;
+  return `<div class="page">${back('#rent', 'Rent')}${ph('Past payments', 'Only add months you really paid')}
+    <div class="card" style="margin-top:12px"><div class="field" style="margin-top:0"><label for="hR">Rent for these months</label><div class="money-in"><span>$</span><input class="in" id="hR" inputmode="decimal" value="${P0.rent || ''}"></div><div class="note">If your rent changed, add those months separately.</div></div><div class="field"><span class="lab">How you usually paid</span>${oOpt('hM', METHODS.map(x => [x, x]), P0.method)}</div></div>
+    ${L.length ? `<div class="row" style="justify-content:space-between;margin:18px 2px 8px"><span class="eyebrow" style="margin:0">When did you pay?</span><button class="btn xs soft" data-act="oPastAll">${n ? 'Clear all' : 'Mark all on time'}</button></div>
+    <div class="card" style="padding:4px 14px"><div class="list">${L.map(m => `<div class="li" style="gap:8px"><div class="grow t1" style="white-space:nowrap">${mon3(m)} ${m.slice(0, 4)}</div><div class="seg" style="width:172px">${[['on', 'On time'], ['late', 'Late']].map(([v, l]) => `<button type="button" aria-pressed="${P0.pick[m] === v}" data-act="oPastPick" data-m="${m}" data-v="${v}">${l}</button>`).join('')}</div></div>`).join('')}</div></div>
+    <div class="err" id="oErr" role="alert"></div><button class="btn pri full" style="height:52px" data-act="oPastSave"${n ? '' : ' disabled'}>${n ? 'Add ' + pl(n, 'month') : 'Pick the months you paid'}</button>` : `<div class="empty"><div class="ico e">${I('check', 26, 2.4)}</div><div class="t1">Every month is in</div></div>`}</div>${oNav('rent')}`;
+}
+
+/* ============ Repairs ============ */
+const OSTEP = ['Sent', 'Opened', 'Got it', 'Fixed'];
+function oRepairs() {
+  const R = oItems('repair').sort((a, b) => b.created_at.localeCompare(a.created_at)), op = R.filter(i => oState(i).k !== 'done'), dn = R.filter(i => oState(i).k === 'done');
+  const card = i => { const s = oState(i), d = i.data; return `<a class="card" href="#repair/${esc(i.id)}" style="display:block;margin-top:10px"><div class="row"><span class="ico ${s.k === 'done' ? 'e' : 'g'}">${I(RICON[d.cat] || 'wrench')}</span><div class="grow"><div class="t1">${esc(d.cat || 'Repair')}${d.where ? ' · ' + esc(d.where) : ''}</div><div class="t2">${esc(d.text || '').slice(0, 80)}</div></div>${oPill(s)}</div><div class="status">${OSTEP.map((_, k) => `<i class="${k <= s.n ? 'on' : ''}"></i>`).join('')}</div><div class="t2" style="margin-top:8px">${s.l && s.l.note ? esc(oLL()) + ': “' + esc(s.l.note) + '”' : 'Reported ' + fDayY(i.created_at)}${s.k === 'seen' && s.l.planned ? ' · planned for ' + fDay(s.l.planned) : ''}</div></a>`; };
+  return `<div class="page">${ph('Repairs', 'What broke, when, and what happened next')}<a class="btn pri full" href="#repair-new" style="margin-top:12px;height:52px">${I('plus', 18, 2.4)} Report something broken</a>
+    ${op.length ? `<div class="eyebrow">Open</div>${op.map(card).join('')}` : `<div class="empty"><div class="ico e">${I('check', 26, 2.4)}</div><div class="t1">Nothing open</div><div class="t2">When something breaks, report it here. You’ll have the photos and dates if you need them later.</div></div>`}${dn.length ? `<div class="eyebrow">Fixed</div>${dn.map(card).join('')}` : ''}</div>${oNav('repairs')}`;
+}
+function oRepairNew() {
+  const cats = Object.keys(RICON), where = ['Kitchen', 'Bathroom', 'Bedroom', 'Living room', 'Hallway', 'Outside'], d = O.rp || (O.rp = { cat: '', where: '', text: '', since: today(), photos: [], urgent: false, enter: 'yes' }), ph_ = oD().ll_phone, ll = oLL();
+  return `<div class="page">${back('#repairs', 'Repairs')}${ph('What’s broken?', '')}<form id="oRpF" class="card" style="margin-top:12px"><div class="chips">${cats.map(c => `<button type="button" class="chip" aria-pressed="${d.cat === c}" data-act="oRp" data-k="cat" data-v="${esc(c)}">${I(RICON[c], 16)} ${esc(c)}</button>`).join('')}</div>
+      <div class="field"><span class="lab">Where?</span><div class="chips">${where.map(c => `<button type="button" class="chip" aria-pressed="${d.where === c}" data-act="oRp" data-k="where" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+      <div class="field"><label for="oRt">What’s going on?</label><textarea class="in" id="oRt" maxlength="1500" placeholder="Like “The kitchen sink drips even when it’s off.”">${esc(d.text)}</textarea></div>
+      <div class="field"><label for="oRs">When did you first notice?</label><input class="in" type="date" id="oRs" value="${esc(d.since)}" max="${today()}"></div>
+      <div class="field"><span class="lab">Photos <span class="dim">(up to 3)</span></span><label class="drop${d.photos.length ? ' has' : ''}">${I('camera', 22)} ${d.photos.length ? 'Add another photo' : 'Add a photo'}<input type="file" accept="image/*" id="oRpShot" hidden ${d.photos.length >= 3 ? 'disabled' : ''}></label><div class="shots">${d.photos.map((p, i) => `<div class="s"><img src="${esc(p.url)}" alt=""><button type="button" data-act="oRpDel" data-i="${i}" aria-label="Remove photo">×</button></div>`).join('')}</div></div>
+      <div class="field"><div class="row"><div class="grow"><div class="t1" style="font-size:15px">Is it an emergency?</div><div class="t2">Water pouring, no heat in freezing weather, no power, a lock that won’t close</div></div><button type="button" class="switch" role="switch" aria-checked="${d.urgent}" data-act="oRpUrg" aria-label="Emergency"></button></div></div>
+      ${d.urgent ? `<div class="card kc" style="margin-top:12px;padding:14px"><div class="t1" style="font-size:14.5px">If there’s fire, smoke, a gas smell or a carbon monoxide alarm, get out and call 911 first.</div><div class="t2" style="margin-top:6px">For other emergencies, call ${esc(ll)} now, then send this so there’s a record.</div>${ph_ ? `<a class="btn pri sm" style="margin-top:10px" href="tel:${esc(oTel(ph_))}">${I('phone', 16)} Call ${esc(ll)}</a>` : ''}</div>` : ''}
+      <div class="field"><span class="lab">Can they come in if you’re not home?</span><div class="seg">${[['yes', 'Yes, come in'], ['call', 'Call me first']].map(([k, l]) => `<button type="button" aria-pressed="${d.enter === k}" data-act="oRp" data-k="enter" data-v="${k}">${l}</button>`).join('')}</div></div>
+      <div class="err" id="oErr" role="alert"></div><button class="btn pri full" type="submit" style="height:52px">Save and send</button></form></div>${oNav('repairs')}`;
+}
+/* everything that happened, in order. Times come from Larenta's clock, not the phone's. */
+function oTrail(i) {
+  const s = oState(i), l = s.l, d = i.data, L = []; if (d.since) L.push([d.since + 'T00:00', 'First noticed', '', fDayY(d.since)]); L.push([i.created_at, 'Reported in Larenta Home', '']);
+  (d.sent || []).forEach(x => L.push([x.at, 'You sent it to ' + (oD().ll_name || 'your landlord') + ' by ' + x.via, '']));
+  if (l && l.opened_at) L.push([l.opened_at, 'Link opened', '']);
+  ((l && l.log) || []).forEach(x => L.push([x.at, (l.name || oLL()) + (x.answer === 'done' ? ' marked it fixed' : x.answer === 'wrong' ? ' isn’t your landlord' : ' answered' + (x.planned ? ', planned for ' + fDay(x.planned) : ''))]) && (L[L.length - 1][2] = x.note || ''));
+  if (d.fixed) L.push([d.fixed, 'You marked it fixed', '']);
+  return L.sort((a, b) => new Date(a[0]) - new Date(b[0]));
+}
+function oRepairV(id) {
+  const i = O.items.find(x => x.id === id && x.kind === 'repair'); if (!i) return oRepairs(); const d = i.data, s = oState(i), P1 = (d.photos || []).map(p => H.urls[p]).filter(Boolean);
+  return `<div class="page">${back('#repairs', 'Repairs')}<div class="row" style="margin-top:4px"><span class="ico g">${I(RICON[d.cat] || 'wrench')}</span><div class="grow"><h1 class="h2">${esc(d.cat || 'Repair')}</h1><div class="t2">${esc(d.where || '')}</div></div>${oPill(s)}</div>
+    <div class="status">${OSTEP.map((_, k) => `<i class="${k <= s.n ? 'on' : ''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;margin-top:6px">${OSTEP.map(x => `<span class="t2" style="margin:0;font-size:12px">${x}</span>`).join('')}</div>
+    ${s.k === 'seen' && s.l.planned ? `<div class="card gold tight" style="margin-top:14px"><div class="row"><span class="gold" style="display:flex">${I('cal', 18)}</span><b>${esc(oLL())} plans to come ${fDay(s.l.planned)}</b></div></div>` : ''}${s.k === 'wrong' ? `<div class="card kc" style="margin-top:14px"><div class="t1">Someone else got this</div><div class="t2">They said they’re not your landlord. Check the phone or email in My home, then send it again.</div></div>` : ''}
+    <div class="card flat" style="margin-top:14px"><div style="white-space:pre-wrap">${esc(d.text || '')}</div>${P1.length ? `<div class="photos n${Math.min(2, P1.length)}">${P1.map(p => `<button data-act="view" data-src="${esc(p)}"><img src="${esc(p)}" alt="Photo of the problem"></button>`).join('')}</div>` : ''}<div class="t2" style="margin-top:8px">${d.enter === 'yes' ? 'OK to come in' : 'Call first'}${d.urgent ? ' · emergency' : ''}</div></div>
+    <div class="eyebrow">What happened</div><div class="timeline">${oTrail(i).map(([at, t, n, day]) => `<div>${esc(t)}${n ? `<span class="mut">: “${esc(n)}”</span>` : ''}<small>${day || oStamp(at)}</small></div>`).join('')}</div>
+    <div class="btns" style="margin-top:12px">${s.k === 'done' ? '' : `<button class="btn ${(d.sent || []).length && s.k !== 'wrong' ? '' : 'pri'} full" style="height:52px" data-act="oSend" data-id="${esc(id)}">${I('send', 18, 2)} ${(d.sent || []).length ? 'Send a reminder' : 'Send to ' + esc(oLL())}</button>`}</div>
+    <div class="btns c2" style="margin-top:8px"><button class="btn" data-act="oPdfRep" data-id="${esc(id)}">${I('down', 18, 2)} Save PDF</button><button class="btn" data-act="oFixed" data-id="${esc(id)}">${d.fixed ? 'Not fixed' : s.k === 'done' ? 'Report again' : I('check', 17, 2.4) + ' It’s fixed'}</button></div>
+    <button class="btn link" style="margin:16px 4px 0;color:var(--dim);font-size:13.5px" data-act="oDrop" data-id="${esc(id)}">Remove this report</button></div>${oNav('repairs')}`;
+}
+
+/* ============ The rent letter ============ */
+const oLetNew = () => ({ type: oD().end && daysTo(oD().end) <= 90 ? 'ahead' : 'up', next: '', starts: '', got: today(), ask: 'same', extra: '', comps: [{}, {}, {}], off: {}, own: '' });
+function oLetSync() { const L = O.let; L.own = ''; [['lNote', oLetNote(L)], ['lAbove', oLetAbove(L)], ['lPts', oLetPts(L)]].forEach(([id, h]) => { const e = $('#' + id); if (e) e.innerHTML = h; }); const T = $('#lT'); if (T) T.value = oLetText(L); }
+const oLetNote = L => { const cur = N(oD().rent), nx = N(L.next), diff = nx - cur; return diff > 0 && cur ? `<div class="note" style="color:var(--amb)">${money2(diff)} more a month, ${money(diff * 12)} a year (${(diff / cur * 100).toFixed(1).replace(/\.0$/, '')}%)</div>` : nx && cur ? `<div class="note">Your rent now is ${money2(cur)}.</div>` : ''; };
+const oLetAbove = L => { const cur = N(oD().rent), nx = N(L.next), n = L.comps.filter(c => N(c.rent) && !(N(c.rent) < (L.type === 'up' && nx ? nx : cur * 1.0001))).length; return n ? `<div class="note">${n === 1 ? 'One of these costs' : n + ' of these cost'} as much or more, so ${n === 1 ? 'it’s' : 'they’re'} left out of your letter. If most do, the new rent may be close to normal for your area.</div>` : ''; };
+const oLetPts = L => { const P2 = oPoints(L); return P2.length ? `<div class="card" style="margin-top:12px"><div class="t1">From your record</div><div class="t2">Turn off anything you’d rather not say.</div><div class="list" style="margin-top:4px">${P2.map(([k, t]) => `<div class="li"><div class="grow" style="font-size:14.5px">${esc(t)}</div><button class="switch" role="switch" aria-checked="${!L.off[k]}" data-act="oLetOff" data-k="${k}" aria-label="Include this"></button></div>`).join('')}</div></div>` : `<div class="card flat" style="margin-top:12px"><div class="t2" style="margin:0">Your record can speak for you here. <a class="gold" style="font-weight:650" href="#past">Add the rent you’ve paid</a> and the letter will use it.</div></div>`; };
+function oPoints(L) {
+  const F = oFacts(), u = oUtil(), rp = oItems('repair').length, cur = N(oD().rent), P2 = [], C = L.comps.filter(c => N(c.rent)), good = C.filter(c => N(c.rent) < (L.type === 'up' && N(L.next) ? N(L.next) : cur * 1.0001));
+  if (F.run >= 3) P2.push(['pay', `I’ve paid rent on time ${pl(F.run, 'month')} in a row.`]); else if (F.n >= 3 && F.on / F.n >= .8) P2.push(['pay', `I’ve paid rent on time ${F.on} of the last ${F.n} months.`]);
+  if (F.mths >= 6) P2.push(['stay', `I’ve lived here for ${oSpan(F.mths)}.`]);
+  if (rp) P2.push(['fix', 'I tell you about repairs early, so small problems stay small.']);
+  if (u && u.yoy != null && u.yoy <= -3) P2.push(['util', `My utility bills are down ${-u.yoy}% from the same months a year ago.`]);
+  if (good.length) { const v = good.map(c => N(c.rent)).sort((a, b) => a - b); P2.push(['comp', `Similar places nearby are listed for ${v.length > 1 && v[0] !== v[v.length - 1] ? money(v[0]) + ' to ' + money(v[v.length - 1]) : 'about ' + money(v[0])} a month${good.some(c => c.where) ? ' (' + good.filter(c => c.where).map(c => c.where).join('; ') + ')' : ''}.`]); }
+  return P2;
+}
+function oLetText(L) {
+  const d = oD(), cur = N(d.rent), nx = N(L.next), diff = nx - cur, pc = cur ? diff / cur * 100 : 0, P2 = oPoints(L).filter(([k]) => !L.off[k]).map(x => x[1]), up = L.type === 'up' && nx > cur, x = oMoney(L.extra);
+  const open = up ? `Thank you for letting me know about the new rent. I like living at ${d.street}, and I’d like to stay.\n\nThe new rent would be ${money2(nx)} a month${L.starts ? ' starting ' + fDayY(L.starts) : ''}, up from ${money2(cur)}. That’s ${money2(diff)} more each month, or ${pc.toFixed(pc < 10 ? 1 : 0).replace(/\.0$/, '')}%. I know the cost of running a building goes up too, and I’m hoping we can find a number that works for both of us.`
+    : `I like living at ${d.street}, and I’d like to stay.${d.end ? ` My lease ends ${fDayY(d.end)}, so I wanted to reach out early.` : ''}`;
+  const ask = L.ask === 'same' ? `Would you be open to keeping my rent at ${money2(cur)} for another year?` : L.ask === 'less' ? `Would you be open to ${x ? money2(x) + ' a month' : 'a smaller increase'} instead?` : `If I sign a longer lease, would you be open to ${x ? money2(x) + ' a month' : 'keeping my rent at ' + money2(cur)}? I’d be glad to commit to 18 months or two years.`;
+  return `Hi ${oLL() === 'your landlord' ? 'there' : oLL()},\n\n${open}\n\n${P2.length ? `${P2.length > 1 ? 'A few things I hope help' : 'One thing I hope helps'}:\n${P2.map(x2 => '• ' + x2).join('\n')}\n\n` : ''}${ask}\n\nI’m happy to talk whenever it’s easy for you.${d.phone ? ' My number is ' + d.phone + '.' : ''} Thank you for thinking it over.\n\n${d.tenant || ''}\n${[d.unit, d.street].filter(Boolean).join(', ')}`;
+}
+function oLetter() {
+  const d = oD(), L = O.let || (O.let = oLetNew()), old = oItems('letter').sort((a, b) => b.created_at.localeCompare(a.created_at));
+  return `<div class="page">${back('#home', 'Home')}${ph('Rent letter', 'Friendly, and backed by your record')}
+    <div class="card" style="margin-top:12px"><div class="seg">${[['up', 'My rent is going up'], ['ahead', 'I want to renew']].map(([v, l]) => `<button type="button" aria-pressed="${L.type === v}" data-act="oLet" data-k="type" data-v="${v}">${l}</button>`).join('')}</div>
+      ${L.type === 'up' ? `<div class="field"><label for="lN">New rent</label><div class="money-in"><span>$</span><input class="in" id="lN" inputmode="decimal" value="${L.next || ''}" data-ol="next"></div><div id="lNote">${oLetNote(L)}</div></div>
+      <div class="btns c2"><div class="field"><label for="lS">Starts</label><input class="in" type="date" id="lS" value="${esc(L.starts)}" data-ol="starts"></div><div class="field"><label for="lG">You were told</label><input class="in" type="date" id="lG" value="${esc(L.got)}" max="${today()}" data-ol="got"></div></div>` : ''}
+      <div class="field"><span class="lab">What would you like?</span><div class="chips">${[['same', 'Keep my rent the same'], ...(L.type === 'up' ? [['less', 'A smaller increase']] : []), ['long', 'A longer lease']].map(([v, l]) => `<button type="button" class="chip" aria-pressed="${L.ask === v}" data-act="oLet" data-k="ask" data-v="${v}">${l}</button>`).join('')}</div></div>
+      ${L.ask !== 'same' ? `<div class="field"><label for="lX">Rent you’d be comfortable with <span class="dim">(optional)</span></label><div class="money-in"><span>$</span><input class="in" id="lX" inputmode="decimal" value="${esc(L.extra)}" data-ol="extra"></div></div>` : ''}</div>
+    <div class="card" style="margin-top:12px"><div class="t1">Similar places nearby</div><div class="t2">Look up 2 or 3 with the same bedrooms${d.beds ? ' (' + (d.beds === '0' ? 'studio' : d.beds === '4' ? '4 or more' : d.beds) + ')' : ''}. It’s the strongest thing you can add.</div>
+      ${[0, 1, 2].map(i => { const c = L.comps[i] || {}; return `<div class="row" style="margin-top:10px;gap:8px"><div class="money-in" style="width:112px;flex:none"><span style="font-size:18px">$</span><input class="in" style="height:50px;font-size:18px;padding-left:28px" inputmode="decimal" aria-label="Rent ${i + 1}" value="${esc(c.rent || '')}" data-oc="${i}" data-f="rent"></div><input class="in grow" aria-label="Where ${i + 1}" placeholder="Street or listing" maxlength="60" value="${esc(c.where || '')}" data-oc="${i}" data-f="where"></div>`; }).join('')}
+      <div id="lAbove">${oLetAbove(L)}</div><a class="more" style="margin-top:8px;font-size:13.5px" href="https://www.huduser.gov/portal/datasets/fmr/smallarea/index.html" target="_blank" rel="noopener">See HUD’s rent figures by ZIP code ${I('out', 14, 2.2)}</a></div>
+    <div id="lPts">${oLetPts(L)}</div>
+    <div class="eyebrow">Your letter</div><textarea class="in" id="lT" style="min-height:420px;font-size:15.5px;line-height:1.55" aria-label="Your letter">${esc(L.own || oLetText(L))}</textarea>${L.own ? `<button class="btn link" style="margin:8px 4px 0;font-size:13.5px" data-act="oLetReset">Undo my edits</button>` : ''}
+    <div class="btns" style="margin-top:14px"><button class="btn pri full" style="height:52px" data-act="oLetSend">${I('send', 18, 2)} Send to ${esc(oLL())}</button><button class="btn full" data-act="oLetPdf">${I('down', 18, 2)} Save PDF</button></div>
+    <p class="note">Rules on notice and rent increases depend on your state and city. Check your lease and your state’s renter guide, or call 211 for free local help. This letter isn’t legal advice.</p>
+    ${old.length ? `<div class="eyebrow">Letters you saved</div><div class="card" style="padding:4px 16px"><div class="list">${old.map(i => `<button data-act="oLetOpen" data-id="${esc(i.id)}"><div class="grow"><div class="t1">${i.data.type === 'up' ? 'About the rent increase' : 'About renewing'}</div><div class="t2">${(i.data.sent || []).length ? 'You sent it by ' + esc(i.data.sent[i.data.sent.length - 1].via) + ' · ' + oStamp(i.data.sent[i.data.sent.length - 1].at) : 'Saved ' + oStamp(i.created_at)}</div></div>${I('chev', 16, 2)}</button>`).join('')}</div></div>` : ''}</div>${oNav('home')}`;
+}
+
+/* ============ Utility bills ============ */
+function oBills() {
+  const B = oItems('bill').sort((a, b) => String(b.data.ym).localeCompare(a.data.ym)), u = oUtil(), K = u ? u.K.slice(-6) : [], mx = u ? Math.max(...K.map(k => u.by[k])) : 1;
+  return `<div class="page">${back('#home', 'Home')}${ph('Utility bills', 'What you pay besides rent')}<button class="btn pri full" style="margin-top:12px;height:52px" data-act="oBillNew">${I('plus', 18, 2.4)} Add a bill</button>
+    ${u ? `<div class="card" style="margin-top:14px"><div class="t2" style="margin:0">Average month</div><div class="big">${money(Math.round(u.avg))}</div>${u.yoy != null ? `<div class="t2 ${u.yoy <= 0 ? 'em' : 'amb'}">${u.yoy === 0 ? 'Same as' : Math.abs(u.yoy) + '% ' + (u.yoy < 0 ? 'less than' : 'more than')} the same ${u.same} months a year ago</div>` : ''}${K.length > 1 ? `<div class="chart" style="margin-top:34px">${K.map(k => `<div class="b" style="height:${Math.max(4, u.by[k] / mx * 100)}%"><em>${money(Math.round(u.by[k]))}</em><span>${mon3(k)}</span></div>`).join('')}</div>` : ''}</div>
+    <div class="eyebrow">Bills</div><div class="card" style="padding:4px 16px"><div class="list">${B.map(i => `<button data-act="oBillNew" data-id="${esc(i.id)}"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I({ heat: 'flame', gas: 'flame', water: 'drop', sewer: 'drop', internet: 'globe', trash: 'trash' }[i.data.type] || 'bolt', 18)}</span><div class="grow"><div class="t1">${esc(UT[i.data.type] || i.data.type)}</div><div class="t2">${mon(i.data.ym)} ${i.data.ym.slice(0, 4)}</div></div><b>${money2(i.data.amount)}</b></button>`).join('')}</div></div>` : `<div class="empty"><div class="ico s">${I('bolt', 26)}</div><div class="t1">No bills yet</div><div class="t2">Add them as they come. A year of bills shows your next landlord how you use utilities.</div></div>`}</div>${oNav('home')}`;
+}
+
+/* ============ The renter résumé ============ */
+function oRez() {
+  const R = O.rez || (O.rez = Object.assign({ about: '', pay: true, table: true, fix: true, util: true, ref: true, addr: true }, oD().rez || {})), T = O.homes.map(h => ({ h, F: oFacts(h), u: oUtil(h), r: oItems('repair', h).length })), A = T.reduce((a, x) => ({ n: a.n + x.F.n, on: a.on + x.F.on, yes: a.yes + x.F.yes }), { n: 0, on: 0, yes: 0 }), d = oD();
+  const sw = (k, t, s) => `<div class="li"><div class="grow"><div class="t1">${t}</div>${s ? `<div class="t2">${s}</div>` : ''}</div><button class="switch" role="switch" aria-checked="${R[k] !== false}" data-act="oRezT" data-k="${k}" aria-label="${esc(t)}"></button></div>`, u = T.find(x => x.u), rp = T.reduce((a, x) => a + x.r, 0);
+  return `<div class="page">${back('#home', 'Home')}${ph('Renter résumé', 'For your next landlord')}
+    <div class="card kg lift" style="margin-top:12px"><div class="row">${avatar(d.tenant, '', 52, true)}<div class="grow"><div class="t1" style="font-size:18px">${esc(d.tenant || '')}</div><div class="t2">${pl(T.length, 'home')} on record</div></div></div>${A.n ? `<div class="btns c3" style="text-align:center;margin-top:16px">${[[A.n ? Math.round(A.on / A.n * 100) + '%' : '', 'On time'], [A.n, 'Payments'], [A.yes, 'Confirmed']].map(([n, l]) => `<div><div class="big" style="font-size:28px">${n}</div><div class="t2">${l}</div></div>`).join('')}</div>` : `<div class="note">Add your rent payments first. They’re what a new landlord wants to see.</div><a class="btn full" style="margin-top:12px" href="#past">Add past payments</a>`}</div>
+    ${A.n && A.yes < A.n ? `<div class="card ka tight row" style="margin-top:12px"><span class="ico a">${I('bulb')}</span><div class="grow"><div class="t1">Confirmed payments count for more</div><div class="t2">Ask ${esc(oLL())} to confirm them before you move.</div></div><button class="btn sm soft" data-act="oSendHist">Ask</button></div>` : ''}
+    <div class="card" style="margin-top:12px"><label class="lab" for="zA">About you <span class="dim">(optional)</span></label><textarea class="in" id="zA" maxlength="500" placeholder="Like “I work days at the hospital and I’m looking for a quiet 1-bedroom from March.”">${esc(R.about)}</textarea><div class="note">Leave out your age, family, health, religion and where you’re from. Landlords shouldn’t use those to decide, so it’s better not to bring them up.</div></div>
+    <div class="eyebrow">What to include</div><div class="card" style="padding:4px 16px"><div class="list">${sw('table', 'Month-by-month payments', 'Dates, amounts and what was confirmed')}${rp ? sw('fix', 'Repairs you reported', pl(rp, 'report')) : ''}${u ? sw('util', 'Utility bills', 'Your average month') : ''}${sw('ref', 'Your landlord as a reference', esc([d.ll_name, d.ll_phone || d.ll_email].filter(Boolean).join(' · ')) || 'Add their name in My home')}${sw('addr', 'Your street address', 'Off shows only the city')}</div></div>
+    <div class="btns" style="margin-top:16px"><button class="btn pri full" style="height:52px" data-act="oRezPdf" data-share="1"${A.n ? '' : ' disabled'}>${I('share', 18)} Share my résumé</button><button class="btn full" data-act="oRezPdf"${A.n ? '' : ' disabled'}>${I('down', 18, 2)} Save PDF</button></div>
+    <p class="note">Only you can make or send this. Larenta doesn’t share your record with landlords, score you or check anyone’s identity.</p></div>${oNav('home')}`;
+}
+function oRezPdf() {
+  const R = O.rez || {}, d = oD(), T = pdfPage('RENTER RÉSUMÉ', 'Prepared ' + fDayY(today()));
+  T.text(d.tenant || 'Renter', { size: 26, serif: 1, bold: 1, lh: 30 }).text([d.phone, DEMO ? 'jordan@example.com' : H.user && H.user.email].filter(Boolean).join('  ·  '), { c: [90, 90, 90], after: 4 });
+  if (R.about) T.text(R.about, { after: 2 });
+  O.homes.slice().sort((a, b) => String(b.data.start).localeCompare(String(a.data.start))).forEach(h => {
+    const x = h.data, F = oFacts(h), u = oUtil(h), rp = oItems('repair', h), done = rp.filter(i => oState(i).k === 'done').length;
+    T.h(R.addr === false ? x.city.replace(/\s*\d{5}(-\d{4})?\s*$/, '') : [x.unit, x.street, x.city].filter(Boolean).join(', '));
+    T.kv('Lived here', (x.start ? fDayY(x.start) : '') + ' to ' + (x.moved ? fDayY(x.moved) : 'now') + (F.mths ? ' (' + oSpan(F.mths) + ')' : '')).kv('Rent', N(x.rent) ? money2(x.rent) + ' a month' : '').kv('Paid on time', F.n ? `${F.on} of ${pl(F.n, 'month')} recorded` : '').kv('Confirmed by the landlord', F.n ? `${F.yes} of ${pl(F.n, 'month')}` : '');
+    if (R.fix !== false && rp.length) T.kv('Repairs reported', rp.length + (done ? `, ${done} fixed` : ''));
+    if (R.util !== false && u) T.kv('Utility bills', `${money(Math.round(u.avg))} average month` + (u.yoy != null && u.yoy < 0 ? `, down ${-u.yoy}% from a year ago` : ''));
+    if (R.ref !== false && x.ll_name) T.kv('Landlord reference', [x.ll_name, x.ll_phone, x.ll_email].filter(Boolean).join(', '));
+  });
+  if (R.table !== false) O.homes.forEach(h => { const M = oFacts(h).M.slice(0, 36); if (!M.length) return; T.h('Payments' + (O.homes.length > 1 ? ' at ' + (R.addr === false ? h.data.city : h.data.street) : ''));
+    T.table([{ t: 'Month', x: 48, b: 1 }, { t: 'Paid', x: 210, r: 1 }, { t: 'Date', x: 236 }, { t: 'On time', x: 340 }, { t: 'Confirmed by landlord', x: 420, c: r => /^Yes/.test(r[4]) ? [30, 138, 94] : [120, 120, 120] }], M.map(m => { const s = m.yes && oState(m.L[0]); return [mon(m.ym) + ' ' + m.ym.slice(0, 4), money(m.sum, 2), m.approx ? 'Not recorded' : m.L.length > 1 ? pl(m.L.length, 'payment') : fDayY(m.L[0].data.date), m.on ? 'Yes' : m.full ? 'Late' : 'Partly paid', s ? 'Yes, ' + fDayY(oYMD(new Date(s.l.answered_at))) : 'Not yet']; })); });
+  T.foot('Made by the renter from their own records in Larenta Home. “Confirmed” means someone tapped Confirm on the private link the renter sent. Larenta doesn’t check identities and isn’t a tenant screening service. Call the landlord reference to verify.');
+  return T.save('Renter resume ' + (d.tenant || ''));
+}
+async function oRepPdf(i) {
+  const d = i.data, h = oD(), T = pdfPage('REPAIR REPORT', 'Reported ' + fDayY(oYMD(new Date(i.created_at)))), doc = T.doc;
+  T.text((d.cat || 'Repair') + (d.where ? ', ' + d.where.toLowerCase() : ''), { size: 24, serif: 1, bold: 1, lh: 28, after: 2 }).text(d.text || '', { size: 12, after: 10 });
+  T.kv('Reported by', h.tenant).kv('Home', [h.unit, h.street, h.city].filter(Boolean).join(', ')).kv('Landlord', [h.ll_name, h.ll_phone, h.ll_email].filter(Boolean).join(', ')).kv('Emergency', d.urgent ? 'Yes' : '').kv('Entry', d.enter === 'yes' ? 'OK to come in' : 'Call first').kv('Status', oState(i).t);
+  T.h('What happened'); oTrail(i).forEach(([at, t, n, day]) => T.kv(day || oStamp(at), t + (n ? ': “' + n + '”' : '')));
+  const U2 = (d.photos || []).map(p => H.urls[p]).filter(Boolean); if (U2.length) { T.room(300); T.h('Photos'); }
+  for (const u of U2) try { const b = await createImageBitmap(await (await fetch(u)).blob()), k = Math.min(1, 1100 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); const w = Math.min(330, 260 * c.width / c.height), ht = w * c.height / c.width; T.room(ht + 12); doc.addImage(c.toDataURL('image/jpeg', .82), 'JPEG', T.X, T.y - 8, w, ht); T.y += ht + 12; } catch (e) {}
+  T.foot('Times after “Reported” come from Larenta’s records. Entries that start with “You” are the renter’s own. getlarenta.com'); return T.save('Repair report ' + (d.cat || '') + ' ' + oYMD(new Date(i.created_at)));
+}
+
+/* ============ My home ============ */
+function oMe() {
+  const d = oD(), row = (ic, k, v, c = '') => v ? `<div class="li"><span class="ico ${c}" style="width:38px;height:38px;border-radius:12px">${I(ic, 19)}</span><div class="grow"><div class="t2" style="margin:0">${k}</div><div class="t1" style="font-weight:600">${v}</div></div></div>` : '', set = (act, ic, t, s, c = '') => `<button data-act="${act}"><span class="ico ${c}" style="width:38px;height:38px;border-radius:12px">${I(ic, 19)}</span><div class="grow"><div class="t1">${t}</div>${s ? `<div class="t2">${s}</div>` : ''}</div>${I('chev', 16, 2)}</button>`, tel = oTel(d.ll_phone), n = O.homes.length + H.units.filter(u => !/^own-/.test(u.id)).length;
+  return `<div class="page">${ph('My home', '')}<div class="card kg lift" style="margin-top:8px"><div class="row">${avatar(d.tenant, '', 60)}<div class="grow"><div class="t1" style="font-size:18px">${esc(d.tenant || '')}</div><div class="t2">${esc([d.unit, d.street].filter(Boolean).join(' · '))}</div><div class="t2">${esc(d.city || '')}</div></div><button class="btn xs" data-act="oEdit">Edit</button></div>${d.moved ? `<div class="divider"></div><div class="t2" style="margin:0">Moved out ${fDayY(d.moved)}</div>` : ''}</div>
+    <div class="card" style="margin-top:12px;padding:2px 16px"><div class="list">${row('rent', 'Rent', N(d.rent) ? money2(d.rent) + ' a month · due on the ' + ordinal(N(d.due) || 1) : '', 'g')}${row('door', 'Moved in', d.start ? fDayY(d.start) : '')}${row('cal', 'Lease ends', d.end ? fDayY(d.end) : '', 's')}${(d.incl || []).length ? row('bolt', 'Included in your rent', esc((x => x.charAt(0) + x.slice(1).toLowerCase())(oAnd(d.incl.map(x => UT[x] || x)))), 's') : ''}</div></div>
+    <div class="eyebrow">Your landlord</div><div class="card"><div class="row">${avatar(d.ll_name || '?', '', 46, true)}<div class="grow"><div class="t1">${esc(d.ll_name || 'Not added yet')}</div><div class="t2">${esc([d.ll_phone, d.ll_email].filter(Boolean).join(' · ')) || 'Add a phone or email to send things faster'}</div></div></div><div class="btns" style="grid-template-columns:repeat(${tel || d.ll_email ? 2 * !!tel + !!d.ll_email : 1},minmax(0,1fr));margin-top:12px">${tel ? `<a class="btn sm soft" href="tel:${esc(tel)}">${I('phone', 16)} Call</a><a class="btn sm soft" href="sms:${esc(tel)}">${I('sms', 16)} Text</a>` : ''}${d.ll_email ? `<a class="btn sm soft" href="mailto:${esc(d.ll_email)}">${I('mail', 16)} Email</a>` : ''}${tel || d.ll_email ? '' : '<button class="btn sm soft" data-act="oEdit2">Add contact</button>'}</div></div>
+    <div class="eyebrow">Your record</div><div class="card" style="padding:2px 16px"><div class="list"><a href="#resume"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('medal', 19)}</span><div class="grow"><div class="t1">Renter résumé</div><div class="t2">For your next landlord</div></div>${I('chev', 16, 2)}</a><a href="#bills"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I('bolt', 19)}</span><div class="grow"><div class="t1">Utility bills</div></div>${I('chev', 16, 2)}</a>${d.moved ? set('oMoveUndo', 'home2', 'I still live here', '') : set('oMove', 'door', 'I’m moving out', 'Keeps this record and starts a new one')}${n > 1 ? set('switch', 'home2', 'Switch home', pl(n, 'home')) : ''}</div></div>
+    <a class="card tight row" href="#join" style="margin-top:12px"><span class="ico g">${I('key')}</span><div class="grow"><div class="t1">Got an invite from your landlord?</div><div class="t2">Enter the code to join them in Larenta</div></div>${I('chev', 18, 2)}</a>
+    <div class="eyebrow">Settings</div><div class="card" style="padding:2px 16px"><div class="list">${set('look', LOOKS[lookNow()].icon, 'App look', H.look === 'auto' ? 'Follows the weather' : LOOKS[H.look].label, 's')}${H.install ? set('install', 'down', 'Add to home screen', 'Open it like an app', 'g') : ''}${DEMO ? `<a href="?own"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('home2', 19)}</span><div class="grow"><div class="t1">Start my own record</div><div class="t2">Leave the demo</div></div>${I('chev', 16, 2)}</a>` : set('signout', 'logout', 'Sign out', esc(H.user && H.user.email || '')) + set('signoutall', 'shield', 'Sign out everywhere', 'Lost a phone? This ends every device.', 'a')}</div></div>
+    ${DEMO ? '' : `<button class="btn link" style="margin:14px 4px 0;color:var(--dim);font-size:13.5px" data-act="oErase">Delete this home and its record</button>`}
+    <p class="note" style="text-align:center;margin-top:22px">Larenta · <a href="/privacy" style="text-decoration:underline">Privacy</a> · <a href="/terms" style="text-decoration:underline">Terms</a></p></div>${oNav('me')}`;
+}
+const OROUTES = { home: oHome, rent: oRent, paid: oPaid, past: oPast, repairs: oRepairs, 'repair-new': oRepairNew, letter: oLetter, bills: oBills, resume: oRez, me: oMe, start: vStart, join: () => vNoHome(), alerts: () => vAlerts() };
+const oView = (k, a) => k === 'payment' ? oPayV(a) : k === 'month' ? oMonthV(a) : k === 'repair' ? oRepairV(a) : (OROUTES[k] || oHome)();
+
+/* ============ sending: always from the renter's own phone ============ */
+const oLink = code => DEMO ? location.origin + '/confirm?demo=' + (code.split('-')[1] || 'payment') : location.origin + '/confirm?c=' + code;
+function oMsg(kind, i, url) {
+  const d = oD(), me = first(d.tenant), at = [d.street, d.unit].filter(Boolean).join(', '), hi = `Hi ${oLL() === 'your landlord' ? 'there' : oLL()}, it’s ${me || 'your tenant'} at ${at}.`, x = i && i.data, again = x && (x.sent || []).length;
+  if (kind === 'payment') return { s: `${mon(x.month)} rent for ${at}`, b: `${hi} I paid ${money2(x.amount)} for ${mon(x.month)} rent${x.date && !x.approx ? ` on ${fDay(x.date)}` : ''}${x.method && x.method !== 'Other' ? ` (${x.method})` : ''}. Can you tap here to confirm you got it?\n${url}\nThank you!` };
+  if (kind === 'history') return { s: `My rent payments at ${at}`, b: `${hi} I’m putting my rent payments in one place. Can you tap here to look them over and confirm?\n${url}\nThank you!` };
+  return { s: `${x.urgent ? 'Urgent: ' : ''}Repair at ${at}: ${x.cat}`, b: `${hi} ${again ? 'Checking in on' : x.urgent ? 'This needs attention soon:' : 'Something needs fixing:'} ${again ? 'this repair: ' : ''}${x.cat}${x.where ? ', ' + x.where.toLowerCase() : ''}. ${x.text}\n${x.photos && x.photos.length ? 'Photos and details' : 'Details'}, and a place to answer:\n${url}\nThank you!` };
+}
+function oSendSheet(m, done, opt = {}) {
+  const d = oD(), tel = oTel(d.ll_phone), mail = d.ll_email;
+  sheet(`<h2>${opt.title || 'Send to ' + esc(oLL())}</h2><div class="t2">It goes from your own phone. Change anything you like.</div><div class="field"><textarea class="in" id="snT" style="min-height:${opt.tall ? 240 : 170}px" aria-label="Message">${esc(m.b)}</textarea></div><div class="btns ${tel && mail ? 'c2' : ''}" style="margin-top:12px" id="snB"></div><div class="btns c2" style="margin-top:8px"><button class="btn" data-sn="share">${I('share', 17)} Other app</button><button class="btn" data-sn="copy">${I('copy', 17)} Copy</button></div>${opt.see ? `<a class="btn link" style="margin:16px auto 0;display:flex;justify-content:center;font-size:14px" href="${esc(opt.see)}" target="_blank" rel="noopener">See what ${esc(oLL())} will see ${I('out', 14, 2.2)}</a>` : ''}`, el => {
+    const T = $('#snT', el), B = $('#snB', el), draw = () => { const b = encodeURIComponent(T.value); B.innerHTML = `${tel ? `<a class="btn pri" href="sms:${esc(tel)}?&body=${b}" data-sn="text">${I('sms', 17)} Text</a>` : ''}${mail ? `<a class="btn pri" href="mailto:${esc(encodeURIComponent(mail).replace('%40', '@'))}?subject=${encodeURIComponent(m.s)}&body=${b}" data-sn="email">${I('mail', 17)} Email</a>` : ''}${!tel && !mail ? `<button class="btn soft" data-act="oEdit2">${I('plus', 17, 2.2)} Add ${esc(oLL())}’s phone or email</button>` : ''}`; };
+    draw(); T.addEventListener('input', draw);
+    const ask = via => { const go1 = () => { if (!H.sheet || H.sheet[1] !== el) return; sheet(`<h2>Did you send it?</h2><div class="t2">If you did, the time goes in your record.</div><div class="btns c2" style="margin-top:16px"><button class="btn pri" data-sn2="1">Yes, I sent it</button><button class="btn" data-close="1">Not yet</button></div>`, s2 => s2.addEventListener('click', async e => { if (!e.target.closest('[data-sn2]')) return; try { await done(via); closeSheet(); toast(I('check', 18) + ' Saved to your record'); render(true); } catch (x) { fail(x); } })); }; let hid = false; const v = () => { if (document.hidden) hid = true; else if (hid) { document.removeEventListener('visibilitychange', v); setTimeout(go1, 350); } }; document.addEventListener('visibilitychange', v); setTimeout(() => { if (!hid) { document.removeEventListener('visibilitychange', v); go1(); } }, 2200); };
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('[data-sn]'); if (!b) return; const k = b.dataset.sn;
+      if (k === 'copy') { try { await navigator.clipboard.writeText(T.value); toast(I('copy', 18) + ' Copied. Paste it anywhere.'); ask('message'); } catch (x) { T.select(); } return; }
+      if (k === 'share') { if (!navigator.share) { toast('This phone can’t share from here. Tap Copy instead.'); return; } try { await navigator.share({ title: m.s, text: T.value }); ask('message'); } catch (x) {} return; }
+      ask(k);
+    });
+  });
+}
+async function oSend(i, btn) {
+  const kind = i ? i.kind : 'history'; if (btn) busy(btn, true, 'Making your link…');
+  try { const code = await oApi.link(i), url = oLink(code); if (btn) busy(btn, false); oSendSheet(oMsg(kind, i, url), async via => { if (i) await oApi.edit(i.id, { ...i.data, sent: [...(i.data.sent || []), { via, at: new Date().toISOString() }].slice(-12) }); }, { see: url }); }
+  catch (x) { if (btn) busy(btn, false); if (/too_many/.test(x.message || '')) toast('That’s a lot of links for one day. Try again tomorrow.'); else fail(x); }
+}
+async function oShareDoc(r, share) { const f = new File([r.doc.output('blob')], r.name, { type: 'application/pdf' }); if (share && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: r.name }); } catch (e) { if (e.name !== 'AbortError') r.doc.save(r.name); } } else r.doc.save(r.name); }
+const oItem = el => O.items.find(i => i.id === el.dataset.id);
+const oKeep = () => { const t = $('#oRt'); if (t && O.rp) { O.rp.text = t.value; O.rp.since = $('#oRs').value || O.rp.since; } };
+const oPayDoc = i => { const s = oState(i), h = oD(); return pdfPayment({ ...i.data, tenant: h.tenant, unit: h.unit, street: h.street, city: h.city, landlord: h.ll_name, rent: N(i.data.rent) || N(h.rent), recorded: oStamp(i.created_at), confirmed: s.k === 'yes' ? { name: s.l.name, at: oStamp(s.l.answered_at), day: fDayY(oYMD(new Date(s.l.answered_at))) } : null }); };
+const OACT = {
+  oOwn() { try { store.set('own-start', 1); } catch (e) {} O.d = null; O.step = 1; O.editing = null; go('#start'); render(); },
+  oStep1() { O.step = 1; render(); }, oTog(el) { el.setAttribute('aria-pressed', String(el.getAttribute('aria-pressed') !== 'true')); },
+  oAdd(el, e) { if (e) e.preventDefault(); const r = (h, ic, t, s, c, a) => `<a href="${h}"${a ? ` data-act="${a}"` : ''}><span class="ico ${c}">${I(ic)}</span><div class="grow"><div class="t1">${t}</div><div class="t2">${s}</div></div>${I('chev', 18, 2)}</a>`; sheet(`<h2>Add to your record</h2><div class="list">${r('#paid', 'rent', 'I paid rent', 'Then ask ' + esc(oLL()) + ' to confirm it', 'g', 'oNewPay')}${r('#repair-new', 'wrench', 'Something’s broken', 'Photos, dates and a report', 'a')}${r('#letter', 'mail', 'My rent is going up', 'Write a friendly letter back', 's')}${r('#bills', 'bolt', 'A utility bill', 'Keep track of what you use', '', 'oBillFrom')}</div>`); },
+  oNewPay(el, e) { e.preventDefault(); O.editPay = null; closeSheet(); if (location.hash === '#paid') render(); else go('#paid'); }, oBillFrom(el, e) { e.preventDefault(); closeSheet(); go('#bills'); setTimeout(() => OACT.oBillNew({ dataset: {} }), 80); },
+  oEditPay(el) { O.editPay = el.dataset.id; go('#paid'); }, oSend(el) { oSend(oItem(el), el); }, oSendHist(el) { oSend(null, el); },
+  async oPdfPay(el) { busy(el, true, 'Making PDF…'); try { await needPDF(); await oShareDoc(oPayDoc(oItem(el)), el.dataset.share); } catch (e) { fail(e); } busy(el, false); },
+  async oPdfRep(el) { busy(el, true, 'Making PDF…'); try { await needPDF(); await oShareDoc(await oRepPdf(oItem(el)), true); } catch (e) { fail(e); } busy(el, false); },
+  async oDrop(el) { const i = oItem(el); if (!i || !confirm(i.kind === 'payment' ? 'Remove this payment from your record? Any link you sent for it stops working.' : 'Remove this report and its photos? The link you sent stops working.')) return; try { await oApi.drop(i.id); oApi.unfile(i.data.photos); go(i.kind === 'payment' ? '#rent' : '#repairs'); } catch (e) { fail(e); } },
+  oPastPick(el) { const P1 = O.past, m = el.dataset.m; P1.rent = oMoney(oVal('hR')); P1.method = oChip('hM') || P1.method; P1.pick[m] = P1.pick[m] === el.dataset.v ? '' : el.dataset.v; render(true); },
+  oPastAll() { const P1 = O.past, L = $$('[data-act="oPastPick"][data-v="on"]').map(b => b.dataset.m), any = L.some(m => P1.pick[m]); P1.rent = oMoney(oVal('hR')); P1.method = oChip('hM') || P1.method; L.forEach(m => { P1.pick[m] = any ? '' : 'on'; }); render(true); },
+  async oPastSave(el) { const P1 = O.past, amt = oMoney(oVal('hR')), me = oChip('hM') || P1.method, L = Object.keys(P1.pick).filter(m => P1.pick[m]).sort(); if (!amt) { $('#oErr').textContent = 'Type the rent for these months.'; return; } busy(el, true, 'Saving…'); try { await oApi.add('payment', L.map(m => ({ month: m, amount: amt, rent: amt, method: me, date: '', approx: true, late: P1.pick[m] === 'late' }))); store.set('own-method', me); O.past = null; toast(I('check', 18) + ' ' + pl(L.length, 'month') + ' added'); go('#rent'); } catch (e) { busy(el, false); fail(e, $('#oErr')); } },
+  oRp(el) { oKeep(); O.rp[el.dataset.k] = el.dataset.v; render(true); }, oRpUrg() { oKeep(); O.rp.urgent = !O.rp.urgent; render(true); }, oRpDel(el) { oKeep(); O.rp.photos.splice(+el.dataset.i, 1); render(true); },
+  async oFixed(el) { const i = oItem(el), s = oState(i); if (!i.data.fixed && s.k === 'done') { O.rp = { cat: i.data.cat, where: i.data.where, text: i.data.text, since: today(), photos: [], urgent: false, enter: i.data.enter }; go('#repair-new'); return; } try { await oApi.edit(i.id, { ...i.data, fixed: i.data.fixed ? undefined : new Date().toISOString() }); render(true); } catch (e) { fail(e); } },
+  oLet(el) { O.let[el.dataset.k] = el.dataset.v; if (el.dataset.k === 'type' && O.let.ask === 'less') O.let.ask = 'same'; O.let.own = ''; render(true); }, oLetOff(el) { O.let.off[el.dataset.k] = !O.let.off[el.dataset.k]; O.let.own = ''; render(true); }, oLetReset() { O.let.own = ''; render(true); },
+  oLetOpen(el) { const i = oItem(el); sheet(`<h2>${i.data.type === 'up' ? 'About the rent increase' : 'About renewing'}</h2><div class="t2">Saved ${oStamp(i.created_at)}</div><div class="card flat" style="margin-top:12px;white-space:pre-wrap;font-size:15px">${esc(i.data.text)}</div><div class="btns c2" style="margin-top:12px"><button class="btn" data-act="oLetPdf" data-id="${esc(i.id)}">${I('down', 17, 2)} Save PDF</button><button class="btn danger" data-act="oLetDrop" data-id="${esc(i.id)}">Delete</button></div>`); },
+  async oLetDrop(el) { try { await oApi.drop(el.dataset.id); closeSheet(); render(true); } catch (e) { fail(e); } },
+  async oLetSend(el) {
+    const L = O.let, tx = (L.own || oLetText(L)).trim(), d = oD(); if (L.type === 'up' && !(N(L.next) > N(d.rent)) && !L.own) { toast('Type the new rent first, so your letter has the right numbers.'); const x = $('#lN'); if (x) x.focus(); return; }
+    let row = null; const keep = async via => { const data = { type: L.type, now: N(d.rent), next: N(L.next) || null, starts: L.starts, got: L.type === 'up' ? L.got : '', ask: L.ask, text: tx.slice(0, 6000), sent: via ? [{ via, at: new Date().toISOString() }] : [] }; row = row ? await oApi.edit(row.id, data) : (await oApi.add('letter', [data]))[0]; };
+    oSendSheet({ s: L.type === 'up' ? `The rent at ${[d.street, d.unit].filter(Boolean).join(', ')}` : `Renewing my lease at ${[d.street, d.unit].filter(Boolean).join(', ')}`, b: tx }, keep, { tall: true, title: 'Send your letter' });
+  },
+  async oLetPdf(el) { const i = el.dataset.id && oItem(el), tx = i ? i.data.text : O.let.own || oLetText(O.let); busy(el, true, 'Making PDF…'); try { await needPDF(); const h = oD(), T = pdfPage('LETTER', fDayY(i ? oYMD(new Date(i.created_at)) : today())); T.text([h.tenant, [h.unit, h.street].filter(Boolean).join(', '), h.city].filter(Boolean).join('\n'), { c: [90, 90, 90], after: 12 }).text(tx, { size: 12 }); await oShareDoc(T.save('Rent letter ' + (i ? oYMD(new Date(i.created_at)) : today())), true); } catch (e) { fail(e); } busy(el, false); },
+  oBillNew(el) {
+    const i = el.dataset.id && oItem(el), v = i ? i.data : { type: 'electric', ym: ymNow(), amount: '' }, yms = Array.from({ length: 25 }, (_, k) => ymAdd(ymNow(), -k)), inc = oD().incl || [];
+    sheet(`<h2>${i ? 'Edit bill' : 'Add a bill'}</h2><form id="oBiF" data-id="${i ? esc(i.id) : ''}"><div class="field"><span class="lab">For</span>${oOpt('bT', Object.keys(UT).filter(k => !inc.includes(k) || k === v.type).map(k => [k, UT[k]]), v.type)}</div><div class="btns c2"><div class="field"><label for="bA">Amount</label><div class="money-in"><span>$</span><input class="in" id="bA" inputmode="decimal" value="${v.amount || ''}"></div></div><div class="field"><label for="bY">Month</label><select class="in" id="bY" style="height:62px">${yms.map(m => `<option value="${m}"${m === v.ym ? ' selected' : ''}>${mon3(m)} ${m.slice(0, 4)}</option>`).join('')}</select></div></div><div class="err" id="bErr"></div><button class="btn pri full" style="height:52px" type="submit">Save</button>${i ? `<button class="btn link" type="button" style="margin:12px auto 0;display:flex;color:var(--cor)" data-act="oBillDel" data-id="${esc(i.id)}">Delete this bill</button>` : ''}</form>`);
+  },
+  async oBillDel(el) { try { await oApi.drop(el.dataset.id); closeSheet(); render(true); } catch (e) { fail(e); } },
+  oRezT(el) { O.rez.about = oVal('zA'); O.rez[el.dataset.k] = O.rez[el.dataset.k] === false; render(true); },
+  async oRezPdf(el) { O.rez.about = oVal('zA'); busy(el, true, 'Making PDF…'); try { await needPDF(); const r = oRezPdf(); const d = { ...oD(), rez: { ...O.rez } }; oApi.saveHome(d, O.home.id).then(h => { O.home.data = h.data; }).catch(() => {}); await oShareDoc(r, el.dataset.share); } catch (e) { fail(e); } busy(el, false); },
+  oEdit() { O.d = { ...oBlank(), ...oD() }; O.editing = O.home.id; O.step = 1; go('#start'); }, oEdit2() { closeSheet(); O.d = { ...oBlank(), ...oD() }; O.editing = O.home.id; O.step = 2; if (location.hash === '#start') render(); else go('#start'); },
+  oMove() { sheet(`<h2>Moving out</h2><div class="t2">Everything here stays in your record, ready for your résumé.</div><div class="field"><label for="mvD">Move-out date</label><input class="in" type="date" id="mvD" value="${today()}"></div><div class="btns" style="margin-top:14px"><button class="btn pri" style="height:52px" data-act="oMoveGo" data-n="1">Save and add my new place</button><button class="btn" data-act="oMoveGo">Just save the date</button></div>`); },
+  async oMoveGo(el) { const v = $('#mvD').value || today(); busy(el, true, 'Saving…'); try { const h = await oApi.saveHome({ ...oD(), moved: v }, O.home.id); O.home.data = h.data; closeSheet(); oWear(); if (el.dataset.n) { O.d = null; O.d = oBlank(); O.d.start = v; O.editing = null; O.step = 1; go('#start'); } else render(true); } catch (e) { busy(el, false); fail(e); } },
+  async oMoveUndo() { try { const d = { ...oD() }; delete d.moved; const h = await oApi.saveHome(d, O.home.id); O.home.data = h.data; render(true); } catch (e) { fail(e); } },
+  async oErase() { if (!confirm('Delete this home with its payments, repairs, photos and letters? Links you sent stop working. This can’t be undone.')) return; try { const P1 = O.items.filter(i => i.home_id === O.home.id).flatMap(i => i.data.photos || []); await oApi.dropHome(O.home.id); oApi.unfile(P1); store.set('unit', null); location.hash = ''; location.reload(); } catch (e) { fail(e); } },
+};
+document.addEventListener('submit', async e => {
+  const f = e.target, btn = f.querySelector && f.querySelector('[type=submit]');
+  if (f.id === 'oS1') {
+    oGrab1(); const d = O.d, er = $('#sErr'), bad = !d.tenant ? 'Type your name.' : !d.street ? 'Type your street address.' : !/\d{5}/.test(d.city) ? 'Add the city, state and ZIP code.' : !N(d.rent) || N(d.rent) > 50000 ? 'Type your monthly rent.' : !d.start ? 'Pick the date you moved in. A close guess is OK.' : d.end && d.end <= d.start ? 'The lease end date should be after you moved in.' : '';
+    if (bad) { er.textContent = bad; return; } O.step = 2; render(); return;
+  }
+  if (f.id === 'oS2') {
+    const d = O.d, er = $('#sErr'); Object.assign(d, { ll_name: oVal('sLn'), ll_phone: oVal('sLp'), ll_email: oVal('sLe'), phone: oVal('sP') });
+    if (!d.ll_name) { er.textContent = 'Type a name. A company name is fine.'; return; } if (d.ll_phone && oTel(d.ll_phone).replace(/\D/g, '').length < 10) { er.textContent = 'That phone number looks short.'; return; } if (d.ll_email && !/^\S+@\S+\.\S+$/.test(d.ll_email)) { er.textContent = 'That email doesn’t look right.'; return; }
+    busy(btn, true, 'Saving…'); try { const h = await oApi.saveHome(d, O.editing), nw = !O.editing; if (nw) O.homes = [h, ...O.homes.filter(x => x.id !== h.id)]; else O.homes = O.homes.map(x => x.id === h.id ? h : x); if (!DEMO) { store.set('own-start', 0); store.set('unit', 'own:' + h.id); } H.wx = nw ? null : H.wx; oPick(h.id); O.d = null; O.editing = null; O.step = 1; O.rez = null; O.let = null; O.past = null; go(nw ? '#home' : '#me'); render(); if (nw) { toast(I('check', 18) + ' Your record is ready'); oAfter(); } } catch (x) { busy(btn, false); if (/renter_homes|schema cache/i.test(x.message || '')) er.textContent = 'This part isn’t switched on yet. Try again soon.'; else fail(x, er); }
+    return;
+  }
+  if (f.id === 'oPayF') {
+    const er = $('#oErr'), amt = oMoney(oVal('oA')), dt = oVal('oDt'); if (!amt || amt > 100000) { er.textContent = 'Type the amount you paid.'; return; } if (!dt || dt > today()) { er.textContent = 'Pick the date you paid.'; return; }
+    const ed = O.editPay && O.items.find(i => i.id === O.editPay), me = oChip('oMe') || 'Other', d = { ...(ed ? ed.data : {}), amount: amt, month: oVal('oM'), date: dt, method: me, note: oVal('oN'), rent: ed && N(ed.data.rent) ? ed.data.rent : N(oD().rent), approx: undefined, late: undefined };
+    busy(btn, true, 'Saving…'); try { const r = ed ? await oApi.edit(ed.id, d) : (await oApi.add('payment', [d]))[0]; store.set('own-method', me); O.editPay = null; toast(I('check', 18) + ' Saved'); go('#payment/' + r.id); if (!ed) setTimeout(() => oSend(r), 500); } catch (x) { busy(btn, false); fail(x, er); } return;
+  }
+  if (f.id === 'oRpF') {
+    oKeep(); const d = O.rp, er = $('#oErr'); d.text = d.text.trim(); if (!d.cat) { er.textContent = 'Pick what’s broken.'; return; } if (!d.text) { er.textContent = 'Add a few words about the problem.'; return; }
+    busy(btn, true, 'Saving…'); try { const photos = []; for (const p of d.photos) { p.path = p.path || await oApi.upload(p.blob); H.urls[p.path] = H.urls[p.path] || p.url; photos.push(p.path); } const r = (await oApi.add('repair', [{ cat: d.cat, where: d.where, text: d.text, since: d.since, urgent: d.urgent, enter: d.enter, photos }]))[0]; O.rp = null; go('#repair/' + r.id); setTimeout(() => oSend(r), 500); } catch (x) { busy(btn, false); fail(x, er); } return;
+  }
+  if (f.id === 'oBiF') { const amt = oMoney(oVal('bA')); if (!amt) { $('#bErr').textContent = 'Type the amount.'; return; } const d = { type: oChip('bT') || 'electric', ym: oVal('bY'), amount: amt }; busy(btn, true, 'Saving…'); try { if (f.dataset.id) await oApi.edit(f.dataset.id, d); else await oApi.add('bill', [d]); closeSheet(); render(true); } catch (x) { busy(btn, false); fail(x, $('#bErr')); } }
+});
+document.addEventListener('change', async e => {
+  const t = e.target; if (!t || !t.dataset) return;
+  if (t.id === 'oRpShot' && t.files[0]) { oKeep(); const b = await shrink(t.files[0], 1400, .8); O.rp.photos.push({ blob: b, url: URL.createObjectURL(b) }); render(true); }
+  if (t.dataset.ol) { O.let[t.dataset.ol] = /next|extra/.test(t.dataset.ol) ? oMoney(t.value) || '' : t.value; oLetSync(); }
+  if (t.dataset.oc) { const L = O.let, k = +t.dataset.oc; L.comps[k] = L.comps[k] || {}; L.comps[k][t.dataset.f] = t.dataset.f === 'rent' ? oMoney(t.value) || '' : t.value.trim().slice(0, 60); oLetSync(); }
+  if (t.id === 'lT') { O.let.own = t.value.trim() === oLetText(O.let).trim() ? '' : t.value; }
+});
+addEventListener('hashchange', () => { if (location.hash !== '#paid') O.editPay = null; if (location.hash !== '#start') { if (O.editing) O.d = null; O.editing = null; O.step = 1; } });
+/* after a home loads: weather, photos, and the landlord's answers as they come in */
+function oAfter() {
+  oApi.sign().then(() => rerender()).catch(() => {}); loadWeather().then(() => { applyTone(); rerender(); }).catch(() => {});
+  oApi.listen(async p => { const n = p.new || {}, o = O.links.find(l => l.code === n.code) || {}; try { await oApi.load(); oPick(O.home.id); } catch (e) { return; } if (n.answer && n.answered_at !== o.answered_at) toast(I(n.answer === 'yes' || n.answer === 'done' ? 'check' : 'chat', 18) + ' ' + esc(n.answer === 'yes' ? oLL() + ' confirmed it' : n.answer === 'done' ? oLL() + ' marked it fixed' : n.answer === 'seen' ? oLL() + ' answered your repair' : n.answer === 'no' ? oLL() + ' has a question' : 'That wasn’t your landlord’s contact')); if (!H.sheet) rerender(); });
+}
+
+/* ============ the demo renter ============ */
+function oSeed() {
+  const ym = ymNow(), at = (k, h = 9) => { const d = new Date(); d.setDate(d.getDate() - k); d.setHours(h, 14, 0, 0); return d.toISOString(); }, st = ymAdd(ym, -14) + '-01', end = oDays(today(), 66);
+  const h = { id: 'dh1', created_at: at(200), data: { tenant: 'Jordan Lee', phone: '(309) 555-0117', street: '88 Oak St', unit: 'Apt 2B', city: 'Peoria, IL 61602', beds: '2', rent: 1150, due: 1, start: st, end, incl: ['water', 'trash'], ll_name: 'Pat Rivera', ll_phone: '(309) 555-0142', ll_email: 'pat@example.com' } };
+  O.homes = [h]; O.items = []; O.links = [];
+  for (let k = 0; k <= 14; k++) { const m = ymAdd(ym, -k), id = 'dp' + k, dd = k === 9 ? '05' : '01', on = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, +dd, 10, 14).toISOString(), data = { month: m, amount: 1150, rent: 1150, method: k % 4 ? 'Zelle' : 'Venmo', date: m + '-' + dd, sent: k > 11 ? [] : [{ via: 'text', at: on }] }; O.items.push({ id, home_id: 'dh1', kind: 'payment', data, created_at: on }); if (k <= 11) O.links.push({ code: 'demo-payment-' + k, home_id: 'dh1', item_id: id, kind: 'payment', snap: { ...data }, created_at: on, opened_at: new Date(+new Date(on) + 3e6).toISOString(), answer: 'yes', answered_at: new Date(+new Date(on) + 3.3e6).toISOString(), name: 'Pat Rivera', log: [] }); }
+  O.items.push({ id: 'dr1', home_id: 'dh1', kind: 'repair', created_at: at(4, 18), data: { cat: 'Plumbing', where: 'Kitchen', text: 'The kitchen sink drips even when it’s off. It’s faster at night.', since: oDays(today(), -6), urgent: false, enter: 'yes', photos: [], sent: [{ via: 'text', at: at(4, 18) }] } }, { id: 'dr0', home_id: 'dh1', kind: 'repair', created_at: at(96, 8), data: { cat: 'Heat', where: 'Bedroom', text: 'Radiator stays cold.', since: oDays(today(), -97), urgent: false, enter: 'yes', photos: [], sent: [{ via: 'text', at: at(96, 8) }] } });
+  O.links.unshift({ code: 'demo-repair-1', home_id: 'dh1', item_id: 'dr1', kind: 'repair', snap: {}, created_at: at(4, 18), opened_at: at(4, 19), answer: 'seen', answered_at: at(3, 8), note: 'Thanks for the heads-up. I’ll bring a new cartridge.', name: 'Pat Rivera', planned: oDays(today(), 2), log: [{ at: at(3, 8), answer: 'seen', note: 'Thanks for the heads-up. I’ll bring a new cartridge.', planned: oDays(today(), 2) }] }, { code: 'demo-repair-0', home_id: 'dh1', item_id: 'dr0', kind: 'repair', snap: {}, created_at: at(96, 8), opened_at: at(96, 12), answer: 'done', answered_at: at(94, 16), name: 'Pat Rivera', note: 'Bled the line. Should heat up now.', log: [{ at: at(94, 16), answer: 'done', note: 'Bled the line. Should heat up now.' }] });
+  const el = [96, 88, 74, 70, 66, 71, 92, 101, 84, 69, 75, 98]; for (let k = 1; k <= 14; k++) { const m = ymAdd(ym, -k); O.items.push({ id: 'db' + k, home_id: 'dh1', kind: 'bill', created_at: at(k * 30), data: { type: 'electric', ym: m, amount: Math.round(el[(k - 1) % 12] * (k > 12 ? 1.12 : 1)) } }); }
+}
+
 /* ============ sign in and join ============ */
 const JOIN = (Q.get('join') || store.get('join', '') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 if (Q.get('join')) store.set('join', JOIN);
+if (Q.has('own') && !DEMO) store.set('own-start', 1);
+const ownStart = () => !DEMO && !JOIN && !!store.get('own-start', 0);
 const clearJoin = () => { store.set('join', ''); if (Q.get('join')) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} };
 function vWelcome() {
   const pv = H.preview, st = H.auth || {};
@@ -1355,16 +1901,17 @@ function vWelcome() {
       <div class="row" style="gap:10px;margin:14px 0"><span class="grow" style="height:1px;background:var(--line)"></span><span class="t2" style="margin:0">or</span><span class="grow" style="height:1px;background:var(--line)"></span></div>
       <button class="btn full soft" style="height:50px" type="button" data-act="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button></form>`;
   return `<div class="welcome">${heroHTML(310, true)}<div class="brand wb"><img src="icon-192.png" alt="">Larenta</div><div class="panel">
-    <h1 class="h1" style="font-size:32px">${JOIN ? 'Welcome home' : 'Your home, all in one place'}</h1><p class="mut" style="margin:8px 0 18px">Pay rent, ask for repairs, get your receipts and see building news from your landlord.</p>
+    <h1 class="h1" style="font-size:32px">${JOIN ? 'Welcome home' : ownStart() ? 'Renting on your own' : 'Your home, all in one place'}</h1><p class="mut" style="margin:8px 0 18px">${ownStart() ? 'Keep your own rent record, repair reports and receipts. Your landlord doesn’t need Larenta, and it’s free.' : JOIN ? 'Pay rent, ask for repairs, get your receipts and see building news from your landlord.' : 'Pay rent, ask for repairs and get your receipts. Got an invite, or renting on your own? Both start here.'}</p>
     ${who}<div class="card" style="background:rgba(17,28,46,.92)">${form}</div>
-    <p class="note" style="text-align:center;margin-top:14px">By continuing you agree to the <a href="/terms" style="text-decoration:underline">Terms</a> and <a href="/privacy" style="text-decoration:underline">Privacy Policy</a>.<br><a href="?demo" style="color:var(--gold);font-weight:650">See a demo first</a></p></div></div>`;
+    <p class="note" style="text-align:center;margin-top:14px">By continuing you agree to the <a href="/terms" style="text-decoration:underline">Terms</a> and <a href="/privacy" style="text-decoration:underline">Privacy Policy</a>.<br><a href="${ownStart() ? '?demo=own' : '?demo'}" style="color:var(--gold);font-weight:650">See a demo first</a></p></div></div>`;
 }
 function vNoHome() {
   return `<div class="welcome">${heroHTML(310, true)}<div class="brand wb"><img src="icon-192.png" alt="">Larenta</div><div class="panel">
-    <h1 class="h1">Join your home</h1><p class="mut" style="margin:8px 0 18px">Type the invite code from your landlord, or open the invite link they sent you.</p>
+    ${O.home ? back('#me', 'My home') : ''}<h1 class="h1">Join your home</h1><p class="mut" style="margin:8px 0 18px">Type the invite code from your landlord, or open the invite link they sent you.</p>
     <form id="joinF" class="card"><div class="field" style="margin-top:0"><label for="jName">Your name</label><input class="in" id="jName" autocomplete="name" placeholder="First and last name" value="${esc((H.auth && H.auth.name) || '')}"></div>
       <div class="field"><label for="jCode">Invite code</label><input class="in code" id="jCode" autocapitalize="characters" autocomplete="off" placeholder="ABCD2345EF" value="${esc(JOIN)}" style="text-transform:uppercase"></div>
       <div class="err" id="jErr" role="alert">${esc(H.joinErr || '')}</div><button class="btn pri full" style="height:52px" type="submit">Join my home</button></form>
+    ${O.home ? '' : `<button class="card kg row" style="width:100%;text-align:left;margin-top:12px" data-act="oOwn"><span class="ico g">${I('user')}</span><div class="grow"><div class="t1">No invite? I’m renting on my own</div><div class="t2">Keep your rent record, report repairs and write to your landlord. They don’t need Larenta.</div></div>${I('chev', 18, 2)}</button>`}
     <p class="note" style="text-align:center;margin-top:14px">Signed in as ${esc(H.user && H.user.email || '')} · <button class="btn link" style="font-size:13px" data-act="signout">Sign out</button></p></div></div>`;
 }
 
@@ -1498,8 +2045,9 @@ function render(keepScroll) {
   fxStop();
   if (!H.ready) { root.innerHTML = vLoading(); return; }
   if (!H.user && !DEMO) { root.innerHTML = vWelcome(); afterRender('welcome'); return; }
-  if (H.none) { root.innerHTML = vNoHome(); afterRender('nohome'); return; }
   const [k, arg] = (location.hash.slice(1) || 'home').split('/');
+  if (H.none) { const own = k === 'start' || (ownStart() && k !== 'join'); root.innerHTML = own ? vStart() : vNoHome(); afterRender('nohome'); if (!keepScroll) scrollTo(0, 0); return; }
+  if (OWN()) { root.innerHTML = oView(k, arg); curView = k; applyTone(); scrollTo(0, keepScroll ? y : 0); afterRender(k); return; }
   if (H.closed) { root.innerHTML = k === 'receipt' ? vReceipt(arg) : k === 'join' ? vNoHome() : vClosed(); afterRender('closed'); if (!keepScroll) scrollTo(0, 0); return; }
   const fn = k === 'receipt' ? () => vReceipt(arg) : (ROUTES[k] || vHome);
   root.innerHTML = fn();
@@ -1686,8 +2234,8 @@ const ACT = {
     try { const r = await receiptPDF(el.dataset.id), f = new File([r.doc.output('blob')], r.name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: r.name }); else r.doc.save(r.name); } catch (e) { if (e && e.name !== 'AbortError') fail(e); }
   },
   install() { if (H.install) { H.install.prompt(); H.install = null; render(true); } },
-  switch() { sheet(`<h2>Switch home</h2><div class="list">${H.units.map(u => `<button data-act="pickUnit" data-id="${esc(u.id)}"><div class="grow"><div class="t1">${esc([u.snap.unit, u.snap.street].filter(Boolean).join(' · '))}</div></div>${u.id === H.unit.id ? I('check', 18, 2.6) : ''}</button>`).join('')}</div>`); },
-  async pickUnit(el) { store.set('unit', el.dataset.id); closeSheet(); H.ready = false; render(); await boot2(); },
+  switch() { sheet(`<h2>Switch home</h2><div class="list">${H.units.map(u => [u.id, u.snap, 'With your landlord']).concat(O.homes.map(h => ['own:' + h.id, h.data, h.data.moved ? 'Moved out' : 'Your own record'])).map(([id, s, t]) => `<button data-act="pickUnit" data-id="${esc(id)}"><div class="grow"><div class="t1">${esc([s.unit, s.street].filter(Boolean).join(' · '))}</div>${O.homes.length ? `<div class="t2">${t}</div>` : ''}</div>${(OWN() ? 'own:' + O.home.id : H.unit.id) === id ? I('check', 18, 2.6) : ''}</button>`).join('')}</div>`); },
+  async pickUnit(el) { closeSheet(); if (DEMO) { oPick(el.dataset.id.slice(4)); O.rez = O.let = O.past = null; go('#home'); render(); return; } store.set('unit', el.dataset.id); O.rez = O.let = O.past = null; H.wx = null; H.nws = []; H.ready = false; location.hash = '#home'; render(); await boot2(); },
   async signout() { try { await H.sb.auth.signOut({ scope: 'local' }); } catch (e) {} store.set('unit', null); location.href = location.pathname; },
   async signoutall() {
     if (!confirm('Sign out on every phone, tablet and computer, including this one?')) return;
@@ -1696,12 +2244,13 @@ const ACT = {
     bye('all');
   },
   async leave() { if (!confirm('Leave this home? You’ll lose access to its messages and receipts. Your landlord can invite you again.')) return; try { await api.leave(); location.href = location.pathname; } catch (e) { fail(e); } },
-  async google() { const err = $('#aErr'); try { const { error } = await H.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + (JOIN ? '?join=' + JOIN : ''), queryParams: { prompt: 'select_account' } } }); if (error) throw error; } catch (e) { if (err) err.textContent = 'Google sign-in isn’t available right now. Use your email.'; } },
+  async google() { const err = $('#aErr'); try { const { error } = await H.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + (JOIN ? '?join=' + JOIN : ownStart() ? '?own' : ''), queryParams: { prompt: 'select_account' } } }); if (error) throw error; } catch (e) { if (err) err.textContent = 'Google sign-in isn’t available right now. Use your email.'; } },
   authBack() { H.auth = { step: '', email: (H.auth || {}).email, name: (H.auth || {}).name }; render(); },
   async resend(el) { busy(el, true, 'Sending…'); try { await sendCode(H.auth.email, H.auth.name); toast(I('mail', 18) + ' New code sent'); } catch (e) { fail(e, $('#aErr')); } busy(el, false); },
 };
+Object.assign(ACT, OACT);
 async function sendCode(email, name) {
-  const { error } = await H.sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { role: 'tenant', name: name || '' }, emailRedirectTo: location.origin + location.pathname + (JOIN ? '?join=' + JOIN : '') } });
+  const { error } = await H.sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { role: 'tenant', name: name || '' }, emailRedirectTo: location.origin + location.pathname + (JOIN ? '?join=' + JOIN : ownStart() ? '?own' : '') } });
   if (error) throw error;
 }
 document.addEventListener('click', e => {
@@ -1796,6 +2345,8 @@ async function boot2() {
   if (!H.none) clearJoin();
   H.ready = true; render(true);
   if (H.none) return;
+  if (OWN()) { store.set('own-start', 0); oAfter(); return; }
+  if (store.get('own-start', 0)) store.set('own-start', 0);
   api.sign(allPaths()).then(() => render(true)).catch(() => {});
   loadWeather().then(() => { applyTone(); rerender(); }).catch(() => {});
   api.listen(async (what, p) => {
@@ -1825,7 +2376,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 async function boot() {
   render();
   if (VIEW) { await api.load(); H.ready = true; H.chat = []; render(); api.sign(allPaths()).then(() => render(true)).catch(() => {}); loadWeather().then(() => { applyTone(); rerender(); }).catch(() => {}); return; }
-  if (DEMO) { await api.load(); H.ready = true; H.chat = []; render(); loadWeather().then(() => { applyTone(); render(true); }); return; }
+  if (DEMO) { if (Q.get('demo') === 'own') { oSeed(); oPick('dh1'); H.user = { id: 'demo-me', email: 'jordan@example.com' }; } else await api.load(); H.ready = true; H.chat = []; render(); loadWeather().then(() => { applyTone(); render(true); }); return; }
   if (!window.supabase) { H.ready = true; $('#app').innerHTML = `<div class="page"><div class="empty" style="padding-top:120px"><div class="t1">Couldn’t reach Larenta</div><div class="t2">Check your connection and try again.</div><button class="btn pri" style="margin-top:16px" data-again>Try again</button></div></div>`; return; }
   H.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'lr-hub-auth' } });
   const { data } = await H.sb.auth.getSession();
