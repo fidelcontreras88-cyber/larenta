@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0go/ndKk9jmoNTglS/5ytJpCZrShVugBR+NVnPfxK/8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-W6X0tvwJQ4GWY8aiX6i+x4cXU6s+yFrxZ8JeslsU368='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -159,7 +159,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
 .cal.e{border-color:var(--em)}.cal.e b{color:var(--em)}
 .cal.s{border-color:var(--sky)}.cal.s b{color:var(--sky)}
 .vline{width:1px;height:40px;background:var(--line);flex:none}
-.rem{min-height:76px}
+.rem{min-height:76px}.rem .lf-foot{margin-bottom:8px}.rem[data-flipbox][data-flipped]{box-shadow:none!important}.rem[data-flipped] .cal{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
 .photos{display:grid;gap:8px;margin-top:12px}
 .photos.n2{grid-template-columns:1fr 1fr}
 .photos button{padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--card3);aspect-ratio:4/3}
@@ -232,6 +232,7 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.45}
 .day{align-self:center;font-size:12px;color:var(--dim);font-weight:650;margin:6px 0}
 .composer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));width:100%;max-width:480px;z-index:19;padding:10px 12px;background:linear-gradient(rgba(10,18,32,0),var(--bg) 30%);display:flex;gap:8px;align-items:flex-end}
 .composer .in{min-height:48px;max-height:140px;border-radius:24px;padding:12px 16px;resize:none}
+.composer.hinted{flex-wrap:wrap}.composer .in{flex:1;min-width:0}.composer .hint{flex:0 0 100%;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font-size:12.5px;line-height:1.35;color:var(--mut)}.composer .hint svg{flex:none}.composer .hint.ask{min-height:42px;border:1px solid var(--gold);border-radius:99px;background:#1b2235;color:var(--gold);font:650 14.5px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
 .composer .ibtn{flex:none;width:48px;height:48px;border-radius:24px}
 .composer .send{background:var(--gold);color:#0A1220;border-color:transparent}
 .typing{display:inline-flex;gap:4px;padding:4px 2px}
@@ -422,7 +423,7 @@ const H = {
 };
 const U = () => (H.unit && H.unit.snap) || {};
 const P = () => (H.prop && H.prop.snap) || {};
-const LL = () => first((U().landlord || {}).name) || 'your landlord';
+const LL = () => { const n = (U().landlord || {}).name; return (n && n !== 'Your landlord' && first(n)) || 'your landlord'; };   // no name typed yet: say “your landlord”
 const boardOn = () => !!(H.prop && H.prop.board_on);
 const myName = () => {
   const m = H.mates.find(x => H.user && x.user_id === H.user.id);
@@ -568,6 +569,7 @@ function demoSeed() {
     { id: 'al1', prop_id: 'demo-prop', kind: 'alert', by_owner: true, author_name: 'Alex Morgan', created_at: iso(1), data: { title: 'Water off Monday 9 to 11 AM', text: 'Plumber is replacing the main shutoff valve. Fill a pitcher the night before.', date: dayIn(5) } },
     { id: 'pl1', prop_id: 'demo-prop', kind: 'poll', by_owner: true, author_name: 'Alex Morgan', created_at: iso(3), data: { q: 'What should we add to the laundry room next?', opts: ['Folding table', 'Drying rack', 'Lost and found bin'] } },
     { id: 'n1', prop_id: 'demo-prop', kind: 'neighbor', by_owner: false, author_name: 'Sam · Unit 3', created_at: iso(0, 8), data: { text: 'Found a blue glove by the mailboxes. It’s on the hallway shelf.' } },
+    { id: 'n3', prop_id: 'demo-prop', kind: 'neighbor', by_owner: false, author_name: 'Rosa · Unit 4', created_at: iso(1, 11), data: { text: '¿Alguien perdió un guante de niño? Lo dejé en la lavandería, junto a la ventana.' } },
     { id: 'n2', prop_id: 'demo-prop', kind: 'neighbor', by_owner: false, author_name: 'Priya · Unit 1', created_at: iso(2, 18), data: { text: 'Package room light is fixed. Thanks Alex!' } },
     { id: 't1', prop_id: 'demo-prop', kind: 'tip', by_owner: true, author_name: 'Alex Morgan', created_at: iso(6), data: { title: 'Cold snap tip', text: 'On nights below 0°, open the cabinet under the kitchen sink so the pipes stay warm.' } },
   ];
@@ -591,6 +593,20 @@ const demo = {
   async sign() {}, async rename() {}, async seen() {}, async leave() { throw new Error('demo'); },
   async setPhoto(patch) { Object.assign(H.mates.find(x => x.user_id === 'demo-me') || {}, patch); },
   async ai() { throw new Error('demo'); }, listen() {},
+};
+/* what the demo's flip cards say on the other side */
+const DEMO_WORDS = {
+  n3: { en: { text: 'Did anyone lose a child’s glove? I left it in the laundry room, by the window.' }, zh: { text: '有人丢了一只儿童手套吗？我放在洗衣房的窗户旁边了。' }, vi: { text: 'Có ai làm mất một chiếc găng tay trẻ em không? Tôi để ở phòng giặt, cạnh cửa sổ.' }, tl: { text: 'May nawalan ba ng gwantes ng bata? Iniwan ko sa laundry room, sa tabi ng bintana.' } },
+  m3: { es: { text: 'Gracias por avisar de la luz del pasillo. Cambiaré el foco el sábado por la mañana.' }, zh: { text: '谢谢您告诉我走廊灯的事。我星期六早上来换灯泡。' }, vi: { text: 'Cảm ơn đã báo về đèn hành lang. Sáng thứ Bảy tôi sẽ thay bóng.' }, tl: { text: 'Salamat sa pagsabi tungkol sa ilaw sa hallway. Papalitan ko ang bombilya sa Sabado ng umaga.' } },
+  p1: { es: { title: 'Estación de palas en el pasillo de entrada', text: 'Puse una repisa con cargador para dos baterías. La pala eléctrica y un bote de sal para hielo están justo debajo. Úsenlos cuando quieran y dejen las baterías cargando al terminar.' }, zh: { title: '前走廊设了铲雪站', text: '我装了一个架子，带两块电池的充电器。电动雪铲和一桶融冰盐就在下面。随时可用，用完请把电池放回充电。' }, vi: { title: 'Trạm dụng cụ dọn tuyết ở hành lang trước', text: 'Tôi đã lắp một kệ có bộ sạc cho hai viên pin. Xẻng điện và thùng muối rải băng ở ngay bên dưới. Cứ dùng bất cứ lúc nào và cắm sạc pin lại khi xong.' }, tl: { title: 'Shovel station sa harap na hallway', text: 'Naglagay ako ng shelf na may charger para sa dalawang baterya. Nasa ilalim lang ang electric shovel at lalagyan ng asin para sa yelo. Gamitin kahit kailan at i-charge ulit ang baterya pagkatapos.' } },
+  rm1: { es: { title: 'Limpieza de nieve', text: 'Carros en la calle antes de las 6:30 AM' }, zh: { title: '除雪', text: '早上 6:30 前请把车停到路边' }, vi: { title: 'Dọn tuyết', text: 'Đưa xe ra đường trước 6:30 AM' }, tl: { title: 'Pag-alis ng niyebe', text: 'Ilabas ang mga kotse sa kalye bago mag-6:30 AM' } },
+  rm2: { es: { title: 'La basura pasa al sábado', text: 'Semana de fiesta. Saquen los botes el viernes por la noche.' }, zh: { title: '垃圾改在星期六收', text: '本周有假期。请星期五晚上把垃圾桶放出去。' }, vi: { title: 'Đổ rác chuyển sang thứ Bảy', text: 'Tuần lễ. Đưa thùng rác ra tối thứ Sáu.' }, tl: { title: 'Sabado na ang kuha ng basura', text: 'Holiday week. Ilabas ang basurahan sa Biyernes ng gabi.' } },
+  al1: { es: { title: 'Sin agua el lunes de 9 a 11 AM', text: 'El plomero va a cambiar la llave de paso principal. Llenen una jarra la noche anterior.' }, zh: { title: '星期一上午 9 至 11 点停水', text: '水管工要更换总阀。请前一晚先接一壶水。' }, vi: { title: 'Cúp nước thứ Hai từ 9 đến 11 giờ sáng', text: 'Thợ sẽ thay van nước chính. Hãy hứng sẵn một bình nước tối hôm trước.' }, tl: { title: 'Walang tubig sa Lunes, 9 hanggang 11 AM', text: 'Papalitan ng tubero ang main valve. Mag-ipon ng isang pitsel ng tubig sa gabi bago nito.' } },
+  pl1: { es: { q: '¿Qué agregamos ahora al cuarto de lavado?', opts: ['Mesa para doblar', 'Tendedero', 'Caja de objetos perdidos'] }, zh: { q: '洗衣房接下来该添什么？', opts: ['折衣桌', '晾衣架', '失物招领箱'] }, vi: { q: 'Nên thêm gì cho phòng giặt tiếp theo?', opts: ['Bàn gấp đồ', 'Giá phơi đồ', 'Thùng đồ thất lạc'] }, tl: { q: 'Ano ang susunod na idadagdag sa laundry room?', opts: ['Tiklupan na mesa', 'Sampayan', 'Lost and found na kahon'] } },
+  n1: { es: { text: 'Encontré un guante azul junto a los buzones. Está en la repisa del pasillo.' }, zh: { text: '我在信箱旁捡到一只蓝手套，放在走廊的架子上了。' }, vi: { text: 'Tôi nhặt được một chiếc găng tay xanh cạnh hộp thư. Nó ở trên kệ hành lang.' }, tl: { text: 'May nakita akong asul na gwantes sa tabi ng mga mailbox. Nasa shelf ng hallway.' } },
+  n2: { es: { text: 'Ya arreglaron la luz del cuarto de paquetes. ¡Gracias, Alex!' }, zh: { text: '包裹间的灯修好了。谢谢 Alex！' }, vi: { text: 'Đèn phòng nhận hàng đã sửa xong. Cảm ơn Alex!' }, tl: { text: 'Ayos na ang ilaw sa package room. Salamat, Alex!' } },
+  t1: { es: { title: 'Consejo para el frío', text: 'En noches de menos de 0°, abran el gabinete bajo el fregadero para que las tuberías no se congelen.' }, zh: { title: '寒潮小贴士', text: '低于 0° 的夜晚，请打开厨房水槽下的柜门，让水管保持温暖。' }, vi: { title: 'Mẹo khi trời rét', text: 'Những đêm dưới 0°, hãy mở tủ dưới bồn rửa bếp để ống nước không bị đóng băng.' }, tl: { title: 'Tip sa matinding lamig', text: 'Sa mga gabing mas mababa sa 0°, buksan ang cabinet sa ilalim ng lababo para hindi magyelo ang tubo.' } },
+  rp1: { es: { text: 'El lavabo se vacía despacio.', when: 'Viernes 10 AM', ups: ['Entendido. Llevaré un destapador el viernes a las 10 AM.'] }, zh: { text: '洗手池排水很慢。', when: '星期五上午 10 点', ups: ['收到。我星期五上午 10 点带疏通工具来。'] }, vi: { text: 'Bồn rửa thoát nước chậm.', when: 'Thứ Sáu 10 giờ sáng', ups: ['Đã rõ. Thứ Sáu 10 giờ sáng tôi sẽ mang dụng cụ thông cống tới.'] }, tl: { text: 'Mabagal bumaba ang tubig sa lababo.', when: 'Biyernes 10 AM', ups: ['Sige. Magdadala ako ng pang-alis ng bara sa Biyernes ng 10 AM.'] } },
 };
 function demoReply(row) {
   const later = (ms, fn) => setTimeout(() => { fn(); rerender(); }, ms);
@@ -885,6 +901,7 @@ function boardLists() {
 const cnt = (id, kind, choice) => H.counts.filter(c => c.board_id === id && c.kind === kind && (choice == null || c.choice === choice)).reduce((a, c) => a + N(c.n), 0);
 const mineR = (id, kind) => H.mine.find(r => r.board_id === id && r.kind === kind);
 const msgSeenAt = () => store.get('seen-msg-' + (H.unit && H.unit.id), '');
+const NOT_EN = () => !!window.LrFlip && !!window.LrLang && window.LrLang.cur !== 'en';
 const unreadMsgs = () => H.items.filter(i => i.kind === 'message' && i.by_owner && i.created_at > msgSeenAt()).length;
 const openRepairs = () => H.items.filter(i => i.kind === 'repair' && i.status !== 'done' && i.status !== 'closed');
 function billsInfo() {
@@ -1003,19 +1020,20 @@ function vHome() {
       h += `<div class="eyebrow" style="margin-top:4px">What’s new</div><a class="card tight post" href="#board" style="padding:10px">
         <span class="thumb">${ph0 && img(ph0) ? `<img src="${esc(img(ph0))}" alt="">` : `<span style="display:grid;place-items:center;height:100%;color:var(--gold)">${I('mega', 34, 1.5)}</span>`}</span>
         <span class="grow" style="display:flex;flex-direction:column;gap:4px">${isNew ? '<span class="new" style="align-self:flex-start">NEW</span>' : `<span class="t2" style="margin:0">${ago(p.created_at)}</span>`}
-        <span class="t1" style="font-size:16px">${esc(p.data.title || 'Update')}</span><span class="t2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.data.text || '')}</span></span>${I('chev', 18, 2)}</a>`;
+        <span class="t1" style="font-size:16px">${say('board', p).w('title') || 'Update'}</span><span class="t2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${say('board', p).w('text')}</span></span>${I('chev', 18, 2)}</a>`;
     }
     if (b.reminders.length) h += `<div class="eyebrow">Reminders</div><div class="card" style="padding:2px 14px">${b.reminders.slice(0, 2).map((r, i) => remRow(r, i)).join('')}</div>`;
     const pl = b.polls.find(x => !mineR(x.id, 'vote')), nb = b.neighbors.length;
-    if (pl || (boardOn() && nb)) h += `<a class="card tight row" href="#board" style="margin-top:12px"><span class="ico g">${I(pl ? 'poll' : 'users')}</span><div class="grow"><div class="t1">${pl ? 'Building poll is open' : 'From your neighbors'}</div><div class="t2">${pl ? esc(pl.data.q) : nb + (nb === 1 ? ' post' : ' posts')}${pl && nb && boardOn() ? ' · plus ' + nb + (nb === 1 ? ' neighbor post' : ' neighbor posts') : ''}</div></div><span class="btn pri xs">${pl ? 'Vote' : 'See'}</span></a>`;
+    if (pl || (boardOn() && nb)) h += `<a class="card tight row" href="#board" style="margin-top:12px"><span class="ico g">${I(pl ? 'poll' : 'users')}</span><div class="grow"><div class="t1">${pl ? 'Building poll is open' : 'From your neighbors'}</div><div class="t2">${pl ? say('board', pl).w('q') : nb + (nb === 1 ? ' post' : ' posts')}${pl && nb && boardOn() ? ' · plus ' + nb + (nb === 1 ? ' neighbor post' : ' neighbor posts') : ''}</div></div><span class="btn pri xs">${pl ? 'Vote' : 'See'}</span></a>`;
     h += `</section>`;
   }
   return h + `</div>${navHTML('home')}`;
 }
 function remRow(r, i) {
   const d = dParse(r.data.date), c = ['', 'e', 's'][i % 3];
-  return `<div class="row rem" style="${i ? 'border-top:1px solid var(--line2)' : ''}"><span class="cal ${c}"><b>${MONTHS[d.getMonth()].slice(0, 3).toUpperCase()}</b><i>${d.getDate()}</i></span><span class="vline"></span>
-    <div class="grow"><div class="t1">${esc(r.data.title)}</div><div class="t2">${esc([r.data.time, r.data.text].filter(Boolean).join(' · '))}</div></div>
+  const S = say('board', r);
+  return `<div class="row rem" style="${i ? 'border-top:1px solid var(--line2)' : ''}"${S.box}><span class="cal ${c}"><b>${MONTHS[d.getMonth()].slice(0, 3).toUpperCase()}</b><i>${d.getDate()}</i></span><span class="vline"></span>
+    <div class="grow"><div class="t1">${S.w('title')}</div><div class="t2">${r.data.time ? `<span data-nt>${esc(r.data.time)}</span>${r.data.text ? ' · ' : ''}` : ''}${S.w('text')}</div>${S.btn}</div>
     <button class="ibtn" style="border:0;background:transparent" data-act="remind" data-id="${esc(r.id)}" aria-label="Add ${esc(r.data.title)} to my calendar">${I('bell', 20)}</button></div>`;
 }
 
@@ -1112,30 +1130,32 @@ function vReceipt(id) {
 function vBoard() {
   const b = boardLists(), ll = LL(), on = boardOn(), n = N(P().units);
   let h = `<div class="page">${ph(on ? 'Bulletin board' : 'From ' + esc(ll), on ? esc(P().street || U().street || '') + ` · public to all ${n ? n + ' ' : ''}units` : 'Notes about your home')}`;
-  if (b.alerts.length) h += `<div class="eyebrow">Building alerts</div>` + b.alerts.map(a => `<div class="card ka" style="margin-top:10px"><div class="row at"><span class="ico a">${I('alert')}</span><div class="grow"><div class="t1">${esc(a.data.title)}</div><div class="t2">${esc(a.data.text || '')}</div>${a.data.date ? `<div class="t2" style="margin-top:6px;color:var(--amb);font-weight:600">${fDay(a.data.date)}</div>` : ''}</div></div></div>`).join('');
+  if (b.alerts.length) h += `<div class="eyebrow">Building alerts</div>` + b.alerts.map(a => { const S = say('board', a); return `<div class="card ka" style="margin-top:10px"${S.box}><div class="row at"><span class="ico a">${I('alert')}</span><div class="grow"><div class="t1">${S.w('title')}</div><div class="t2">${S.w('text')}</div>${a.data.date ? `<div class="t2" style="margin-top:6px;color:var(--amb);font-weight:600">${fDay(a.data.date)}</div>` : ''}${S.btn}</div></div></div>`; }).join('');
   const posts = b.posts;
   if (posts.length) h += `<div class="eyebrow">Posts</div>` + posts.map(postCard).join('');
   if (b.reminders.length) h += `<div class="eyebrow">Reminders</div><div class="card" style="padding:2px 14px">${b.reminders.map((r, i) => remRow(r, i)).join('')}</div>`;
   if (b.polls.length) h += `<div class="eyebrow">Building poll</div>` + b.polls.map(pollCard).join('');
   if (on) {
     h += `<div class="eyebrow">From your neighbors</div><button class="card tight row" data-act="npost" style="width:100%;text-align:left;margin-bottom:10px">${avatar(myName(), myPhoto(), 38)}<span class="grow t2" style="margin:0">Share something with your neighbors…</span><span class="ico g" style="width:36px;height:36px;border-radius:11px">${I('plus', 18, 2.2)}</span></button>`;
-    h += b.neighbors.map(nb => `<div class="card" style="margin-top:10px"><div class="byline">${avatar(nb.author_name, facePhoto(nb.author), 28)}<b style="color:var(--ink);font-weight:650">${esc(nb.author_name || 'Neighbor')}</b> · ${ago(nb.created_at)}${nb.author === (H.user && H.user.id) || (DEMO && nb.author === 'demo-me') ? `<button class="btn link" style="margin-left:auto;font-size:13px" data-act="ndel" data-id="${esc(nb.id)}">Delete</button>` : ''}</div><div style="margin-top:8px;font-size:15px;white-space:pre-wrap">${esc(nb.data.text || '')}</div>${nb.data.photo && img(nb.data.photo) ? `<div class="photos n1"><button data-act="view" data-src="${esc(img(nb.data.photo))}"><img src="${esc(img(nb.data.photo))}" alt="Neighbor photo"></button></div>` : ''}</div>`).join('') || '<div class="t2" style="padding:4px 4px 0">No neighbor posts yet. Say hi!</div>';
+    h += b.neighbors.map(nb => { const own = nb.author === (H.user && H.user.id) || (DEMO && nb.author === 'demo-me'), S = own ? null : say('board', nb); return `<div class="card" style="margin-top:10px"${S ? S.box : ''}><div class="byline">${avatar(nb.author_name, facePhoto(nb.author), 28)}<b style="color:var(--ink);font-weight:650">${esc(nb.author_name || 'Neighbor')}</b> · ${ago(nb.created_at)}${own ? `<button class="btn link" style="margin-left:auto;font-size:13px" data-act="ndel" data-id="${esc(nb.id)}">Delete</button>` : ''}</div><div style="margin-top:8px;font-size:15px;white-space:pre-wrap">${S ? S.w('text') : `<span data-nt>${esc(nb.data.text || '')}</span>`}</div>${nb.data.photo && img(nb.data.photo) ? `<div class="photos n1"><button data-act="view" data-src="${esc(img(nb.data.photo))}"><img src="${esc(img(nb.data.photo))}" alt="Neighbor photo"></button></div>` : ''}${S ? S.btn : ''}</div>`; }).join('') || '<div class="t2" style="padding:4px 4px 0">No neighbor posts yet. Say hi!</div>';
   }
-  if (b.tips.length) h += `<div class="eyebrow">Tips</div>` + b.tips.map(t => `<div class="card ke" style="margin-top:10px"><div class="row at"><span class="ico e">${I('bulb')}</span><div class="grow"><div class="t1">${esc(t.data.title || 'Tip')}</div><div class="t2">${esc(t.data.text || '')}</div></div></div></div>`).join('');
+  if (b.tips.length) h += `<div class="eyebrow">Tips</div>` + b.tips.map(t => { const S = say('board', t); return `<div class="card ke" style="margin-top:10px"${S.box}><div class="row at"><span class="ico e">${I('bulb')}</span><div class="grow"><div class="t1">${S.w('title') || 'Tip'}</div><div class="t2">${S.w('text')}</div>${S.btn}</div></div></div>`; }).join('');
   if (!posts.length && !b.reminders.length && !b.polls.length && !b.alerts.length && !b.tips.length && !(on && b.neighbors.length)) h += `<div class="empty"><div class="ico g">${I('mega', 26)}</div><div class="t1">Nothing posted yet</div><div class="t2">${esc(ll)} will share building news, reminders and polls here.</div></div>`;
   return h + `</div>${navHTML('board')}`;
 }
 function postCard(p) {
   const P_ = (p.data.photos || []).filter(x => img(x)), th = cnt(p.id, 'thanks'), sn = cnt(p.id, 'seen'), mine = mineR(p.id, 'thanks');
-  return `<article class="card" style="margin-top:10px"><div class="byline">${avatar(p.author_name || LL(), llPhoto(), 28, true)}<span>From <b style="color:var(--ink);font-weight:650">${esc(first(p.author_name) || LL())}</b> · ${ago(p.created_at)}</span>${p.pinned ? `<span class="pill g" style="margin-left:auto">Pinned</span>` : ''}</div>
-    <h3 class="h3" style="margin-top:10px;font-size:18px">${esc(p.data.title || 'Update')}</h3>${p.data.text ? `<div style="margin-top:6px;font-size:15px;color:#d5dce8;white-space:pre-wrap">${esc(p.data.text)}</div>` : ''}
+  const S = say('board', p);
+  return `<article class="card" style="margin-top:10px"${S.box}><div class="byline">${avatar(p.author_name || LL(), llPhoto(), 28, true)}<span>From <b style="color:var(--ink);font-weight:650">${esc(first(p.author_name) || LL())}</b> · ${ago(p.created_at)}</span>${p.pinned ? `<span class="pill g" style="margin-left:auto">Pinned</span>` : ''}</div>
+    <h3 class="h3" style="margin-top:10px;font-size:18px">${S.w('title') || 'Update'}</h3>${p.data.text ? `<div style="margin-top:6px;font-size:15px;color:#d5dce8;white-space:pre-wrap">${S.w('text')}</div>` : ''}${S.btn}
     ${P_.length ? `<div class="photos n${Math.min(2, P_.length)}">${P_.slice(0, 4).map(x => `<button data-act="view" data-src="${esc(img(x))}" aria-label="Open picture"><img src="${esc(img(x))}" alt="Picture from ${esc(LL())}"></button>`).join('')}</div>` : ''}
     <div class="react"><button class="chip${mine ? ' on' : ''}" aria-pressed="${!!mine}" data-act="thanks" data-id="${esc(p.id)}">${I('heart', 16, 2)} Thanks${th ? ' · ' + th : ''}</button><button class="chip" data-act="ask" data-q="${esc('Question about: ' + (p.data.title || 'the post'))}">${I('chat', 16)} Ask a question</button>${sn ? `<span class="t2" style="margin-left:auto">${I('eye', 14)} Seen by ${sn}</span>` : ''}</div></article>`;
 }
 function pollCard(p) {
   const opts = p.data.opts || [], my = mineR(p.id, 'vote'), tot = opts.reduce((a, _, i) => a + cnt(p.id, 'vote', i), 0);
-  return `<div class="card poll" style="margin-top:10px"><div class="row"><span class="ico g">${I('poll')}</span><div class="grow"><div class="t1">${esc(p.data.q)}</div><div class="t2">${tot} ${tot === 1 ? 'vote' : 'votes'}${p.data.closes ? ' · closes ' + fShort(p.data.closes) : ''}${my ? ' · tap to change' : ''}</div></div></div>
-    ${opts.map((o, i) => { const c = cnt(p.id, 'vote', i), pc = tot ? Math.round(c / tot * 100) : 0; return `<button class="opt${my && my.choice === i ? ' mine' : ''}" data-act="vote" data-id="${esc(p.id)}" data-i="${i}">${my ? `<i style="width:${pc}%"></i>` : ''}<span>${esc(o)}${my && my.choice === i ? ' ' + I('check', 14, 3) : ''}</span>${my ? `<b>${pc}%</b>` : ''}</button>`; }).join('')}</div>`;
+  const S = say('board', p);
+  return `<div class="card poll" style="margin-top:10px"${S.box}><div class="row"><span class="ico g">${I('poll')}</span><div class="grow"><div class="t1">${S.w('q')}</div><div class="t2">${tot} ${tot === 1 ? 'vote' : 'votes'}${p.data.closes ? ' · closes ' + fShort(p.data.closes) : ''}${my ? ' · tap to change' : ''}</div></div></div>
+    ${opts.map((o, i) => { const c = cnt(p.id, 'vote', i), pc = tot ? Math.round(c / tot * 100) : 0; return `<button class="opt${my && my.choice === i ? ' mine' : ''}" data-act="vote" data-id="${esc(p.id)}" data-i="${i}">${my ? `<i style="width:${pc}%"></i>` : ''}<span>${S.w('opts', i)}${my && my.choice === i ? ' ' + I('check', 14, 3) : ''}</span>${my ? `<b>${pc}%</b>` : ''}</button>`; }).join('')}${S.btn}</div>`;
 }
 
 /* ============ Ask ============ */
@@ -1198,9 +1218,9 @@ function vLease() {
   let h = `<div class="page">${back('#home', 'Home')}${ph('Your lease', esc([s.unit, s.street].filter(Boolean).join(' · ')))}
     <div class="card kg" style="margin-top:12px"><div class="row" style="gap:16px"><div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="#22304A" stroke-width="10"/><circle cx="66" cy="66" r="56" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - done)).toFixed(1)}"/><defs><linearGradient id="lg"><stop offset="0" stop-color="#F3D58E"/><stop offset="1" stop-color="#E2B95A"/></linearGradient></defs></svg><div><b>${Math.max(0, L.days)}</b><span>days left</span></div></div>
     <div class="grow"><div class="t2" style="margin:0">Ends</div><div class="t1" style="font-size:19px">${fDayY(L.end)}</div>${L.start ? `<div class="t2" style="margin-top:8px">Started ${fDayY(L.start)}</div>` : ''}${L.type ? `<div class="t2">${esc(L.type)}</div>` : ''}<div class="t2">${money(s.rent)} a month</div></div></div></div>`;
-  if (L.offer) { const o = L.offer.data; h += `<div class="card ke" style="margin-top:12px"><div class="row at"><span class="ico e">${I('gift')}</span><div class="grow"><div class="t2" style="margin:0">${esc(ll)}’s renewal offer</div><div class="t1" style="font-size:18px">${o.rent ? money(o.rent) + ' a month' : 'New lease'}${o.term ? ' · ' + esc(o.term) : ''}</div>${o.note ? `<div class="t2" style="margin-top:6px">${esc(o.note)}</div>` : ''}${o.by ? `<div class="t2" style="margin-top:6px;color:var(--em);font-weight:650">Please answer by ${fDay(o.by)}</div>` : ''}</div></div></div>`; }
+  if (L.offer) { const o = L.offer.data, S = say('item', L.offer, ['note']); h += `<div class="card ke" style="margin-top:12px"${S.box}><div class="row at"><span class="ico e">${I('gift')}</span><div class="grow"><div class="t2" style="margin:0">${esc(ll)}’s renewal offer</div><div class="t1" style="font-size:18px">${o.rent ? money(o.rent) + ' a month' : 'New lease'}${o.term ? ' · ' + esc(o.term) : ''}</div>${S.w('note') ? `<div class="t2" style="margin-top:6px">${S.w('note')}</div>${S.btn}` : ''}${o.by ? `<div class="t2" style="margin-top:6px;color:var(--em);font-weight:650">Please answer by ${fDay(o.by)}</div>` : ''}</div></div></div>`; }
   if (!L.ask && !a && !L.offer) h += `<div class="eyebrow">Renewing</div><div class="card flat"><div class="row"><span class="ico s">${I('clock')}</span><div class="grow"><div class="t1">${L.days > 60 ? 'We’ll ask on ' + fDay(L.opens) : 'Talk to ' + esc(ll)}</div><div class="t2">${L.days > 60 ? 'That’s 60 days before your lease ends. You’ll see a reminder on Home.' : 'Your lease has ended. Message ' + esc(ll) + ' about what’s next.'}</div></div></div></div>`;
-  else h += `<div class="eyebrow">Will you renew?</div><div class="card">${a && !H.renewEdit ? `<div class="row"><span class="ico e">${I('check', 22, 2.4)}</span><div class="grow"><div class="t2" style="margin:0">You told ${esc(ll)} on ${fShort(L.ans.created_at)}</div><div class="t1">${ANS[a]}</div>${L.ans.data.note ? `<div class="t2">“${esc(L.ans.data.note)}”</div>` : ''}</div></div><button class="btn sm full" style="margin-top:12px" data-act="renewEdit">Change my answer</button>`
+  else h += `<div class="eyebrow">Will you renew?</div><div class="card">${a && !H.renewEdit ? `<div class="row"><span class="ico e">${I('check', 22, 2.4)}</span><div class="grow"><div class="t2" style="margin:0">You told ${esc(ll)} on ${fShort(L.ans.created_at)}</div><div class="t1">${ANS[a]}</div>${L.ans.data.note ? `<div class="t2">“<span data-nt>${esc(L.ans.data.note)}</span>”</div>` : ''}</div></div><button class="btn sm full" style="margin-top:12px" data-act="renewEdit">Change my answer</button>`
     : `<div class="t2" style="margin:0 0 10px">Letting ${esc(ll)} know early helps you both plan. You can change it later.</div>
       ${Object.entries(ANS).map(([k, v]) => `<button class="opt-r chip${pick === k ? ' on' : ''}" style="width:100%;height:52px;margin-top:8px;justify-content:flex-start;border-radius:14px" data-act="renewPick" data-v="${k}" aria-pressed="${pick === k}"><span style="width:20px;height:20px;border-radius:10px;border:2px solid ${pick === k ? 'var(--gold)' : 'var(--edge)'};display:grid;place-items:center">${pick === k ? '<i style="width:10px;height:10px;border-radius:5px;background:var(--gold)"></i>' : ''}</span>${v}</button>`).join('')}
       <div class="field"><label for="rnNote">Anything to add? <span class="dim">(optional)</span></label><textarea class="in" id="rnNote" placeholder="${pick === 'moving' ? 'Your move-out date, forwarding address…' : 'Questions about renewing…'}"></textarea></div>
@@ -1263,7 +1283,7 @@ const RSTEPS = ['open', 'seen', 'scheduled', 'done'], RLAB = { open: 'Sent', see
 const RICON = { Plumbing: 'drop', Heat: 'flame', Electric: 'bolt', Appliance: 'home2', 'Doors & locks': 'key', Pests: 'alert', Leak: 'drop', Other: 'wrench' };
 function vRepairs() {
   const R = H.items.filter(i => i.kind === 'repair'), op = R.filter(r => r.status !== 'done' && r.status !== 'closed'), dn = R.filter(r => r.status === 'done' || r.status === 'closed');
-  const card = r => { const st = RSTEPS.indexOf(r.status), last = (r.data.updates || []).slice(-1)[0]; return `<button class="card" style="width:100%;text-align:left;margin-top:10px" data-act="repair" data-id="${esc(r.id)}"><div class="row"><span class="ico ${r.status === 'done' ? 'e' : 'g'}">${I(RICON[r.data.cat] || 'wrench')}</span><div class="grow"><div class="t1">${esc(r.data.cat || 'Repair')}${r.data.where ? ' · ' + esc(r.data.where) : ''}</div><div class="t2">${esc(r.data.text || '').slice(0, 80)}</div></div><span class="pill ${r.status === 'done' ? 'e' : r.status === 'scheduled' ? 'g' : r.status === 'seen' ? 's' : ''}">${RLAB[r.status] || r.status}</span></div>
+  const card = r => { const st = RSTEPS.indexOf(r.status), last = (r.data.updates || []).slice(-1)[0]; return `<button class="card" style="width:100%;text-align:left;margin-top:10px" data-act="repair" data-id="${esc(r.id)}"><div class="row"><span class="ico ${r.status === 'done' ? 'e' : 'g'}">${I(RICON[r.data.cat] || 'wrench')}</span><div class="grow"><div class="t1">${esc(r.data.cat || 'Repair')}${r.data.where ? ' · ' + esc(r.data.where) : ''}</div><div class="t2" data-nt>${esc(String(r.data.text || '').slice(0, 80))}</div></div><span class="pill ${r.status === 'done' ? 'e' : r.status === 'scheduled' ? 'g' : r.status === 'seen' ? 's' : ''}">${RLAB[r.status] || r.status}</span></div>
     ${r.status !== 'closed' ? `<div class="status">${RSTEPS.map((s, i) => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</div>` : ''}<div class="t2" style="margin-top:8px">${last ? esc(first(LL())) + ': “' + esc(last.text) + '”' : 'Sent ' + ago(r.created_at)}${r.data.when && r.status === 'scheduled' ? ' · ' + esc(r.data.when) : ''}</div></button>`; };
   return `<div class="page">${back('#home', 'Home')}${ph('Repairs', 'Tell ' + esc(LL()) + ' what needs fixing')}
     <a class="btn pri full" href="#repair-new" style="margin-top:12px;height:52px">${I('plus', 18, 2.4)} New repair request</a>
@@ -1286,6 +1306,9 @@ function vRepairNew() {
       <button class="btn pri full" type="submit" style="height:52px">${I('send', 18, 2)} Send request</button></form></div>${navHTML('home')}`;
 }
 
+/* words somebody typed: never touched by the app's own language, and they turn over like a card when they're in another one */
+const say = (kind, x, only) => { const d = (x && x.data) || {}; if (window.LrFlip) return LrFlip.card(kind, x.id, d, only); return { offer: false, box: '', btn: '', w: (f, i) => { const v = f === 'ups' ? ((d.updates || [])[i] || {}).text : i == null ? d[f] : (d[f] || [])[i]; return v ? `<span data-nt>${esc(v)}</span>` : ''; } }; };
+
 /* ============ Messages ============ */
 function vMsgs() {
   const ll = LL(), lld = U().landlord || {}, ph_ = (lld.phone || '').replace(/[^\d+]/g, ''), nm = first(myName()) || 'You';
@@ -1296,9 +1319,9 @@ function vMsgs() {
     if (d !== day) { day = d; last = ''; body += `<div class="day">${d === new Date().toDateString() ? 'Today' : fDayY(e.created_at.slice(0, 10))}</div>`; }
     if (e.kind === 'message') {
       const mine = !e.by_owner, who = mine ? 'me' : 'll', lab = who !== last; last = who;
-      const bub = `<div class="msg ${mine ? 'me' : ''}" style="${mine ? '' : 'align-self:auto;max-width:100%'}">${esc(e.data.text || '')}${e.data.photo && img(e.data.photo) ? `<img src="${esc(img(e.data.photo))}" alt="" data-act="view" data-src="${esc(img(e.data.photo))}">` : ''}<span class="when">${clock(e.created_at)}</span></div>`;
+      const S = mine ? null : say('item', e), bub = `<div class="msg ${mine ? 'me' : ''}" style="${mine ? '' : 'align-self:auto;max-width:100%'}"${S ? S.box : ''}>${S ? S.w('text') : `<span data-nt>${esc(e.data.text || '')}</span>`}${e.data.photo && img(e.data.photo) ? `<img src="${esc(img(e.data.photo))}" alt="" data-act="view" data-src="${esc(img(e.data.photo))}">` : ''}<span class="when">${clock(e.created_at)}</span>${S ? S.btn : ''}</div>`;
       body += mine ? `${lab ? `<div class="who me">You</div>` : ''}${bub}`
-        : `${lab ? `<div class="who">${esc(first(lld.name) || ll)} · landlord</div>` : ''}<div class="msgrow"><span style="width:30px;flex:none">${lab ? avatar(lld.name || ll, llPhoto(), 30, true) : ''}</span><div style="max-width:84%">${bub}</div></div>`;
+        : `${lab ? `<div class="who">${ll === 'your landlord' ? 'Your landlord' : esc(ll) + ' · landlord'}</div>` : ''}<div class="msgrow"><span style="width:30px;flex:none">${lab ? avatar(lld.name || ll, llPhoto(), 30, true) : ''}</span><div style="max-width:84%">${bub}</div></div>`;
     } else { last = ''; body += `<div class="day" style="display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:14px;color:var(--mut)">${evLine(e)}</div>`; }
   }
   const talk = ph_ ? `<div class="row" style="justify-content:center;gap:8px;margin-top:10px"><span class="t2" style="margin:0">Prefer to talk?</span><a class="btn xs soft" href="tel:${esc(ph_)}">${I('phone', 14)} Call</a><a class="btn xs soft" href="sms:${esc(ph_)}">${I('sms', 14)} Text</a></div>` : '';
@@ -1309,7 +1332,7 @@ function vMsgs() {
     <div class="chat" style="margin-top:14px">
       <div class="card flat tight" style="text-align:center;font-size:13.5px;color:var(--mut)">${I('lock', 15, 2)} Messages here go only to <b style="color:var(--ink)">${esc(lld.name || ll)}</b>, your landlord. Your neighbors can’t see them.${talk}</div>
       ${body || `<div class="empty"><div class="t1">Say hello</div><div class="t2">Ask a question, send a photo, or give ${esc(ll)} a heads-up.</div></div>`}</div></div>
-    <form class="composer" id="msgF"><label class="ibtn" aria-label="Add a photo">${I('camera', 20)}<input type="file" accept="image/*" id="msgShot" hidden></label><textarea class="in" id="msgIn" rows="1" placeholder="Message ${esc(ll)} privately…" aria-label="Message to ${esc(ll)}"></textarea><button class="ibtn send" type="submit" aria-label="Send to ${esc(ll)}">${I('send', 20, 2)}</button></form>${navHTML('home')}`;
+    <form class="composer${NOT_EN() ? ' hinted' : ''}" id="msgF">${NOT_EN() ? `<small class="hint">${I('globe', 14)} <span>Write in your language. ${esc(ll[0].toUpperCase() + ll.slice(1))} can turn it over to English.</span></small>` : ''}<label class="ibtn" aria-label="Add a photo">${I('camera', 20)}<input type="file" accept="image/*" id="msgShot" hidden></label><textarea class="in" id="msgIn" rows="1" placeholder="Message ${esc(ll)} privately…" aria-label="Message to ${esc(ll)}"></textarea><button class="ibtn send" type="submit" aria-label="Send to ${esc(ll)}">${I('send', 20, 2)}</button></form>${navHTML('home')}`;
 }
 function evLine(e) {
   const d = e.data || {}, ll = LL();
@@ -1333,7 +1356,7 @@ function vAlerts() {
   if ((H.nws || []).length) h += `<div class="eyebrow">Weather alerts</div>` + H.nws.map((a, i) => `<div class="card ${a.sev === 'Extreme' || a.sev === 'Severe' ? 'kc' : 'ka'}" style="margin-top:10px"><div class="row at"><span class="ico ${a.sev === 'Extreme' || a.sev === 'Severe' ? 'c' : 'a'}">${I('alert')}</span><div class="grow"><div class="t1">${esc(a.event)}</div><div class="t2">${esc(a.headline)}</div>${a.until ? `<div class="t2" style="margin-top:4px">Until ${new Date(a.until).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</div>` : ''}
     ${a.inst ? `<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2);font-size:14px"><b style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:4px">What to do</b>${esc(a.inst.slice(0, 600))}</div>` : ''}
     ${a.desc ? `<details style="margin-top:8px"><summary class="t2" style="cursor:pointer;color:var(--gold);font-weight:650">Details</summary><div class="t2" style="white-space:pre-wrap;margin-top:6px">${esc(a.desc.slice(0, 1500))}</div></details>` : ''}</div></div></div>`).join('') + `<div class="note">Weather alerts come from the National Weather Service.</div>`;
-  if (b.alerts.length) h += `<div class="eyebrow">Building</div>` + b.alerts.map(a => `<div class="card ka" style="margin-top:10px"><div class="row at"><span class="ico a">${I('home2')}</span><div class="grow"><div class="t1">${esc(a.data.title)}</div><div class="t2">${esc(a.data.text || '')}</div>${a.data.date ? `<div class="t2" style="margin-top:4px;color:var(--amb);font-weight:650">${fDay(a.data.date)}</div>` : ''}<div class="t2" style="margin-top:4px">From ${esc(ll)} · ${ago(a.created_at)}</div></div></div></div>`).join('');
+  if (b.alerts.length) h += `<div class="eyebrow">Building</div>` + b.alerts.map(a => { const S = say('board', a); return `<div class="card ka" style="margin-top:10px"${S.box}><div class="row at"><span class="ico a">${I('home2')}</span><div class="grow"><div class="t1">${S.w('title')}</div><div class="t2">${S.w('text')}</div>${a.data.date ? `<div class="t2" style="margin-top:4px;color:var(--amb);font-weight:650">${fDay(a.data.date)}</div>` : ''}<div class="t2" style="margin-top:4px">From ${esc(ll)} · ${ago(a.created_at)}</div>${S.btn}</div></div></div>`; }).join('');
   if (!(H.nws || []).length && !b.alerts.length) h += `<div class="card ke" style="margin-top:12px"><div class="row"><span class="ico e">${I('check', 22, 2.4)}</span><div class="grow"><div class="t1">No alerts right now</div><div class="t2">We’ll show weather warnings${OWN() ? '' : ' and building news'} here.</div></div></div></div>`;
   const tips = wxTips(look);
   if (tips.length) h += `<div class="eyebrow">For this weather</div><div class="card">${tips.map(t => `<div class="row at" style="padding:6px 0"><span style="color:var(--tone);margin-top:2px">${I(LOOKS[look].icon, 17, 2)}</span><div class="grow" style="font-size:14.5px">${esc(t)}</div></div>`).join('')}</div>`;
@@ -2098,6 +2121,13 @@ function afterRender(k) {
   if (k === 'board') { const ids = H.board.filter(b => b.by_owner && !mineR(b.id, 'seen')).map(b => b.id); if (ids.length) { ids.forEach(id => H.mine.push({ board_id: id, kind: 'seen', choice: 0 })); api.seenMany(ids).catch(() => {}); } }
   if (k === 'welcome' && H.auth && H.auth.step === 'code') { const f = $('[data-otp="0"]'); if (f) f.focus(); }
   const ta = $('.composer textarea'); if (ta) ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; });
+  // Someone typing in another language gets the app offered in that language, once.
+  const mi = $('#msgIn'), F = window.LrFlip, G = window.LrLang, WANT = { es: '¿Ver la app en español?', zh: '用中文显示应用？', vi: 'Xem ứng dụng bằng tiếng Việt?', tl: 'Ipakita ang app sa Tagalog?' };
+  if (mi && F && G && G.cur === 'en' && !store.get('lang-asked', 0)) mi.addEventListener('input', () => {
+    const l = mi.value.length > 11 && F.guess(mi.value), f = mi.form; if (!WANT[l] || !G.list.includes(l) || f.querySelector('.hint')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hint ask'; b.setAttribute('data-nt', ''); b.lang = l; b.innerHTML = I('globe', 15) + ' ' + WANT[l]; f.classList.add('hinted'); f.prepend(b);
+    b.addEventListener('click', async () => { store.set('lang-asked', 1); const v = mi.value; await G.set(l); render(true); const n = $('#msgIn'); if (n) { n.value = v; n.focus(); n.dispatchEvent(new Event('input')); } });
+  });
 }
 addEventListener('hashchange', () => { closeSheet(); if (location.hash !== '#paid') { H.paidPre = null; H.paidShot = null; } if (location.hash !== '#lease') { H.renewEdit = false; H.renewPick = ''; } render(); });
 
@@ -2239,11 +2269,11 @@ const ACT = {
   },
   async ndel(el) { if (!confirm('Delete your post?')) return; try { await api.delBoard(el.dataset.id); render(true); } catch (e) { fail(e); } },
   repair(el) {
-    const r = H.items.find(i => i.id === el.dataset.id); if (!r) return; const d = r.data, st = RSTEPS.indexOf(r.status);
+    const r = H.items.find(i => i.id === el.dataset.id); if (!r) return; const d = r.data, st = RSTEPS.indexOf(r.status), S = say('item', r, ['ups', 'when']), cut = Math.max(0, (d.updates || []).length - 12);
     sheet(`<div class="row"><span class="ico g">${I(RICON[d.cat] || 'wrench')}</span><div class="grow"><h2 style="margin:0">${esc(d.cat || 'Repair')}</h2><div class="t2">${esc(d.where || '')} · sent ${fShort(r.created_at)}</div></div><span class="pill ${r.status === 'done' ? 'e' : 'g'}">${RLAB[r.status] || r.status}</span></div>
       <div class="status">${RSTEPS.map((s, i) => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;margin-top:6px">${RSTEPS.map(s => `<span class="t2" style="margin:0;font-size:12px">${RLAB[s]}</span>`).join('')}</div>
-      <div class="card flat" style="margin-top:14px"><div style="white-space:pre-wrap">${esc(d.text || '')}</div>${(d.photos || []).filter(img).length ? `<div class="photos n2">${d.photos.filter(img).map(p => `<button data-act="view" data-src="${esc(img(p))}"><img src="${esc(img(p))}" alt=""></button>`).join('')}</div>` : ''}<div class="t2" style="margin-top:8px">${d.enter === 'yes' ? 'OK to come in' : 'Call first'}${d.urgent ? ' · marked urgent' : ''}</div></div>
-      ${(d.updates || []).length ? `<div class="eyebrow">Updates from ${esc(LL())}</div><div class="timeline">${d.updates.map(u => `<div>${esc(u.text)}<small>${ago(u.at)}</small></div>`).join('')}</div>` : ''}${d.when ? `<div class="card gold tight" style="margin-top:10px"><div class="row"><span class="gold">${I('cal', 18)}</span><b>${esc(d.when)}</b></div></div>` : ''}
+      <div class="card flat" style="margin-top:14px"><div style="white-space:pre-wrap" data-nt>${esc(d.text || '')}</div>${(d.photos || []).filter(img).length ? `<div class="photos n2">${d.photos.filter(img).map(p => `<button data-act="view" data-src="${esc(img(p))}"><img src="${esc(img(p))}" alt=""></button>`).join('')}</div>` : ''}<div class="t2" style="margin-top:8px">${d.enter === 'yes' ? 'OK to come in' : 'Call first'}${d.urgent ? ' · marked urgent' : ''}</div></div>
+      <div class="lf-plain"${S.box}>${(d.updates || []).length ? `<div class="eyebrow">Updates from ${esc(LL())}</div><div class="timeline">${d.updates.map((u, i) => `<div>${i < cut ? `<span data-nt>${esc(u.text)}</span>` : S.w('ups', i - cut)}<small>${ago(u.at)}</small></div>`).join('')}</div>` : ''}${d.when ? `<div class="card gold tight" style="margin-top:10px"><div class="row"><span class="gold">${I('cal', 18)}</span><b>${S.w('when')}</b></div></div>` : ''}${S.btn}</div>
       <a class="btn full" style="margin-top:14px" href="#messages" data-act="close">${I('chat', 17)} Message ${esc(LL())} about this</a>`);
   },
   bill(el) {
@@ -2253,7 +2283,7 @@ const ACT = {
     const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><b>${v}</b></div>` : '';
     sheet(`<h2>${esc(d.type || 'Utility')} bill</h2><div class="t2">${d.ym ? mon(d.ym) + ' ' + d.ym.slice(0, 4) : ''}${d.vendor ? ' · ' + esc(d.vendor) : ''}</div>
       <div class="card" style="margin-top:12px;padding:4px 16px">${kv(N(d.units) > 1 ? 'Your share' : 'Amount', money2(N(d.share) || N(d.amount)))}${N(d.units) > 1 ? kv('Whole bill', money2(d.amount) + ' ÷ ' + d.units + ' units') : ''}${kv('Usage', N(d.usage) ? N(d.usage).toLocaleString('en-US') + ' ' + esc(d.usageUnit || '') + (pct != null ? ` <span class="${pct > 15 ? 'amb' : 'mut'}" style="font-weight:600">(${pct > 0 ? '+' : ''}${pct}% vs ${mon3(prev.data.ym)})</span>` : '') : '')}${kv('Billing period', d.start && d.end ? fShort(d.start) + ' – ' + fShort(d.end) : '')}</div>
-      ${d.note ? `<div class="card flat" style="margin-top:12px">${esc(d.note)}</div>` : ''}${d.photo && img(d.photo) ? `<button style="border:0;padding:0;margin-top:12px;border-radius:14px;overflow:hidden;width:100%" data-act="view" data-src="${esc(img(d.photo))}"><img src="${esc(img(d.photo))}" alt="Copy of the bill" style="width:100%"></button>` : ''}<div class="note">Shared by ${esc(LL())}. Numbers read from the bill by Larenta.</div>`);
+      ${d.note ? (S => `<div class="card flat" style="margin-top:12px"${S.box}>${S.w('note')}${S.btn}</div>`)(say('item', b, ['note'])) : ''}${d.photo && img(d.photo) ? `<button style="border:0;padding:0;margin-top:12px;border-radius:14px;overflow:hidden;width:100%" data-act="view" data-src="${esc(img(d.photo))}"><img src="${esc(img(d.photo))}" alt="Copy of the bill" style="width:100%"></button>` : ''}<div class="note">Shared by ${esc(LL())}. Numbers read from the bill by Larenta.</div>`);
   },
   close() { closeSheet(); },
   photo() {
@@ -2442,6 +2472,8 @@ async function boot() {
   await boot2();
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); H.install = e; });
+if (window.LrFlip) LrFlip.send = DEMO ? async (k, id, to) => { const w = DEMO_WORDS[id] && DEMO_WORDS[id][to]; await new Promise(r => setTimeout(r, 550)); if (!w) throw Object.assign(new Error('demo'), { view: true }); return { from: id === 'n3' ? 'es' : 'en', to, w }; }
+  : LrFlip.post(SB_URL, SB_KEY, async () => (await (VIEW ? VIEW.sb() : H.sb).auth.getSession()).data.session);
 if ('serviceWorker' in navigator && !DEMO && !VIEW) navigator.serviceWorker.register('sw.js').catch(() => {});
 boot();
 

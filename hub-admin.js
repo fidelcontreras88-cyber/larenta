@@ -406,6 +406,9 @@ const PRI = i => i.kind === 'paid' ? 0 : i.kind === 'repair' && i.data && i.data
 function need() { return HB.items.filter(i => !i.by_owner && TENANT_KINDS.includes(i.kind) && (i.status === 'open' || (i.kind === 'repair' && i.status === 'seen'))).sort((a, b) => PRI(a) - PRI(b) || b.created_at.localeCompare(a.created_at)); }
 const who = it => { const hu = HB.units.find(x => x.id === it.unit_id), u = hu && unitOf(hu), m = HB.members.find(x => x.unit_id === it.unit_id && x.user_id === it.author); return { hu, u, name: (m && m.name) || (u && u.tenant) || 'Your tenant', unit: (u && u.name) || (hu && hu.snap.unit) || '', prop: u && propById(u.prop) }; };
 
+/* Words a tenant typed. In another language they turn over like a card (LrFlip lives in lang.js). */
+const say = (kind, x, only) => { const d = (x && x.data) || {}; if (window.LrFlip) { if (!LrFlip.send && window.__sbUrl) LrFlip.send = LrFlip.post(window.__sbUrl, window.__sbKey, async () => (await sb().auth.getSession()).data.session); return LrFlip.card(kind, x.id, d, only); } return { offer: false, box: '', btn: '', w: f => d[f] ? `<span data-nt>${esc(d[f])}</span>` : '' }; };
+
 /* ---------------- screens ---------------- */
 const CSS = `.hb-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--card);margin:14px 0 4px}
 .hb-tabs button{min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:600 14px "Instrument Sans",system-ui,sans-serif;cursor:pointer;position:relative}
@@ -446,7 +449,14 @@ const CSS = `.hb-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))
 #v-hub a.btn:not(.pri){color:var(--ink)}#v-hub .btn>svg{vertical-align:-3px}#v-hub .hb-ck,#v-hub label input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:22px!important;height:22px!important;min-height:0!important;flex:none;margin:1px 0 0;padding:0;accent-color:var(--acc)}
 .hb-iv{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:13px;background:var(--acc2)}.hb-iv svg{flex:none;margin-top:1px;color:var(--acc)}.hb-iv>div>b,.hb-iv>div>span{display:block}.hb-iv>div>b{font-size:15px;line-height:1.35}.hb-iv>div>span{font-size:14px;line-height:1.45;margin-top:2px}.hb-iv.opened{background:color-mix(in srgb,var(--ok) 13%,transparent)}.hb-iv.opened svg{color:var(--ok)}.hb-iv.sent{background:var(--bg)}
 .hb-cx{display:block;min-height:44px;margin:4px 0 -4px -4px;padding:6px 4px;border:0;background:none;color:var(--acc);font:600 14.5px "Instrument Sans",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#v-hub a.btn{text-decoration:none;display:inline-flex;align-items:center}`;
+#v-hub a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.hb-see2{display:block;min-height:40px;margin:2px 0 -8px;padding:4px 0;border:0;background:none;color:var(--acc);font:600 14px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+.hb-tk{background:var(--bg);color:var(--ink)}.hb-tk .hb-vb{width:100%}.hb-tk .hb-vb .btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}
+.hb-tl{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:16px 14px 18px}.hb-tl>:first-child{margin-top:auto}
+.hb-td{align-self:center;font-size:12.5px;font-weight:600;color:var(--mut);padding:6px 0}.hb-tr{display:flex;align-items:flex-end;gap:8px;max-width:88%}.hb-tr.me{align-self:flex-end}.hb-tf{flex:none;width:30px;align-self:flex-start}
+.hb-m{min-width:0;padding:11px 14px;border-radius:18px 18px 18px 6px;background:var(--card);border:1px solid var(--line);font-size:15.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.hb-tr.me .hb-m{border-radius:18px 18px 6px 18px;background:var(--acc2);border-color:color-mix(in srgb,var(--acc) 30%,transparent)}.hb-m>small:not(.lf-by){display:block;margin-top:4px;font-size:12px;color:var(--mut)}.hb-m .hb-ph{white-space:normal}
+.hb-tc{width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.hb-tc .hb-th{flex:0 0 100%;font-size:13px;line-height:1.4;color:var(--mut)}.hb-tc .hb-th[hidden]{display:none}.hb-tc textarea{flex:1;min-width:0;width:auto;min-height:48px;max-height:150px;margin:0;padding:12px 14px;border-radius:16px;resize:none}.hb-tc .btn{min-height:48px;margin:0}
+@media(min-width:700px){.hb-tk{background:rgba(4,8,16,.7)}.hb-tk .hb-vb,.hb-tl,.hb-tc{max-width:640px}.hb-tl{background:var(--bg)}}`;
 function ensureCSS() { if (!$('#hbCSS')) { const s = document.createElement('style'); s.id = 'hbCSS'; s.textContent = CSS; document.head.appendChild(s); } }
 
 function render() {
@@ -471,7 +481,7 @@ function heroCard(demo) {
 function paneInbox() {
   const L = need(), done = HB.items.filter(i => !i.by_owner && TENANT_KINDS.includes(i.kind) && !L.includes(i)).slice(0, 12);
   if (!L.length && !done.length) return `<div class="hb-empty"><b>Nothing yet</b><p class="small">When tenants tell you they paid, ask for a repair or send a message, it shows up here.</p></div>`;
-  return (L.length ? L.map(itemCard).join('') : `<div class="hb-empty"><b>All caught up</b></div>`) + (done.length ? `<h3 style="margin:20px 0 6px;font-size:18px">Earlier</h3>${done.map(i => { const w = who(i); return `<div class="hb-b"><b>${esc(w.name)}</b> <small>· ${esc(w.unit)} · ${ago(i.created_at)}</small><div class="small">${esc(summary(i))}</div></div>`; }).join('')}` : '');
+  return (L.length ? L.map(itemCard).join('') : `<div class="hb-empty"><b>All caught up</b></div>`) + (done.length ? `<h3 style="margin:20px 0 6px;font-size:18px">Earlier</h3>${done.map(i => { const w = who(i); return `<div class="hb-b"><b>${esc(w.name)}</b> <small>· ${esc(w.unit)} · ${ago(i.created_at)}</small><div class="small"${i.kind === 'message' ? ' data-nt' : ''}>${esc(summary(i))}</div>${i.kind === 'message' && w.hu ? `<button class="hb-see2" type="button" data-hb="talk" data-u="${esc(i.unit_id)}">Open conversation</button>` : ''}</div>`; }).join('')}` : '');
 }
 function summary(i) {
   const d = i.data || {};
@@ -481,7 +491,7 @@ function summary(i) {
 }
 const photos = L => (L || []).filter(p => HB.urls[p]).length ? `<div class="hb-ph">${L.filter(p => HB.urls[p]).map(p => `<a href="${esc(HB.urls[p])}" target="_blank" rel="noopener"><img src="${esc(HB.urls[p])}" alt="Photo from tenant"></a>`).join('')}</div>` : '';
 function itemCard(i) {
-  const d = i.data || {}, w = who(i), open = HB.open[i.id];
+  const d = i.data || {}, w = who(i), open = HB.open[i.id], S = say('item', i, i.kind === 'message' || i.kind === 'repair' ? ['text'] : ['note']);
   const mem = HB.members.find(x => x.unit_id === i.unit_id && x.user_id === i.author), ph = String((w.u && w.u.phone) || '').replace(/[^\d+]/g, '');
   const head = (ic, t) => `<div class="hb-hd">${face(mem || { name: w.name }, 40)}<div style="flex:1;min-width:0"><span style="color:var(--acc);font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:4px">${SVG(IC[ic], 13)} ${esc(first(w.name))} → you</span><b>${t}</b><span>${esc(w.name)} · ${esc(w.unit)}${w.prop ? ' · ' + esc(w.prop.name) : ''} · ${ago(i.created_at)}</span></div></div>`;
   const talk = ph.length >= 10 ? `<a class="btn sm" href="tel:${esc(ph)}">Call ${esc(first(w.name))}</a><a class="btn sm" href="sms:${esc(ph)}">Text</a>` : '';
@@ -489,28 +499,28 @@ function itemCard(i) {
   if (i.kind === 'paid') {
     const m = d.month || ymNow();
     return `<div class="hb-it k-paid">${head('pay', `Says they paid ${money(d.amount)}`)}
-      <div class="hb-q">For ${mon(m)} ${String(m).slice(0, 4)} rent · ${esc(d.method || 'Other')} · paid ${d.date ? fDay(d.date) : 'recently'}${d.note ? `\n“${esc(d.note)}”` : ''}</div>${photos(d.photo ? [d.photo] : [])}
+      <div class="hb-q"${S.box}>For ${mon(m)} ${String(m).slice(0, 4)} rent · ${esc(d.method || 'Other')} · paid ${d.date ? fDay(d.date) : 'recently'}${d.note ? `\n“${S.w('note')}”${S.btn}` : ''}</div>${photos(d.photo ? [d.photo] : [])}
       <p class="small mut" style="margin:10px 0 0">Check your ${esc(d.method || 'account')}. Confirming adds it to your rent tracker and sends ${esc(first(w.name))} a receipt.</p>
       <div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" data-hb="confirm" data-id="${i.id}">Confirm and send receipt</button><button class="btn sm" type="button" data-hb="notyet" data-id="${i.id}">I don’t see it yet</button></div></div>`;
   }
   if (i.kind === 'repair') {
     const st = i.status;
     return `<div class="hb-it k-repair">${head('wrench', `${esc(d.cat || 'Repair')}${d.where ? ' · ' + esc(d.where) : ''}${d.urgent ? ' · <span style="color:#d4402b">urgent</span>' : ''}`)}
-      <div class="hb-q">${esc(d.text || '')}</div>${photos(d.photos)}<p class="small mut" style="margin:8px 0 0">${d.enter === 'yes' ? 'OK to go in if they’re not home.' : 'Call them before going in.'}</p>
-      ${(d.updates || []).length ? `<p class="small" style="margin:8px 0 0">Last update: “${esc(d.updates[d.updates.length - 1].text)}”</p>` : ''}
+      <div class="hb-q"${S.box}>${S.w('text')}${S.btn}</div>${photos(d.photos)}<p class="small mut" style="margin:8px 0 0">${d.enter === 'yes' ? 'OK to go in if they’re not home.' : 'Call them before going in.'}</p>
+      ${(d.updates || []).length ? `<p class="small" style="margin:8px 0 0">Last update: “<span data-nt>${esc(d.updates[d.updates.length - 1].text)}</span>”</p>` : ''}
       <div class="hb-seg" role="group" aria-label="Status">${[['seen', 'Got it'], ['scheduled', 'Scheduled'], ['done', 'Fixed']].map(([k, l]) => `<button type="button" data-hb="rpst" data-id="${i.id}" data-v="${k}" aria-pressed="${st === k}">${l}</button>`).join('')}</div>
       <input id="hbw-${i.id}" placeholder="When you’ll come, like “Friday 10 AM”" value="${esc(d.when || '')}" style="margin-top:6px">
       ${reply('Like “I’ll bring a new faucet Friday.”', 'rpsave', 'Send update')}${talk ? `<div class="actions" style="margin-top:8px">${talk}</div>` : ''}</div>`;
   }
-  if (i.kind === 'message') return `<div class="hb-it k-message">${head('chat', 'Private message to you')}<div class="hb-q">${esc(d.text || '')}</div>${photos(d.photo ? [d.photo] : [])}${reply('Your reply goes only to ' + first(w.name), 'msgreply', 'Reply to ' + first(w.name))}<div class="actions" style="margin-top:8px"><button class="btn sm" type="button" data-hb="read" data-id="${i.id}">Mark as read</button>${talk}</div></div>`;
+  if (i.kind === 'message') return `<div class="hb-it k-message">${head('chat', 'Private message to you')}${d.text ? `<div class="hb-q"${S.box}>${S.w('text')}${S.btn}</div>` : ''}${photos(d.photo ? [d.photo] : [])}${reply('Your reply goes only to ' + first(w.name), 'msgreply', 'Reply to ' + first(w.name))}<div class="actions" style="margin-top:8px"><button class="btn sm" type="button" data-hb="talk" data-u="${esc(i.unit_id)}">Open conversation</button><button class="btn sm" type="button" data-hb="read" data-id="${i.id}">Mark as read</button>${talk}</div></div>`;
   if (i.kind === 'renewal') {
     const A = { yes: 'Wants to renew', unsure: 'Not sure yet', moving: 'Plans to move out' }[d.answer] || 'Answered';
-    return `<div class="hb-it k-renewal">${head('cal', 'Lease renewal: ' + A)}${d.note ? `<div class="hb-q">“${esc(d.note)}”</div>` : ''}
+    return `<div class="hb-it k-renewal">${head('cal', 'Lease renewal: ' + A)}${d.note ? `<div class="hb-q"${S.box}>“${S.w('note')}”${S.btn}</div>` : ''}
       <div class="actions" style="margin-top:10px"><button class="btn sm" type="button" data-hb="read" data-id="${i.id}">Got it</button>${d.answer !== 'moving' ? `<button class="btn sm pri" type="button" data-hb="offerOpen" data-id="${i.id}">Send a renewal offer</button>` : ''}</div>
       ${d.answer !== 'moving' ? billsCard(w.hu, w.u) : ''}${open ? offerForm(i) : ''}</div>`;
   }
-  if (i.kind === 'plan') return `<div class="hb-it k-plan">${head('clock', 'Asks for more time')}<div class="hb-q">Can pay ${money(d.now || 0)} now and the rest by ${d.by ? fDay(d.by) : '?'}${d.note ? `\n“${esc(d.note)}”` : ''}</div>${reply('Optional note', '', '')}<div class="actions" style="margin-top:8px"><button class="btn sm pri" type="button" data-hb="plan" data-v="approved" data-id="${i.id}">Approve</button><button class="btn sm" type="button" data-hb="plan" data-v="declined" data-id="${i.id}">Decline</button></div></div>`;
-  return `<div class="hb-it k-contact">${head('user', 'Updated: ' + esc(d.field || 'their info'))}<div class="hb-q">${esc(d.value || '')}</div><p class="small mut" style="margin:8px 0 0">Copy it into Tenant files, then mark it done.</p><div class="actions" style="margin-top:8px"><a class="btn sm" href="#tenants">Open Tenant files</a><button class="btn sm pri" type="button" data-hb="read" data-id="${i.id}" data-v="done">Done</button></div></div>`;
+  if (i.kind === 'plan') return `<div class="hb-it k-plan">${head('clock', 'Asks for more time')}<div class="hb-q"${S.box}>Can pay ${money(d.now || 0)} now and the rest by ${d.by ? fDay(d.by) : '?'}${d.note ? `\n“${S.w('note')}”${S.btn}` : ''}</div>${reply('Optional note', '', '')}<div class="actions" style="margin-top:8px"><button class="btn sm pri" type="button" data-hb="plan" data-v="approved" data-id="${i.id}">Approve</button><button class="btn sm" type="button" data-hb="plan" data-v="declined" data-id="${i.id}">Decline</button></div></div>`;
+  return `<div class="hb-it k-contact">${head('user', 'Updated: ' + esc(d.field || 'their info'))}<div class="hb-q" data-nt>${esc(d.value || '')}</div><p class="small mut" style="margin:8px 0 0">Copy it into Tenant files, then mark it done.</p><div class="actions" style="margin-top:8px"><a class="btn sm" href="#tenants">Open Tenant files</a><button class="btn sm pri" type="button" data-hb="read" data-id="${i.id}" data-v="done">Done</button></div></div>`;
 }
 function offerForm(i) {
   const w = who(i), r = w.u ? N(w.u.rent) : 0;
@@ -553,6 +563,45 @@ function closeView(gone) {
 }
 addEventListener('popstate', () => closeView(true)); addEventListener('hashchange', () => closeView(true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && HV.el) closeView(); });
+
+/* ---------------- one private conversation, both sides ---------------- */
+const TK = { el: null, id: '', back: null, n: '', t: 0 };
+function talkList() {
+  const L = HB.items.filter(i => i.unit_id === TK.id && i.kind === 'message').slice().sort((a, b) => a.created_at.localeCompare(b.created_at)); let day = '', last = '', h = '';
+  for (const i of L) {
+    const d = new Date(i.created_at), k = d.toDateString(), D = i.data || {}; if (k !== day) { day = k; last = ''; h += `<div class="hb-td">${k === new Date().toDateString() ? 'Today' : fDay(d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()))}</div>`; }
+    const me_ = i.by_owner, w = who(i), key = me_ ? 'me' : i.author, S = me_ ? null : say('item', i, ['text']), top = key !== last; last = key;
+    const mem = HB.members.find(x => x.unit_id === i.unit_id && x.user_id === i.author);
+    h += `<div class="hb-tr${me_ ? ' me' : ''}">${me_ ? '' : `<span class="hb-tf">${top ? face(mem || { name: w.name }, 30) : ''}</span>`}<div class="hb-m"${S ? S.box : ''}>${D.text ? (S ? S.w('text') : `<span data-nt>${esc(D.text)}</span>`) : ''}${photos(D.photo ? [D.photo] : [])}${S ? S.btn : ''}<small>${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</small></div></div>`;
+  }
+  return h || `<div class="hb-empty"><b>No messages yet</b><p class="small">Write the first one below.</p></div>`;
+}
+const talkSig = () => HB.items.filter(i => i.unit_id === TK.id && i.kind === 'message').length + '';
+function talkDraw(end) { const b = TK.el && TK.el.querySelector('.hb-tl'); if (!b) return; const near = b.scrollHeight - b.scrollTop - b.clientHeight < 120; TK.n = talkSig(); b.innerHTML = talkList(); const hi = TK.el.querySelector('.hb-th'); if (hi) hi.hidden = !b.querySelector('[data-flip]'); if (end || near) b.scrollTop = b.scrollHeight; }
+async function openTalk(id, btn) {
+  if (TK.el || HV.el) return; const hu = HB.units.find(x => x.id === id); if (!hu) return; const u = unitOf(hu), M = HB.members.filter(m => m.unit_id === id), nm = (M[0] && M[0].name) || (u && u.tenant) || 'Your tenant', shut = !!hu.archived_at, ph = shut ? '' : String((u && u.phone) || '').replace(/[^\d+]/g, '');
+  ensureCSS(); TK.id = id; TK.back = btn && { u: btn.dataset.u, a: btn.dataset.hb };
+  const el = document.createElement('div'); el.className = 'hb-vw hb-tk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Conversation with ' + nm);
+  el.innerHTML = `<div class="hb-vb">${face(M[0] || { name: nm }, 38)}<div><b data-nt>${esc(nm)}</b><span>${esc((u && u.name) || (hu.snap && hu.snap.unit) || 'Unit')} · Private</span></div>${ph.length >= 10 ? `<a class="btn sm" href="tel:${esc(ph)}">Call</a>` : ''}<button class="btn sm" type="button" data-x>Close</button></div>
+    <div class="hb-tl" aria-live="polite"></div>${shut ? '<p class="hb-tc small mut" style="margin:0">They moved out, so this conversation is closed.</p>' : `<form class="hb-tc"><small class="hb-th" hidden>Write in your own language. ${esc(first(nm))} can flip it to theirs.</small><textarea rows="1" maxlength="3000" aria-label="Message to ${esc(first(nm))}" placeholder="Message ${esc(first(nm))} privately…"></textarea><button class="btn pri" type="submit">Send</button></form>`}`;
+  el.querySelector('[data-x]').addEventListener('click', () => closeTalk());
+  const f = el.querySelector('form'), ta = f && f.querySelector('textarea');
+  if (f) { ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(150, ta.scrollHeight + 2) + 'px'; });
+    f.addEventListener('submit', async e => { e.preventDefault(); const v = ta.value.trim(), b = f.querySelector('button'); if (!v || b.disabled) return; busy(b, true); try { await addItem(id, 'message', { text: v }); ta.value = ''; ta.style.height = 'auto'; for (const i of HB.items.filter(i => i.unit_id === id && i.kind === 'message' && !i.by_owner && i.status === 'open')) await setItem(i, { status: 'read' }); talkDraw(true); render(); } catch (x) { err(x); } busy(b, false); ta.focus(); }); }
+  try { history.pushState({ hubTalk: 1 }, '', location.href); } catch (e) {}
+  document.body.appendChild(el); document.documentElement.style.overflow = 'hidden'; TK.el = el; talkDraw(true); el.querySelector('[data-x]').focus({ preventScroll: true });
+  const vv = window.visualViewport, fit = () => { if (TK.el !== el) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); return; } const up = innerHeight - vv.height > 90 && vv.scale < 1.05; el.style.height = up ? vv.height + 'px' : ''; el.style.top = up ? vv.offsetTop + 'px' : ''; el.style.bottom = up ? 'auto' : ''; const b = el.querySelector('.hb-tl'); if (up && b) b.scrollTop = b.scrollHeight; };   // stay above the phone's keyboard
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  const fresh = async () => { if (!TK.el || TK.el !== el || document.hidden) return; try { await load(true); if (TK.el === el && talkSig() !== TK.n) { talkDraw(); render(); } } catch (e) {} }; TK.t = setInterval(fresh, 15000); fresh();
+}
+function closeTalk(gone) {
+  const el = TK.el; if (!el) return; TK.el = null; clearInterval(TK.t); el.remove(); document.documentElement.style.overflow = '';
+  if (!gone && history.state && history.state.hubTalk) history.back();
+  const b = TK.back && $$('#v-hub [data-hb="talk"]').find(x => x.dataset.u === TK.back.u); if (b) b.focus({ preventScroll: true });
+}
+addEventListener('lr-lang', () => { if (location.hash === '#hub' && HB.loaded) render(); talkDraw(); });   // a new app language changes which cards can flip
+addEventListener('popstate', () => closeTalk(true)); addEventListener('hashchange', () => closeTalk(true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && TK.el) closeTalk(); });
 
 /* ---------------- did the invite go out? ----------------
    Larenta makes the link; the landlord's own phone sends it. So the app remembers which button was used, and the
@@ -604,7 +653,7 @@ function unitRow(u) {
   h += `<div class="hb-x"><button class="btn sm" type="button" data-hb="billOpen" data-p="${esc(u.prop)}" data-u="${esc(u.id)}">${SVG(IC.bill, 16)} Share a bill with ${esc(first(u.tenant) || 'this unit')}</button></div>`;
   const mk = hc.market || {};
   h += `<div class="hb-x"><div class="small"><b>Rent check</b> <span class="mut">· optional. Shows your tenant how their rent compares.</span></div><div class="grid2"><div><label for="hbm-l-${u.id}">Similar places from</label><input id="hbm-l-${u.id}" inputmode="decimal" value="${esc(mk.low || '')}" placeholder="1350"></div><div><label for="hbm-h-${u.id}">to</label><input id="hbm-h-${u.id}" inputmode="decimal" value="${esc(mk.high || '')}" placeholder="1500"></div></div><label for="hbm-n-${u.id}">Compared with</label><input id="hbm-n-${u.id}" value="${esc(mk.note || '')}" placeholder="2-bed places nearby with utilities included"><div class="actions" style="margin-top:8px"><button class="btn sm" type="button" data-hb="market" data-u="${esc(u.id)}">Save</button>${mk.low ? `<button class="btn sm" type="button" data-hb="marketOff" data-u="${esc(u.id)}">Hide it</button>` : ''}</div></div>`;
-  if (hu) h += `<div class="hb-x"><button class="btn sm" type="button" data-hb="msgOpen" data-u="${esc(hu.id)}">Message ${esc(first(u.tenant) || 'tenant')}</button>${HB.open['m' + hu.id] ? `<textarea id="hbm-${hu.id}" style="margin-top:8px;min-height:64px" placeholder="Only ${esc(first(u.tenant) || 'your tenant')} sees this"></textarea><div class="actions" style="margin-top:8px"><button class="btn sm pri" type="button" data-hb="msgSend" data-u="${esc(hu.id)}">Send</button></div>` : ''}</div>`;
+  if (hu) h += `<div class="hb-x"><button class="btn sm" type="button" data-hb="talk" data-u="${esc(hu.id)}">Message ${esc(first(u.tenant) || 'tenant')}</button></div>`;
   if (hu) h += `<div class="hb-x"><div class="small"><b>Tenant moving out?</b> Save it in Tenant files (Tenant moved out) and the hub closes their home by itself. Or close it now:</div><div class="actions" style="margin-top:8px"><button class="btn sm" type="button" data-hb="endhome" data-u="${esc(u.id)}">Close their access now</button></div><p class="small mut" style="margin:6px 0 0">They keep their receipts, read-only, for 90 days. The next tenant starts fresh: no old messages, payments or receipts.</p></div>`;
   return h + '</div>';
 }
@@ -797,9 +846,9 @@ function paneBoard() {
   const B = hp ? HB.board.filter(b => b.prop_id === hp.id) : [];
   h += `<h3 style="margin:18px 0 6px;font-size:18px">On the board</h3>` + (B.length ? B.map(b => {
     const c = HB.counts[b.id] || [], n = k => c.filter(x => x.kind === k).reduce((a, x) => a + N(x.n), 0), dd = b.data || {};
-    const title = b.kind === 'poll' ? dd.q : b.kind === 'neighbor' ? (b.author_name || 'Neighbor') + ': ' + String(dd.text || '').slice(0, 80) : dd.title;
+    const S = b.by_owner ? null : say('board', b), title = b.kind === 'poll' ? dd.q : dd.title;
     const extra = b.kind === 'poll' ? (dd.opts || []).map((o, i) => `${esc(o)} ${c.filter(x => x.kind === 'vote' && x.choice === i).reduce((a, x) => a + N(x.n), 0)}`).join(' · ') : [n('thanks') ? n('thanks') + ' thanks' : '', n('seen') ? 'seen by ' + n('seen') : '', dd.date ? fDay(dd.date) : ''].filter(Boolean).join(' · ');
-    return `<div class="hb-b"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><small>${{ post: 'Post', reminder: 'Reminder', alert: 'Building alert', poll: 'Poll', tip: 'Tip', neighbor: 'Neighbor' }[b.kind]} · ${ago(b.created_at)}${b.pinned ? ' · pinned' : ''}</small><div><b>${esc(title || '')}</b></div>${extra ? `<small>${extra}</small>` : ''}${photos(dd.photos || (dd.photo ? [dd.photo] : []))}</div><button class="btn sm" type="button" data-hb="bdel" data-id="${b.id}">Remove</button></div></div>`;
+    return `<div class="hb-b"${S ? S.box : ''}><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><small>${{ post: 'Post', reminder: 'Reminder', alert: 'Building alert', poll: 'Poll', tip: 'Tip', neighbor: 'Neighbor' }[b.kind]} · ${ago(b.created_at)}${b.pinned ? ' · pinned' : ''}</small><div>${S ? `<b data-nt>${esc(b.author_name || 'Neighbor')}</b><div style="white-space:pre-wrap;overflow-wrap:anywhere">${S.w('text')}</div>${S.btn}` : `<b data-nt>${esc(title || '')}</b>`}</div>${extra ? `<small>${extra}</small>` : ''}${photos(dd.photos || (dd.photo ? [dd.photo] : []))}</div><button class="btn sm" type="button" data-hb="bdel" data-id="${b.id}">Remove</button></div></div>`;
   }).join('') : `<div class="hb-empty small">Nothing posted yet.</div>`);
   return h;
 }
@@ -888,8 +937,7 @@ document.addEventListener('click', async e => {
       await addItem(hu.id, 'bill', { type: val('hbb-t-' + u.id), ym: val('hbb-m-' + u.id), amount: amt, photo, note: val('hbb-n-' + u.id) }); await sign(); toast('Bill shared'); render(); return;
     }
     if (a === 'market' || a === 'marketOff') { const u = t.dataset.u, h = cfg(); h.units[u] = h.units[u] || {}; h.units[u].market = a === 'marketOff' ? null : { low: N(val('hbm-l-' + u)), high: N(val('hbm-h-' + u)), note: val('hbm-n-' + u) }; LR().saveProfile(); const uu = units().find(x => x.id === u); if (uu && hubUnit(uu)) await ensureUnit(uu); toast('Saved'); render(); return; }
-    if (a === 'msgOpen') { HB.open['m' + t.dataset.u] = !HB.open['m' + t.dataset.u]; render(); return; }
-    if (a === 'msgSend') { const txt = val('hbm-' + t.dataset.u); if (!txt) return; busy(t, true); await addItem(t.dataset.u, 'message', { text: txt }); HB.open['m' + t.dataset.u] = false; toast('Sent'); render(); return; }
+    if (a === 'talk') { openTalk(t.dataset.u, t); return; }
     if (a === 'boardmode') { cfg().board[t.dataset.p] = t.dataset.v; LR().saveProfile(); const p = propById(t.dataset.p); if (hubProp(p)) await ensureProp(p); render(); return; }
     if (a === 'kind') { HB.draft.kind = t.dataset.v; render(); return; }
     if (a === 'post') {
