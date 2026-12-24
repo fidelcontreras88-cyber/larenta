@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-W6X0tvwJQ4GWY8aiX6i+x4cXU6s+yFrxZ8JeslsU368='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RXdO5Ea1lVZDGGnWHHP/pbO5hhcj/K4AMkS7EqOV0/I='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -441,7 +441,7 @@ const live = {
     const mine = (mem || []).filter(m => m.user_id === me);
     const want0 = store.get('unit', null), wantOwn = /^own:/.test(want0 || ''); H.mode = '';
     try { await oLive.load(); } catch (e) { if (!mine.length) throw e; }   // records a renter keeps on their own
-    if (!mine.length) { H.units = []; if (O.homes.length) { oPick(wantOwn ? want0.slice(4) : ''); return; } H.none = true; return; }
+    if (!mine.length) { H.units = []; if (O.homes.length) { oPick(wantOwn ? want0.slice(4) : ''); return; } H.none = true; try { const g = await H.sb.from('hub_goodbyes').select('id,at,name,place').eq('kind', 'landlord_deleted').order('at', { ascending: false }).limit(3); H.bye = g.data || []; } catch (e) { H.bye = []; } return; }
     H.none = false;
     let { data: units, error: e2 } = await H.sb.from('hub_units').select('id,prop_id,snap,updated_at,archived_at').in('id', mine.map(m => m.unit_id));
     if (e2 && /archived/.test(e2.message || '')) ({ data: units, error: e2 } = await H.sb.from('hub_units').select('id,prop_id,snap,updated_at').in('id', mine.map(m => m.unit_id)));
@@ -1437,6 +1437,7 @@ function pdfPayment(d) {
 }
 
 /* ============ Renting on your own: a renter's own record, no Larenta landlord needed ============ */
+const REC_ON = false;   // the "My rental record" page and its PDF. Off until Larenta is under an LLC and a lawyer has looked at it.
 const O = { homes: [], home: null, items: [], links: [], off: false, d: null, past: null, let: null, rez: null };
 const OWN = () => H.mode === 'own';
 const oD = () => (O.home && O.home.data) || {};
@@ -1589,7 +1590,7 @@ function oGrab1() { Object.assign(O.d, { tenant: oVal('sN'), street: oVal('sSt')
 
 /* ============ Home ============ */
 function oRentCard(big) {
-  if (oD().moved) return `<a class="card lift row" href="#record"><span class="ico e">${I('check', 20, 2.4)}</span><div class="grow"><div class="t1">You moved out ${fDay(oD().moved)}</div><div class="t2">Everything here is saved</div></div>${I('chev', 18, 2)}</a>`;
+  if (oD().moved) return `<a class="card lift row" href="${REC_ON ? '#record' : '#rent'}"><span class="ico e">${I('check', 20, 2.4)}</span><div class="grow"><div class="t1">You moved out ${fDay(oD().moved)}</div><div class="t2">Everything here is saved</div></div>${I('chev', 18, 2)}</a>`;
   const d = oD(), ym = ymNow(), M = oMonths(), cur = M.find(m => m.ym === ym), nx = M.find(m => m.ym === ymAdd(ym, 1)), rent = N(d.rent), t = today();
   const need = !cur || !cur.full, startYm = (d.start || '').slice(0, 7), future = startYm > ym, target = future ? startYm : need ? ym : nx && nx.full ? ymAdd(ym, 2) : ymAdd(ym, 1);
   const tm = M.find(m => m.ym === target), left = Math.max(0, rent - (tm ? tm.sum : 0)), due = oDue(target), dd = daysTo(due), late = dd < 0;
@@ -1609,7 +1610,7 @@ function oHome() {
   <div class="hello"><div><div class="t2" style="color:#c9d3e2">${hi},</div><h1 class="h1" style="text-shadow:0 2px 18px rgba(0,0,0,.5)">${esc(first(d.tenant) || 'neighbor')}</h1><div class="sub" style="color:#c9d3e2">${I('pin', 15, 2)}${esc(d.street || '')}${d.unit ? ' · ' + esc(d.unit) : ''}</div></div></div>
   <div class="spacer-hero">${al ? `<a class="apill" href="#alerts"><span class="bang">!</span><span class="t">${esc(al.text)}</span>${I('chev', 14, 2.4)}</a>` : ''}</div>
   ${oRentCard()}
-  <div class="tiles">${tile('#repairs', 'wrench', 'Repairs', rp.length)}${tile('#letter', 'mail', 'Rent letter')}${tile('#record', 'receipt', 'My record')}${tile('#bills', 'bolt', 'Bills')}</div>`;
+  <div class="tiles"${REC_ON ? '' : ' style="grid-template-columns:repeat(3,minmax(0,1fr))"'}>${tile('#repairs', 'wrench', 'Repairs', rp.length)}${tile('#letter', 'mail', 'Rent letter')}${REC_ON ? tile('#record', 'receipt', 'My record') : ''}${tile('#bills', 'bolt', 'Bills')}</div>`;
   const no = O.items.filter(i => i.home_id === O.home.id && ['no', 'wrong'].includes(oState(i).k));
   no.slice(0, 3).forEach(i => { const s = oState(i); h += `<a class="card kc tight row" href="#${i.kind}/${esc(i.id)}" style="margin-top:12px"><span class="ico c">${I('alert')}</span><div class="grow"><div class="t1">${s.k === 'wrong' ? 'That wasn’t your landlord’s contact' : esc(oLL()) + ' has a question about ' + mon(i.data.month)}</div><div class="t2">${s.l.note ? '“' + esc(s.l.note) + '”' : 'Tap to check it and send it again'}</div></div>${I('chev', 18, 2)}</a>`; });
   rp.filter(i => oState(i).k === 'none').slice(0, 2).forEach(i => { h += `<a class="card ka tight row" href="#repair/${esc(i.id)}" style="margin-top:12px"><span class="ico a">${I('send')}</span><div class="grow"><div class="t1">Send your ${esc(String(i.data.cat || 'repair').toLowerCase())} report</div><div class="t2">${esc(oLL())} hasn’t gotten it yet</div></div>${I('chev', 18, 2)}</a>`; });
@@ -1760,7 +1761,8 @@ function oBills() {
     <div class="eyebrow">Bills</div><div class="card" style="padding:4px 16px"><div class="list">${B.map(i => `<button data-act="oBillNew" data-id="${esc(i.id)}"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I({ heat: 'flame', gas: 'flame', water: 'drop', sewer: 'drop', internet: 'globe', trash: 'trash' }[i.data.type] || 'bolt', 18)}</span><div class="grow"><div class="t1">${esc(UT[i.data.type] || i.data.type)}</div><div class="t2">${mon(i.data.ym)} ${i.data.ym.slice(0, 4)}</div></div><b>${money2(i.data.amount)}</b></button>`).join('')}</div></div>` : `<div class="empty"><div class="ico s">${I('bolt', 26)}</div><div class="t1">No bills yet</div><div class="t2">Add them as they come. After a few months you’ll see what’s normal for your home.</div></div>`}</div>${oNav('home')}`;
 }
 
-/* ============ The renter's own record, on paper ============ */
+/* ============ The renter's own record, on paper ============
+   Hidden for now (REC_ON, at the top). Nothing a renter saved is deleted. Set it to true to bring the page back. */
 /* This is the renter's document. Larenta adds no score, rating or opinion, doesn't check it, and never sends it to anyone. */
 const oRezSet = () => O.rez || (O.rez = Object.assign({ about: '', table: true, fix: false, util: true, ref: false, addr: true }, oD().rec || {}, { ok: false }));
 function oRez() {
@@ -1809,13 +1811,13 @@ function oMe() {
   return `<div class="page">${ph('My home', '', gear())}<div class="card kg lift" style="margin-top:8px"><div class="row">${avatar(d.tenant, '', 60)}<div class="grow"><div class="t1" style="font-size:18px">${esc(d.tenant || '')}</div><div class="t2">${esc([d.unit, d.street].filter(Boolean).join(' · '))}</div><div class="t2">${esc(d.city || '')}</div></div><button class="btn xs" data-act="oEdit">Edit</button></div>${d.moved ? `<div class="divider"></div><div class="t2" style="margin:0">Moved out ${fDayY(d.moved)}</div>` : ''}</div>
     <div class="card" style="margin-top:12px;padding:2px 16px"><div class="list">${row('rent', 'Rent', N(d.rent) ? money2(d.rent) + ' a month · due on the ' + ordinal(N(d.due) || 1) : '', 'g')}${row('door', 'Moved in', d.start ? fDayY(d.start) : '')}${row('cal', 'Lease ends', d.end ? fDayY(d.end) : '', 's')}${(d.incl || []).length ? row('bolt', 'Included in your rent', esc((x => x.charAt(0) + x.slice(1).toLowerCase())(oAnd(d.incl.map(x => UT[x] || x)))), 's') : ''}</div></div>
     <div class="eyebrow">Your landlord</div><div class="card"><div class="row">${avatar(d.ll_name || '?', '', 46, true)}<div class="grow"><div class="t1">${esc(d.ll_name || 'Not added yet')}</div><div class="t2">${esc([d.ll_phone, d.ll_email].filter(Boolean).join(' · ')) || 'Add a phone or email to send things faster'}</div></div></div><div class="btns" style="grid-template-columns:repeat(${tel || d.ll_email ? 2 * !!tel + !!d.ll_email : 1},minmax(0,1fr));margin-top:12px">${tel ? `<a class="btn sm soft" href="tel:${esc(tel)}">${I('phone', 16)} Call</a><a class="btn sm soft" href="sms:${esc(tel)}">${I('sms', 16)} Text</a>` : ''}${d.ll_email ? `<a class="btn sm soft" href="mailto:${esc(d.ll_email)}">${I('mail', 16)} Email</a>` : ''}${tel || d.ll_email ? '' : '<button class="btn sm soft" data-act="oEdit2">Add contact</button>'}</div></div>
-    <div class="eyebrow">Your record</div><div class="card" style="padding:2px 16px"><div class="list"><a href="#record"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('receipt', 19)}</span><div class="grow"><div class="t1">My rental record</div><div class="t2">Your payments and receipts in one PDF</div></div>${I('chev', 16, 2)}</a><a href="#bills"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I('bolt', 19)}</span><div class="grow"><div class="t1">Utility bills</div></div>${I('chev', 16, 2)}</a>${d.moved ? set('oMoveUndo', 'home2', 'I still live here', '') : set('oMove', 'door', 'I’m moving out', 'Keeps this record and starts a new one')}${n > 1 ? set('switch', 'home2', 'Switch home', pl(n, 'home')) : ''}</div></div>
+    <div class="eyebrow">Your record</div><div class="card" style="padding:2px 16px"><div class="list">${REC_ON ? `<a href="#record"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('receipt', 19)}</span><div class="grow"><div class="t1">My rental record</div><div class="t2">Your payments and receipts in one PDF</div></div>${I('chev', 16, 2)}</a>` : `<a href="#rent"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('receipt', 19)}</span><div class="grow"><div class="t1">Rent and receipts</div></div>${I('chev', 16, 2)}</a>`}<a href="#bills"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I('bolt', 19)}</span><div class="grow"><div class="t1">Utility bills</div></div>${I('chev', 16, 2)}</a>${d.moved ? set('oMoveUndo', 'home2', 'I still live here', '') : set('oMove', 'door', 'I’m moving out', 'Keeps this record and starts a new one')}${n > 1 ? set('switch', 'home2', 'Switch home', pl(n, 'home')) : ''}</div></div>
     <a class="card tight row" href="#join" style="margin-top:12px"><span class="ico g">${I('key')}</span><div class="grow"><div class="t1">Got an invite from your landlord?</div><div class="t2">Enter the code to join them in Larenta</div></div>${I('chev', 18, 2)}</a>
     ${setRow()}
     ${DEMO ? '' : `<button class="btn link" style="margin:14px 4px 0;color:var(--dim);font-size:13.5px" data-act="oErase">Delete this home and its record</button>`}
     <p class="note" style="text-align:center;margin-top:22px">Larenta · <a href="/privacy" style="text-decoration:underline">Privacy</a> · <a href="/terms" style="text-decoration:underline">Terms</a></p></div>${oNav('me')}`;
 }
-const OROUTES = { home: oHome, rent: oRent, paid: oPaid, past: oPast, repairs: oRepairs, 'repair-new': oRepairNew, letter: oLetter, bills: oBills, record: oRez, me: oMe, start: vStart, join: () => vNoHome(), alerts: () => vAlerts() };
+const OROUTES = { home: oHome, rent: oRent, paid: oPaid, past: oPast, repairs: oRepairs, 'repair-new': oRepairNew, letter: oLetter, bills: oBills, ...(REC_ON ? { record: oRez } : {}), me: oMe, start: vStart, join: () => vNoHome(), alerts: () => vAlerts() };
 const oView = (k, a) => k === 'payment' ? oPayV(a) : k === 'month' ? oMonthV(a) : k === 'repair' ? oRepairV(a) : (OROUTES[k] || oHome)();
 
 /* ============ sending: always from the renter's own phone ============ */
@@ -1964,7 +1966,7 @@ function vWelcome() {
 }
 function vNoHome() {
   return `<div class="welcome">${heroHTML(310, true)}<div class="brand wb" style="justify-content:space-between"><span class="row" style="gap:10px"><img src="icon-192.png" alt="">Larenta</span>${langPick()}</div><div class="panel">
-    ${O.home ? back('#me', 'My home') : ''}<h1 class="h1">Join your home</h1><p class="mut" style="margin:8px 0 18px">Type the invite code from your landlord, or open the invite link they sent you.</p>
+    ${O.home ? back('#me', 'My home') : ''}${(H.bye || []).slice(0, 1).map(x => `<div class="card kg" style="margin-bottom:18px"><div class="t1">${x.name && x.name !== 'Your landlord' ? esc(first(x.name)) + ' closed their Larenta account' : 'Your landlord closed their Larenta account'}</div><div class="t2">${x.place ? `<span data-nt>${esc(x.place)}</span> · ` : ''}${fDay(String(x.at).slice(0, 10))}</div><div style="margin-top:8px">This home and its receipts are no longer in the app. You can keep your own rent record here, free.</div><div class="btns c2" style="margin-top:12px"><button class="btn pri" data-act="oOwn">Start my record</button><button class="btn" data-act="byeOk" data-id="${esc(x.id)}">OK</button></div></div>`).join('')}<h1 class="h1">Join your home</h1><p class="mut" style="margin:8px 0 18px">Type the invite code from your landlord, or open the invite link they sent you.</p>
     <form id="joinF" class="card"><div class="field" style="margin-top:0"><label for="jName">Your name</label><input class="in" id="jName" autocomplete="name" placeholder="First and last name" value="${esc((H.auth && H.auth.name) || '')}"></div>
       <div class="field"><label for="jCode">Invite code</label><input class="in code" id="jCode" autocapitalize="characters" autocomplete="off" placeholder="ABCD2345EF" value="${esc(JOIN)}" style="text-transform:uppercase"></div>
       <div class="err" id="jErr" role="alert">${esc(H.joinErr || '')}</div><button class="btn pri full" style="height:52px" type="submit">Join my home</button></form>
@@ -2189,7 +2191,7 @@ const ACT = {
       <div class="eyebrow">App look</div>${lookPicker()}<div class="note">Auto follows the weather at your home.</div>
       <div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">${OWN() || H.none || !H.unit || H.closed ? '' : row('photo', 'camera', 'Profile photo', 'Add, change or hide it', 'g')}${H.install ? row('install', 'down', 'Add to home screen', 'Open your home like an app', 'g') : ''}
         <a href="mailto:support@getlarenta.com"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I('mail', 19)}</span><div class="grow"><div class="t1">Get help</div><div class="t2" data-nt>support@getlarenta.com</div></div>${I('chev', 16, 2)}</a>
-        ${DEMO ? `<a href="${OWN() ? '?own' : '?'}"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('logout', 19)}</span><div class="grow"><div class="t1">Leave the demo</div></div>${I('chev', 16, 2)}</a>` : row('signout', 'logout', 'Sign out', esc(H.user && H.user.email || '')) + row('signoutall', 'shield', 'Sign out everywhere', 'Lost a phone? This ends every device.', 'a')}</div></div>
+        ${DEMO ? `<a href="${OWN() ? '?own' : '?'}"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('logout', 19)}</span><div class="grow"><div class="t1">Leave the demo</div></div>${I('chev', 16, 2)}</a>` : row('signout', 'logout', 'Sign out', esc(H.user && H.user.email || '')) + row('signoutall', 'shield', 'Sign out everywhere', 'Lost a phone? This ends every device.', 'a')}</div></div>${DEMO || VIEW ? '' : `<button class="btn link" style="display:block;margin:14px auto 0;min-height:44px;color:var(--dim);font-size:14px" data-act="delAsk">Delete my account</button>`}
       <p class="note" style="text-align:center;margin-top:16px"><a href="/privacy" style="text-decoration:underline">Privacy</a> · <a href="/terms" style="text-decoration:underline">Terms</a></p>`);
   },
   async lang(el) { const v = el.dataset.v; if (v === LG.cur) return; el.style.opacity = .6; if (await LG.set(v)) { render(true); ACT.settings(); } else { el.style.opacity = ''; toast('Couldn’t load that language. Check your connection and try again.'); } },
@@ -2319,6 +2321,28 @@ const ACT = {
     if (error && !gone(error)) return toast('Couldn’t reach Larenta, so nothing was signed out. Try again in a moment.');
     bye('all');
   },
+  delAsk() {
+    const linked = H.units.length > 0;
+    sheet(`<h2>Delete your account</h2><p class="mut" style="margin:6px 0 0">${O.homes.length ? 'This deletes your sign-in, your profile photo, your bulletin posts and everything in the record you keep on your own.' : 'This deletes your sign-in, your profile photo and your bulletin posts.'} It can’t be undone.</p>
+      ${linked ? `<div class="card flat" style="margin-top:14px"><div class="t1" style="font-size:15px">Save your receipts first</div><div class="t2">You won’t be able to open them after this. The messages, repairs and payments you sent ${esc(LL())} stay in their records, and they’ll see that you deleted your account.</div></div>` : ''}
+      <form id="delF"><div class="field"><label for="delT">Type DELETE to confirm</label><input class="in" id="delT" autocomplete="off" autocapitalize="characters" data-nt></div><div class="err" id="delE" role="alert"></div>
+      <div class="btns c2" style="margin-top:14px"><button class="btn" type="button" data-close>Keep my account</button><button class="btn" type="submit" style="border-color:var(--cor);color:var(--cor)">Delete it</button></div></form>
+      <p class="note">We keep a short note that an account was deleted. Your email is erased from it after 30 days.</p>`, el => $('#delF', el).addEventListener('submit', async e => {
+      e.preventDefault(); const er = $('#delE', el), b = $('#delF [type=submit]', el); er.textContent = ''; if ($('#delT', el).value.trim().toUpperCase() !== 'DELETE') { er.textContent = 'Type DELETE in the box first.'; return; }
+      busy(b, true, 'Deleting…');
+      try {
+        const s = await live.session(); if (!s) throw new Error('signed_out');
+        const go1 = f => fetch(SB_URL + '/functions/v1/' + f, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify({ confirm: 'DELETE' }) });
+        let r = null; try { r = await go1('close-account'); } catch (x) {} if (!r || r.status === 404) r = await go1('delete-account');
+        if (r.status === 409) { er.textContent = 'You also have a paid landlord plan. Cancel it in the Larenta landlord app first, so you aren’t charged again.'; busy(b, false); return; }
+        if (r.status === 403) { er.textContent = 'This account can’t be deleted from the app.'; busy(b, false); return; }
+        if (!r.ok) throw new Error('error ' + r.status);
+        try { await H.sb.auth.signOut({ scope: 'local' }); } catch (x) {} store.set('unit', null); store.set('own-start', 0);
+        sheet(`<h2>Your account is deleted</h2><p class="mut" style="margin:6px 0 0">Thanks for trying Larenta Home. You can come back any time with a new account.</p><button class="btn pri full" style="height:52px;margin-top:16px" type="button" data-act="signout">Done</button>`);
+      } catch (x) { er.textContent = 'Couldn’t delete it right now. Check your connection and try again.'; busy(b, false); }
+    }));
+  },
+  async byeOk(el) { try { await H.sb.from('hub_goodbyes').delete().eq('id', el.dataset.id); } catch (e) {} H.bye = (H.bye || []).filter(x => String(x.id) !== el.dataset.id); render(true); },
   async leave() { if (!confirm('Leave this home? You’ll lose access to its messages and receipts. Your landlord can invite you again.')) return; try { await api.leave(); location.href = location.pathname; } catch (e) { fail(e); } },
   async google() { const err = $('#aErr'); try { const { error } = await H.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + (JOIN ? '?join=' + JOIN : ownStart() ? '?own' : ''), queryParams: { prompt: 'select_account' } } }); if (error) throw error; } catch (e) { if (err) err.textContent = 'Google sign-in isn’t available right now. Use your email.'; } },
   authBack() { H.auth = { step: '', email: (H.auth || {}).email, name: (H.auth || {}).name }; render(); },
