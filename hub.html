@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RXdO5Ea1lVZDGGnWHHP/pbO5hhcj/K4AMkS7EqOV0/I='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Dhgm8oNwjOi519t+Ql52TZjcuqxFJuXoDxo5yJVDKdg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -293,6 +293,13 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.45}
 html:is([lang=vi],[lang^=zh]){--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}html[lang^=zh]{--serif:system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
 .top .brand{white-space:nowrap}@media (max-width:400px){.top .top-r{gap:6px}.top:has(.demo-tag) .brand{font-size:0;gap:0}.top:has(.demo-tag) .demo-tag{font-size:11.5px}}@media (max-width:372px){.top .brand{font-size:0}}
 @media (max-width:360px){.tiles{gap:4px}.tile .ti{width:48px;height:48px}.rentbtns{width:122px}.big{font-size:34px}}
+.lgs{display:grid;gap:10px;margin-top:18px}.welcome .lgs{margin-top:6px}.lgb{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}.lgb b{display:block;font-size:19px;font-weight:700;line-height:1.25}.lgb .grow>span{display:block;margin-top:2px;font-size:14px;color:var(--mut)}.lgb svg{flex:none;color:var(--gold)}.lgb:first-child,.lgb.on{border-color:var(--gold)}.lgb.on{background:var(--goldbg)}.lgb:disabled{opacity:.7}.lgb.on:disabled{opacity:1}
+.su{padding-bottom:calc(120px + env(safe-area-inset-bottom))}.su-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}.su-top .btn.link{font-size:14.5px;min-height:44px}.su .status{margin-top:4px}.su-h{font-size:30px;line-height:1.15;margin:24px 0 0;text-wrap:balance}.su-s{margin:8px 0 6px;font-size:15.5px;line-height:1.45}
+.su .field{margin-top:20px}.su .field>label,.su .lab{font-size:15px;color:var(--ink);margin-bottom:8px}.su .opt{font-weight:500;color:var(--dim);font-size:13px}.su .in{font-size:17px}.su textarea.in{min-height:84px}.chip.xl{height:auto;min-height:46px;padding:10px 18px;border-radius:23px;font-size:15.5px}.su .btns.c2 .field{min-width:0}
+.su-go{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(10,18,32,0),var(--bg) 30%)}.su-go .btn{max-width:560px;margin:0 auto;display:flex}
+.su-l{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 0;border:0;border-top:1px solid var(--line2);background:none;color:var(--ink);text-align:left;cursor:pointer}.su-l:first-child{border-top:0}.su-l small{display:block;font-size:13px;color:var(--mut)}.su-l b{display:block;font-size:15.5px;font-weight:600;overflow-wrap:anywhere}.su-l em{flex:none;font-style:normal;font-size:14px;font-weight:650;color:var(--gold)}
+.su-ok{text-align:center;padding-top:72px}.su-ok .mut{margin:10px auto 0;max-width:34ch}.su-ck{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 22px;border-radius:50%;background:var(--embg,rgba(63,214,151,.14));color:var(--em)}
+.top{gap:8px}@media(max-width:400px){html:not([lang=en]) .top:not(:has(.demo-tag)) .brand{font-size:16px;gap:7px}html:not([lang=en]) .top .top-r{gap:6px}}
 
 </style>
 </head>
@@ -1004,7 +1011,7 @@ function vHome() {
       <div class="t2">${L.offer ? esc(ll) + ' sent your renewal offer · tap to see it' : a ? 'You told ' + esc(ll) + ': ' + ANS[a].replace('I’d like to ', '').replace('I’m ', '') : (L.days >= 0 ? L.days + ' days left · will you renew?' : 'Talk to ' + esc(ll) + ' about what’s next')}</div></div>${I('chev', 18, 2)}</a>
       ${!a && !L.offer ? `<div class="btns c3" style="margin-top:12px"><button class="btn pri sm" data-act="renew" data-v="yes">Yes, renew</button><button class="btn sm" data-act="renew" data-v="unsure">Not sure</button><button class="btn sm" data-act="renew" data-v="moving">Moving out</button></div>` : ''}</div>`;
   }
-  h += `<div class="tiles">
+  h += setupCard() + `<div class="tiles">
     <a class="tile" href="#repairs"><span class="ti">${I('wrench', 22)}</span>Repairs${rp.length ? `<span class="bd">${rp.length}</span>` : ''}</a>
     <a class="tile" href="#messages"><span class="ti">${I('chat', 22)}</span>Messages${un ? `<span class="bd">${un}</span>` : ''}</a>
     <a class="tile" href="#utilities"><span class="ti">${I('drop', 22)}</span>Utilities${bi.high ? '<span class="bd a" aria-label="Bill running high">!</span>' : ''}</a>
@@ -1199,7 +1206,7 @@ function vMe() {
       ${ins.need ? row('shield', 'Renter’s insurance', ins.has ? 'On file ' + I('check', 14, 3) : 'Needed. Send ' + esc(ll) + ' a copy when you have it.', ins.has ? 'e' : 'a') : ''}
       ${s.emergency && (s.emergency.name || s.emergency.phone) ? row('phone', 'Your emergency contact', esc([s.emergency.name, s.emergency.phone].filter(Boolean).join(' · ')), 'c') : ''}
     </div></div>
-    <button class="btn link" style="margin:10px 4px 0;font-size:14px" data-act="contact">Something out of date? Tell ${esc(ll)} ${I('chev', 14, 2.4)}</button>
+    ${setupRow()}<button class="btn link" style="margin:10px 4px 0;font-size:14px" data-act="contact">Something out of date? Tell ${esc(ll)} ${I('chev', 14, 2.4)}</button>
     <div class="eyebrow">Your landlord</div><div class="card"><div class="row">${avatar(lld.name || ll, llPhoto(), 46, true)}<div class="grow"><div class="t1">${esc(lld.name || ll)}</div><div class="t2">Landlord</div></div></div>
       <div class="btns" style="grid-template-columns:repeat(${(1 + !!lld.phone * 2 + !!lld.email) === 4 ? 2 : 1 + !!lld.phone * 2 + !!lld.email},minmax(0,1fr));margin-top:12px">${lld.phone ? `<a class="btn sm soft" href="tel:${esc(lld.phone.replace(/[^\d+]/g, ''))}">${I('phone', 16)} Call</a><a class="btn sm soft" href="sms:${esc(lld.phone.replace(/[^\d+]/g, ''))}">${I('sms', 16)} Text</a>` : ''}${lld.email ? `<a class="btn sm soft" href="mailto:${esc(lld.email)}">${I('mail', 16)} Email</a>` : ''}<a class="btn sm soft" href="#messages">${I('chat', 16)} Message</a></div></div>
     ${setRow()}${H.units.length + O.homes.length > 1 ? `<button class="card tight row" style="width:100%;text-align:left;margin-top:12px" data-act="switch"><span class="ico">${I('home2')}</span><div class="grow"><div class="t1">Switch home</div><div class="t2">${H.units.length + O.homes.length} homes</div></div>${I('chev', 18, 2)}</button>` : ''}
@@ -1312,7 +1319,7 @@ const say = (kind, x, only) => { const d = (x && x.data) || {}; if (window.LrFli
 /* ============ Messages ============ */
 function vMsgs() {
   const ll = LL(), lld = U().landlord || {}, ph_ = (lld.phone || '').replace(/[^\d+]/g, ''), nm = first(myName()) || 'You';
-  const evs = H.items.filter(i => ['message', 'paid', 'repair', 'renewal', 'plan', 'contact', 'receipt', 'offer', 'bill'].includes(i.kind)).slice().sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const evs = H.items.filter(i => ['message', 'paid', 'repair', 'renewal', 'plan', 'contact', 'receipt', 'offer', 'bill'].includes(i.kind) && (i.kind !== 'contact' || DEMO || !i.author || !H.user || i.author === H.user.id)).slice().sort((a, b) => a.created_at.localeCompare(b.created_at));
   let day = '', body = '', last = '';
   for (const e of evs) {
     const d = new Date(e.created_at).toDateString();
@@ -1341,7 +1348,7 @@ function evLine(e) {
   if (e.kind === 'repair') return `${I('wrench', 14)} Repair: ${esc(d.cat || '')} · ${RLAB[e.status] || e.status}`;
   if (e.kind === 'renewal') return `${I('cal', 14)} You answered: ${esc((ANS[d.answer] || '').replace('I’d like to ', '').replace('I’m ', ''))}`;
   if (e.kind === 'plan') return `${I('clock', 14)} Payment plan request · ${e.status === 'approved' ? '<span class="em">approved</span>' : e.status === 'declined' ? 'declined' : 'waiting'}`;
-  if (e.kind === 'contact') return `${I('user', 14)} You updated your info`;
+  if (e.kind === 'contact') return `${I('user', 14)} ${e.data && e.data.setup ? 'You sent your details' : 'You updated your info'}`;
   if (e.kind === 'offer') return `${I('gift', 14)} <a href="#lease" class="gold">${esc(ll)} sent a renewal offer</a>`;
   if (e.kind === 'bill') return `${I('receipt', 14)} <a href="#utilities" class="gold">${esc(ll)} shared ${/^[aeiou]/i.test(d.type || 'utility') ? 'an' : 'a'} ${esc((d.type || 'utility').toLowerCase())} bill</a>`;
   return '';
@@ -1939,6 +1946,84 @@ function oSeed() {
   const el = [96, 88, 74, 70, 66, 71, 92, 101, 84, 69, 75, 98]; for (let k = 1; k <= 14; k++) { const m = ymAdd(ym, -k); O.items.push({ id: 'db' + k, home_id: 'dh1', kind: 'bill', created_at: at(k * 30), data: { type: 'electric', ym: m, amount: Math.round(el[(k - 1) % 12] * (k > 12 ? 1.12 : 1)) } }); }
 }
 
+/* ============ first-time set-up: language first, then a few short steps ============
+   The tenant fills in what only they know. Rent, lease, keys and mailbox come from the landlord, and the last step asks if those look right.
+   Never asked for: Social Security number, ID, date of birth, income, bank details, or anything about children. */
+const SETDEMO = DEMO && Q.get('demo') === 'setup';
+const SU = { d: null, lang: false, langOk: false, sent: false, auto: false, err: '' };
+const langPicked = () => { try { return !!localStorage.getItem('lr-lang'); } catch (e) { return true; } };
+const askLang = () => !VIEW && LG.list.length > 1 && !SU.langOk && !H.user && !DEMO && !langPicked();
+const suKey = () => 'setup-' + ((H.unit && H.unit.id) || '');
+const mySetup = () => H.items.find(i => i.kind === 'contact' && i.data && i.data.setup && (DEMO || !i.author || (H.user && i.author === H.user.id)));
+const LGO = { en: 'Continue in English', es: 'Continuar en español', zh: '使用中文继续', vi: 'Tiếp tục bằng tiếng Việt', tl: 'Magpatuloy sa Tagalog' };
+const langList = () => `<div class="lgs" data-nt>${[...LG.opts()].sort((a, b) => (b[0] === LG.cur) - (a[0] === LG.cur)).map(([k, n]) => `<button type="button" class="lgb" data-act="suLang" data-v="${k}" lang="${k}"><span class="grow"><b>${n}</b><span>${LGO[k] || n}</span></span>${I('chev', 20, 2.2)}</button>`).join('')}</div>`;
+function vLang() {
+  return `<div class="welcome">${heroHTML(310, true)}<div class="brand wb"><span class="row" style="gap:10px"><img src="icon-192.png" alt="">Larenta</span></div><div class="panel">
+    <h1 class="h1" style="font-size:32px">What language do you prefer?</h1><p class="mut" style="margin:8px 0 18px">You can change it any time in Settings.</p>${langList()}</div></div>`;
+}
+const SPET = [['none', 'No pets'], ['cat', 'Cat'], ['dog', 'Dog'], ['both', 'Cats and dogs'], ['other', 'Other']], SREACH = [['app', 'In this app'], ['text', 'Text'], ['call', 'Call'], ['email', 'Email']],
+  SREL = [['family', 'Family'], ['partner', 'Partner'], ['friend', 'Friend'], ['other', 'Other']], SENTER = [['yes', 'It’s OK to come in'], ['call', 'Call me first'], ['home', 'Only when I’m home']],
+  SPAY = [['zelle', 'Zelle'], ['venmo', 'Venmo'], ['cashapp', 'Cash App'], ['paypal', 'PayPal'], ['cash', 'Cash'], ['check', 'Check'], ['bank', 'Bank transfer'], ['money', 'Money order'], ['other', 'Other']];
+const lbl = (L, v) => (L.find(x => x[0] === v) || [])[1] || '';
+function suInit() {
+  if (SU.d) return; const old = mySetup(), dr = DEMO ? null : store.get(suKey(), null); SU.lang = SETDEMO || (!DEMO && !langPicked() && LG.list.length > 1); SU.err = ''; SU.sent = false;
+  if (dr) { SU.d = dr; return; } if (old) { const { setup, ...d } = old.data; SU.d = { ...d, ok: '', note: '' }; return; }
+  const s = U(), solo = H.mates.length < 2, em = (solo && s.emergency) || {}, pt = String((solo && s.pets) || '').split(' · '), pk = SPET.find(x => x[1] === pt[0]);
+  SU.d = { name: DEMO ? (SETDEMO ? 'Jordan Lee' : myName()) : myName() === 'You' ? '' : myName(), emName: em.name || '', emPhone: em.phone || '', petK: pk ? pk[0] : '', pets: pk ? pt.slice(1).join(' · ') : '', insK: s.insurance && s.insurance.has ? 'yes' : '' };
+}
+const suSteps = () => [...(SU.lang ? ['lang'] : []), 'you', 'em', 'home', 'care', 'check'];
+const suSave = () => { if (!DEMO && SU.d) store.set(suKey(), SU.d); };
+const suPh = v => !String(v || '').trim() || String(v).replace(/\D/g, '').length >= 10;
+function vSetup(arg) {
+  suInit(); const S = suSteps(), k = S.includes(arg) ? arg : S[0], n = S.indexOf(k), d = SU.d, ll = LL(), LLC = ll[0].toUpperCase() + ll.slice(1), s = U();
+  if (SU.sent) return `<div class="page su"><div class="su-ok"><span class="su-ck">${I('check', 40, 3)}</span><h1 class="h1">${esc(first(d.name))}, you’re all set</h1><p class="mut">${esc(LLC)} has your details. You can change them any time in My home.</p></div>
+    <a class="btn pri full" style="height:54px;margin-top:22px" href="#home">Go to my home</a><div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">
+    ${H.install ? `<button data-act="install"><span class="ico g">${I('down', 20)}</span><div class="grow"><div class="t1">Add to home screen</div><div class="t2">Open your home like an app</div></div>${I('chev', 16, 2)}</button>` : ''}
+    <a href="#messages"><span class="ico s">${I('chat', 20)}</span><div class="grow"><div class="t1">Say hi to ${esc(ll)}</div><div class="t2">Private, only you two see it</div></div>${I('chev', 16, 2)}</a>
+    <button data-act="photo"><span class="ico">${I('camera', 20)}</span><div class="grow"><div class="t1">Add a profile photo</div><div class="t2">So people know who’s who</div></div>${I('chev', 16, 2)}</button></div></div></div>`;
+  const f = (key, label, o = {}) => `<div class="field"><label for="su-${key}">${label}</label>${o.area ? `<textarea class="in" id="su-${key}" data-su="${key}" maxlength="${o.max || 300}" placeholder="${o.p || ''}">${esc(d[key] || '')}</textarea>` : `<input class="in" id="su-${key}" data-su="${key}" maxlength="${o.max || 80}" value="${esc(d[key] || '')}" placeholder="${o.p || ''}" ${o.a || ''}>`}${o.n ? `<div class="note" style="margin-top:6px">${o.n}</div>` : ''}</div>`;
+  const c = (key, label, L, o = {}) => `<div class="field" role="group" aria-label="${label}"><span class="lab">${label}</span><div class="chips">${L.map(([v, t]) => `<button type="button" class="chip xl" aria-pressed="${d[key] === v}" data-act="suPick" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>${o.n ? `<div class="note" style="margin-top:8px">${o.n}</div>` : ''}</div>`;
+  const tel = 'type="tel" inputmode="tel" autocomplete="'; let t = '', sub = '', b = '';
+  if (k === 'lang') { t = 'What language do you prefer?'; sub = 'You can change it any time in Settings.'; b = langList(); }
+  if (k === 'you') { t = 'How can ' + esc(ll) + ' reach you?'; sub = 'About 2 minutes. You can skip anything you like.'; b = f('name', 'Your name', { req: 1, a: 'autocomplete="name"', p: 'First and last name' }) + f('phone', 'Your phone', { a: tel + 'tel"', p: '(217) 555-0142' }) + c('reach', 'Best way to reach you', SREACH); }
+  if (k === 'em') { t = 'Who should ' + esc(ll) + ' call in an emergency?'; sub = 'Only if something happens at your home and nobody can reach you.'; b = f('emName', 'Their name', { p: 'Maria Lopez', a: 'autocomplete="off"' }) + f('emPhone', 'Their phone', { a: tel + 'off"', p: '(217) 555-0142' }) + c('emRel', 'Who are they to you?', SREL); }
+  if (k === 'home') { t = 'Who and what is at home?'; sub = 'So ' + esc(ll) + ' knows who has a key and which car is yours.'; b = f('adults', 'Other adults who live with you', { p: 'Names, 18 and older', max: 160, n: (s.co || []).length ? 'Already on file: <span data-nt>' + esc(s.co.join(', ')) + '</span>' : '' })
+    + c('petK', 'Pets', SPET, { n: 'Service and assistance animals aren’t pets. You don’t need to list them here.' }) + (d.petK && d.petK !== 'none' ? f('pets', 'About your pets', { p: '1 cat, Luna', max: 120 }) : '')
+    + c('car', 'Do you park a car here?', [['yes', 'Yes'], ['no', 'No']]) + (d.car === 'yes' ? `<div class="btns c2">${f('carIs', 'Color and model', { p: 'Blue Honda Civic', max: 60 })}${f('plate', 'License plate', { p: 'ABC 1234', max: 16, a: 'autocapitalize="characters" autocomplete="off"' })}</div>` : ''); }
+  if (k === 'care') { t = 'Repairs and rent'; sub = 'So repairs happen the way you want.'; b = c('enter', 'If something needs fixing and you’re out', SENTER, { n: 'In an emergency, like a burst pipe, your landlord may have to come in right away.' }) + f('text', 'Anything to know before coming in?', { area: 1, p: 'Like “The dog is friendly” or “I work nights”' })
+    + c('pay', 'How do you usually pay rent?', SPAY) + (d.pay && !['cash', 'other'].includes(d.pay) ? f('payName', 'Name on your payments', { p: 'If it’s different from yours', max: 60 }) : '')
+    + c('insK', 'Do you have renter’s insurance?', [['yes', 'Yes'], ['no', 'Not yet']], { n: d.insK === 'no' ? 'It covers your own things if there’s a fire, theft or water damage. Your landlord’s insurance usually doesn’t.' : '' }) + (d.insK === 'yes' ? `<div class="btns c2">${f('insBy', 'Company', { p: 'Company name', max: 60 })}${f('insEnd', 'Good until', { a: 'type="date"' })}</div>` : ''); }
+  if (k === 'check') { t = 'Does this look right?'; sub = 'This is what ' + esc(ll) + ' has on file for your home.'; const tr = x => esc(LG.T ? LG.T(x) : x), L = s.lease || {}, kv = (a, v) => v ? `<div class="kv"><span>${a}</span><b>${v}</b></div>` : '', has = [kv('Address', `<bdi data-nt>${esc([s.unit, s.street].filter(Boolean).join(' · '))}</bdi>`), kv('Rent', N(s.rent) ? money(s.rent) + ' a month' : ''), kv('Due on the', N(s.rent) ? ordinal(N(s.due) || 1) : ''), kv('Lease', L.start || L.end ? [L.start ? fDayY(L.start) : '', L.end ? fDayY(L.end) : ''].filter(Boolean).join(' – ') : ''), kv('Security deposit', N(s.deposit) ? money(s.deposit) : ''), kv('Included in your rent', (s.utilsIn || []).map(u => tr(UT[u] || u)).join(', '))].join('');
+    const line = (g, a, v) => v ? `<button type="button" class="su-l" data-act="suGo" data-v="${g}"><span class="grow"><small>${a}</small><b data-nt>${v}</b></span><em>Edit</em></button>` : '';
+    const mine = line('you', 'Your phone', [esc(d.phone || ''), d.reach ? tr(lbl(SREACH, d.reach)) : ''].filter(Boolean).join(' · ')) + line('em', 'Emergency contact', [esc(d.emName || ''), d.emRel ? tr(lbl(SREL, d.emRel)) : '', esc(d.emPhone || '')].filter(Boolean).join(' · ')) + line('home', 'Lives with you', esc(d.adults || '')) + line('home', 'Pets', d.petK ? [tr(lbl(SPET, d.petK)), d.petK === 'none' ? '' : esc(d.pets || '')].filter(Boolean).join(' · ') : '') + line('home', 'Car', d.car === 'yes' ? [d.carIs, d.plate].filter(Boolean).map(esc).join(' · ') || tr('Yes') : d.car ? tr('No') : '') + line('care', 'If something needs fixing and you’re out', d.enter ? tr(lbl(SENTER, d.enter)) : '') + line('care', 'Pays with', d.pay ? tr(lbl(SPAY, d.pay)) : '') + line('care', 'Renter’s insurance', d.insK ? [tr(d.insK === 'yes' ? 'Yes' : 'Not yet'), d.insK === 'yes' ? esc(d.insBy || '') : ''].filter(Boolean).join(' · ') : '');
+    b = `<div class="card" style="padding:4px 16px;margin-top:14px">${has}</div><div class="chips" style="margin-top:12px">${[['yes', 'Looks right'], ['no', 'Something’s off']].map(([v, l]) => `<button type="button" class="chip xl" aria-pressed="${d.ok === v}" data-act="suPick" data-k="ok" data-v="${v}">${l}</button>`).join('')}</div>${d.ok === 'no' ? f('note', 'What’s off?', { req: 1, area: 1, max: 500, p: 'Like “My lease ends in June”' }) : ''}
+      <div class="eyebrow" style="margin-top:22px">What you’re sending</div>${mine ? `<div class="card" style="padding:2px 16px">${mine}</div>` : '<div class="note">Just your name for now. You can add more later.</div>'}<div class="note" style="margin-top:12px">${I('lock', 14)} Only ${esc(ll)} gets this. Your neighbors don’t see it.</div>`; }
+  const last = k === 'check';
+  return `<div class="page su"><div class="su-top">${n ? `<button class="back" type="button" data-act="suBack">${I('chevL', 20, 2.2)}Back</button>` : '<span></span>'}<button class="btn link" type="button" data-act="suLater">Finish later</button></div>
+    <div class="status" role="progressbar" aria-valuemin="1" aria-valuemax="${S.length}" aria-valuenow="${n + 1}" aria-label="Set-up">${S.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>
+    <h1 class="h1 su-h">${t}</h1><p class="mut su-s">${sub}</p><form id="suF" data-k="${k}">${b}<div class="err" id="suErr" role="alert">${esc(SU.err)}</div>${k === 'lang' ? '' : `<div class="su-go"><button class="btn pri full" type="submit" style="height:54px">${last ? `${I('send', 17, 2)} Send to ${esc(ll)}` : 'Continue'}</button></div>`}</form></div>`;
+}
+/* the card on Home until it's done, and the row in My home */
+function setupCard() {
+  if (VIEW || (DEMO && !SETDEMO) || OWN() || !H.unit || H.closed || mySetup() || store.get('setup-hide-' + H.unit.id, 0)) return '';
+  return `<div class="card kg" style="margin-top:12px"><div class="row"><span class="ico g">${I('user')}</span><div class="grow"><div class="t1">Finish setting up</div><div class="t2">Tell ${esc(LL())} how to reach you. About 2 minutes.</div></div></div><div class="btns c2" style="margin-top:12px"><a class="btn pri sm" href="#setup">${store.get(suKey(), null) ? 'Keep going' : 'Start'}</a><button class="btn sm" data-act="suHide">Not now</button></div></div>`;
+}
+function setupRow() {
+  if (VIEW) return ''; const m = mySetup();
+  return `<a class="card tight row" href="#setup/you" style="margin-top:12px"><span class="ico g">${I('user')}</span><div class="grow"><div class="t1">My details</div><div class="t2">${m ? 'Sent ' + fDay(String(m.created_at).slice(0, 10)) + (m.status === 'done' ? ' · saved by ' + esc(LL()) : '') : 'Phone, emergency contact, pets, car and more'}</div></div>${I('chev', 18, 2)}</a>`;
+}
+async function suSend(btn) {
+  const d = { ...SU.d }, out = { setup: 1, lang: LG.cur };
+  if (!d.petK || d.petK === 'none') delete d.pets; if (d.car !== 'yes') { delete d.carIs; delete d.plate; } if (d.insK !== 'yes') { delete d.insBy; delete d.insEnd; } if (d.ok !== 'no') delete d.note;
+  ['name', 'phone', 'reach', 'emName', 'emRel', 'emPhone', 'adults', 'petK', 'pets', 'car', 'carIs', 'plate', 'enter', 'text', 'pay', 'payName', 'insK', 'insBy', 'insEnd', 'ok', 'note'].forEach(k => { const v = String(d[k] || '').trim(); if (v) out[k] = v; });
+  busy(btn, true, 'Sending…');
+  try {
+    if (out.name && out.name !== myName()) { try { await api.rename(out.name); const me = H.mates.find(x => x.user_id === H.user.id); if (me) me.name = out.name; } catch (e) {} }
+    await api.addItem('contact', out); clearTimeout(SU.t); store.set(suKey(), null); SU.sent = true; SU.d = out; render(); scrollTo(0, 0);
+  } catch (e) { busy(btn, false); fail(e, $('#suErr')); }
+}
+function suStart() { if (!SU.auto || VIEW || H.none || OWN() || H.closed || !H.unit || mySetup()) { SU.auto = false; return; } SU.auto = false; go('#setup'); }
+
 /* ============ sign in and join ============ */
 const JOIN = (Q.get('join') || store.get('join', '') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 if (Q.get('join')) store.set('join', JOIN);
@@ -2103,12 +2188,13 @@ function render(keepScroll) {
   const root = $('#app'), y = scrollY;
   fxStop();
   if (!H.ready) { root.innerHTML = vLoading(); return; }
+  if (askLang()) { root.innerHTML = vLang(); afterRender('lang'); return; }
   if (!H.user && !DEMO) { root.innerHTML = vWelcome(); afterRender('welcome'); return; }
   const [k, arg] = (location.hash.slice(1) || 'home').split('/');
   if (H.none) { const own = k === 'start' || (ownStart() && k !== 'join'); root.innerHTML = own ? vStart() : vNoHome(); afterRender('nohome'); if (!keepScroll) scrollTo(0, 0); return; }
   if (OWN()) { root.innerHTML = oView(k, arg); curView = k; applyTone(); scrollTo(0, keepScroll ? y : 0); afterRender(k); return; }
   if (H.closed) { root.innerHTML = k === 'receipt' ? vReceipt(arg) : k === 'join' ? vNoHome() : vClosed(); afterRender('closed'); if (!keepScroll) scrollTo(0, 0); return; }
-  const fn = k === 'receipt' ? () => vReceipt(arg) : (ROUTES[k] || vHome);
+  const fn = k === 'receipt' ? () => vReceipt(arg) : k === 'setup' && !VIEW ? () => vSetup(arg) : (ROUTES[k] || vHome);
   root.innerHTML = fn();
   curView = k; applyTone();
   if (keepScroll) scrollTo(0, y); else scrollTo(0, 0);
@@ -2131,7 +2217,7 @@ function afterRender(k) {
     b.addEventListener('click', async () => { store.set('lang-asked', 1); const v = mi.value; await G.set(l); render(true); const n = $('#msgIn'); if (n) { n.value = v; n.focus(); n.dispatchEvent(new Event('input')); } });
   });
 }
-addEventListener('hashchange', () => { closeSheet(); if (location.hash !== '#paid') { H.paidPre = null; H.paidShot = null; } if (location.hash !== '#lease') { H.renewEdit = false; H.renewPick = ''; } render(); });
+addEventListener('hashchange', () => { closeSheet(); if (SU.sent && !/^#setup/.test(location.hash)) { SU.sent = false; SU.d = null; } if (location.hash !== '#paid') { H.paidPre = null; H.paidShot = null; } if (location.hash !== '#lease') { H.renewEdit = false; H.renewPick = ''; } render(); });
 
 /* ============ view only: look around, send nothing ============ */
 const LOOK = new Set(['close', 'view', 'bill', 'repair', 'look', 'setLook', 'code', 'copy', 'pay', 'pdf', 'mail', 'paidFromSheet', 'chipPick', 'renew', 'renewPick', 'renewEdit', 'rpPick', 'rpUrgent', 'contact', 'plan', 'npost', 'rename', 'photo']);
@@ -2184,6 +2270,15 @@ function paySheet(k0) {
   });
 }
 const ACT = {
+  async suLang(el) { const v = el.dataset.v; $$('.lgb').forEach(b => { b.disabled = true; }); el.classList.add('on'); const ok = await LG.set(v); SU.langOk = true; if (!ok) toast('Couldn’t load that language. You can pick it again in Settings.'); if (/^#setup/.test(location.hash)) ACT.suNext(); else render(); },
+  suPick(el) { const k = el.dataset.k, v = el.dataset.v; SU.d[k] = SU.d[k] === v ? '' : v; SU.err = ''; suSave(); render(true); const b = $(`.su [data-k="${k}"][data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); },
+  suGo(el) { go('#setup/' + el.dataset.v); },
+  suBack() { const S = suSteps(), n = S.indexOf($('#suF').dataset.k); SU.err = ''; go('#setup/' + S[Math.max(0, n - 1)]); },
+  suNext() { const S = suSteps(), k = $('#suF').dataset.k, n = S.indexOf(k), d = SU.d, bad = k === 'you' && !String(d.name || '').trim() ? ['Type your name first.', 'name'] : k === 'you' && !suPh(d.phone) ? ['That phone number looks short. Include the area code.', 'phone'] : k === 'em' && !suPh(d.emPhone) ? ['That phone number looks short. Include the area code.', 'emPhone'] : k === 'check' && d.ok === 'no' && !String(d.note || '').trim() ? ['Tell them what’s off, or tap Looks right.', 'note'] : null;
+    if (bad) { $('#suErr').textContent = bad[0]; const i = $('#su-' + bad[1]); if (i) i.focus(); return; }
+    if (k === 'check') return suSend($('#suF [type=submit]')); go('#setup/' + S[n + 1]); },
+  suLater() { suSave(); toast('Saved. You can finish any time from Home.'); go('#home'); },
+  suHide() { store.set('setup-hide-' + H.unit.id, 1); render(true); toast('It’s in My home whenever you want it.'); },
   settings() {
     const row = (act, ic, t, s2, c = '') => `<button data-act="${act}"><span class="ico ${c}" style="width:38px;height:38px;border-radius:12px">${I(ic, 19)}</span><div class="grow"><div class="t1">${t}</div>${s2 ? `<div class="t2">${s2}</div>` : ''}</div>${I('chev', 16, 2)}</button>`, z = store.get('text', 1);
     sheet(`<h2>Settings</h2>${LG.list.length > 1 ? `<div class="eyebrow">Language</div><div class="chips" data-nt>${LG.opts().map(([k, n]) => `<button class="chip" aria-pressed="${k === LG.cur}" data-act="lang" data-v="${k}" lang="${k}">${n}</button>`).join('')}</div>` : ''}
@@ -2314,7 +2409,7 @@ const ACT = {
   install() { if (H.install) { H.install.prompt(); H.install = null; render(true); } },
   switch() { sheet(`<h2>Switch home</h2><div class="list">${H.units.map(u => [u.id, u.snap, 'With your landlord']).concat(O.homes.map(h => ['own:' + h.id, h.data, h.data.moved ? 'Moved out' : 'Your own record'])).map(([id, s, t]) => `<button data-act="pickUnit" data-id="${esc(id)}"><div class="grow"><div class="t1">${esc([s.unit, s.street].filter(Boolean).join(' · '))}</div>${O.homes.length ? `<div class="t2">${t}</div>` : ''}</div>${(OWN() ? 'own:' + O.home.id : H.unit.id) === id ? I('check', 18, 2.6) : ''}</button>`).join('')}</div>`); },
   async pickUnit(el) { closeSheet(); if (DEMO) { oPick(el.dataset.id.slice(4)); O.rez = O.let = O.past = null; go('#home'); render(); return; } store.set('unit', el.dataset.id); O.rez = O.let = O.past = null; H.wx = null; H.nws = []; H.ready = false; location.hash = '#home'; render(); await boot2(); },
-  async signout() { try { await H.sb.auth.signOut({ scope: 'local' }); } catch (e) {} store.set('unit', null); location.href = location.pathname; },
+  async signout() { try { await H.sb.auth.signOut({ scope: 'local' }); } catch (e) {} store.set('unit', null); if (H.unit) store.set(suKey(), null); location.href = location.pathname; },
   async signoutall() {
     if (!confirm('Sign out on every phone, tablet and computer, including this one?')) return;
     let error; try { ({ error } = await H.sb.auth.signOut({ scope: 'global' })); } catch (x) { error = x; }
@@ -2414,7 +2509,7 @@ document.addEventListener('submit', async e => {
     const code = $('#jCode').value, name = $('#jName').value.trim(), err = $('#jErr');
     if (!code.trim()) { err.textContent = 'Type the invite code.'; return; }
     busy(btn, true, 'Joining…');
-    try { await api.join(code, name); clearJoin(); H.ready = false; render(); await boot2(); } catch (x) { busy(btn, false); err.textContent = joinErr(x); }
+    try { await api.join(code, name); clearJoin(); SU.auto = true; H.ready = false; render(); await boot2(); } catch (x) { busy(btn, false); err.textContent = joinErr(x); }
   }
 });
 document.addEventListener('input', e => {
@@ -2438,7 +2533,7 @@ const joinErr = x => { const m = x && x.message || ''; return /bad_code/.test(m)
 /* ============ start ============ */
 async function afterSignIn() {
   if (H.signingIn) return; H.signingIn = true;
-  if (JOIN) { try { await api.join(JOIN, (H.auth && H.auth.name) || store.get('pending-name', '') || ''); clearJoin(); } catch (x) { H.joinErr = joinErr(x); } }
+  if (JOIN) { try { await api.join(JOIN, (H.auth && H.auth.name) || store.get('pending-name', '') || ''); clearJoin(); SU.auto = true; } catch (x) { H.joinErr = joinErr(x); } }
   H.ready = false; render(); await boot2();
 }
 async function boot2() {
@@ -2449,6 +2544,7 @@ async function boot2() {
   if (H.none) return;
   if (OWN()) { store.set('own-start', 0); oAfter(); return; }
   if (store.get('own-start', 0)) store.set('own-start', 0);
+  suStart();
   api.sign(allPaths()).then(() => render(true)).catch(() => {});
   loadWeather().then(() => { applyTone(); rerender(); }).catch(() => {});
   api.listen(async (what, p) => {
@@ -2471,15 +2567,16 @@ function bye(why) {   // clears this home from the phone, but keeps the chosen l
 }
 let lastOk = Date.now();
 const checkIn = async () => { if (DEMO || VIEW || !H.user || !H.sb || document.hidden || Date.now() - lastOk < 30000) return; lastOk = Date.now(); if (!(await stillIn())) bye('elsewhere'); };
-document.addEventListener('visibilitychange', checkIn); setInterval(checkIn, 240000);
+document.addEventListener('visibilitychange', checkIn);
+ setInterval(checkIn, 240000);
 // Small buttons that used to carry their own code. The page's lock refuses code inside buttons.
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-again],[data-rm]'); if (!t) return; if (t.hasAttribute('data-rm')) t.parentElement.remove(); else location.reload(); });
 
-LG.keep(() => { const u = U(), d = oD(), l = u.landlord || {}; return [u.tenant, first(u.tenant), l.name, first(l.name), myName(), first(myName()), u.unit, u.street, u.city, u.address, u.mailbox, P().name, P().street, d.tenant, d.ll_name, d.street, d.unit, d.city, ...(u.co || []), ...H.mates.map(m => m.name), ...H.board.map(b => b.author_name)]; });
+LG.keep(() => { const u = U(), d = oD(), l = u.landlord || {}; return [u.tenant, first(u.tenant), ...(l.name === 'Your landlord' ? [] : [l.name, first(l.name)]), myName(), first(myName()), u.unit, u.street, u.city, u.address, u.mailbox, P().name, P().street, d.tenant, d.ll_name, d.street, d.unit, d.city, ...(u.co || []), ...H.mates.map(m => m.name), ...H.board.map(b => b.author_name)]; });
 async function boot() {
   textZoom(); render(); await LG.start({ src: 'lang-tenant.js', list: ['en', 'es', 'zh', 'vi', 'tl'] }); render();
   if (VIEW) { await api.load(); H.ready = true; H.chat = []; render(); api.sign(allPaths()).then(() => render(true)).catch(() => {}); loadWeather().then(() => { applyTone(); rerender(); }).catch(() => {}); return; }
-  if (DEMO) { if (Q.get('demo') === 'own') { oSeed(); oPick('dh1'); H.user = { id: 'demo-me', email: 'jordan@example.com' }; } else await api.load(); H.ready = true; H.chat = []; render(); loadWeather().then(() => { applyTone(); render(true); }); return; }
+  if (DEMO) { if (Q.get('demo') === 'own') { oSeed(); oPick('dh1'); H.user = { id: 'demo-me', email: 'jordan@example.com' }; } else await api.load(); H.ready = true; H.chat = []; if (SETDEMO && !location.hash) location.hash = '#setup'; render(); loadWeather().then(() => { applyTone(); render(true); }); return; }
   if (!window.supabase) { H.ready = true; $('#app').innerHTML = `<div class="page"><div class="empty" style="padding-top:120px"><div class="t1">Couldn’t reach Larenta</div><div class="t2">Check your connection and try again.</div><button class="btn pri" style="margin-top:16px" data-again>Try again</button></div></div>`; return; }
   H.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'lr-hub-auth' } });
   const { data } = await H.sb.auth.getSession();
@@ -2492,7 +2589,7 @@ async function boot() {
     H.sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' && s && !H.user) { H.user = s.user; afterSignIn(); } });
     return;
   }
-  if (JOIN) { try { await api.join(JOIN, store.get('pending-name', '') || ''); clearJoin(); } catch (x) { H.joinErr = joinErr(x); } }
+  if (JOIN) { try { await api.join(JOIN, store.get('pending-name', '') || ''); clearJoin(); SU.auto = true; } catch (x) { H.joinErr = joinErr(x); } }
   await boot2();
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); H.install = e; });
@@ -2500,6 +2597,9 @@ if (window.LrFlip) LrFlip.send = DEMO ? async (k, id, to) => { const w = DEMO_WO
   : LrFlip.post(SB_URL, SB_KEY, async () => (await (VIEW ? VIEW.sb() : H.sb).auth.getSession()).data.session);
 if ('serviceWorker' in navigator && !DEMO && !VIEW) navigator.serviceWorker.register('sw.js').catch(() => {});
 boot();
+
+document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.su; if (!k || !SU.d) return; SU.d[k] = e.target.value; clearTimeout(SU.t); SU.t = setTimeout(suSave, 400); const er = $('#suErr'); if (er) er.textContent = ''; });
+document.addEventListener('submit', e => { if (e.target.id === 'suF') { e.preventDefault(); ACT.suNext(); } });
 
 })();
 

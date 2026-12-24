@@ -96,7 +96,7 @@ function unitSnap(u) {
     mailbox: u.mailbox || '', keys: [String(u.keysDoor ?? '') !== '' ? lab(TN.NUM, u.keysDoor) + ' door' : '', String(u.keysMail ?? '') !== '' ? lab(TN.NUM, u.keysMail) + ' mailbox' : '', u.keys || ''].filter(Boolean).join(' · '),
     parking: [u.park && u.park !== 'none' ? lab(TN.PARK, u.park) : u.park === 'none' ? 'No parking' : '', u.parking || ''].filter(Boolean).join(' · '),
     pets: [u.petK ? lab(TN.PETS, u.petK) : '', u.pets || ''].filter(Boolean).join(' · '), utilsIn: u.utilsIn || [], insurance: ins,
-    emergency: u.emName || u.emPhone ? { name: u.emName || '', phone: u.emPhone || '' } : null,
+    emergency: (u.emName || u.emPhone) && !(mine && HB.members.filter(m => m.unit_id === mine.id).length > 1) ? { name: u.emName || '', phone: u.emPhone || '' } : null,
     pay: { venmo: h.pay.venmo || '', cashapp: h.pay.cashapp || '', zelle: h.pay.zelle || '', paypal: h.pay.paypal || '', note: h.pay.note || '' },
     months, pays, bills, market: hu.market && N(hu.market.low) ? hu.market : null,
   };
@@ -451,6 +451,7 @@ const CSS = `.hb-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))
 .hb-iv{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:13px;background:var(--acc2)}.hb-iv svg{flex:none;margin-top:1px;color:var(--acc)}.hb-iv>div>b,.hb-iv>div>span{display:block}.hb-iv>div>b{font-size:15px;line-height:1.35}.hb-iv>div>span{font-size:14px;line-height:1.45;margin-top:2px}.hb-iv.opened{background:color-mix(in srgb,var(--ok) 13%,transparent)}.hb-iv.opened svg{color:var(--ok)}.hb-iv.sent{background:var(--bg)}
 .hb-cx{display:block;min-height:44px;margin:4px 0 -4px -4px;padding:6px 4px;border:0;background:none;color:var(--acc);font:600 14.5px "Instrument Sans",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #v-hub a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.hb-srs{border-top:1px solid var(--line)}.hb-sr{display:flex;align-items:flex-start;gap:12px;margin:0;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.hb-sr input{flex:none;width:22px;height:22px;min-height:0;margin:9px 0 0;accent-color:var(--acc)}.hb-sr span{min-width:0}.hb-sr small{display:block;font-size:13px;font-weight:500;color:var(--mut)}.hb-sr b{display:block;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}.hb-sr em{display:block;margin-top:2px;font-size:13px;font-style:normal;font-weight:400;color:var(--mut)}
 .hb-see2{display:block;min-height:40px;margin:2px 0 -8px;padding:4px 0;border:0;background:none;color:var(--acc);font:600 14px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
 .hb-tk{background:var(--bg);color:var(--ink)}.hb-tk .hb-vb{width:100%}.hb-tk .hb-vb .btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}
 .hb-tl{flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:16px 14px 18px}.hb-tl>:first-child{margin-top:auto}
@@ -492,7 +493,7 @@ function summary(i) {
   const d = i.data || {};
   return i.kind === 'paid' ? `Said they paid ${money(d.amount)} · ${i.status === 'confirmed' ? 'confirmed' : i.status === 'declined' ? 'not found' : 'waiting'}`
     : i.kind === 'repair' ? `${d.cat || 'Repair'}${d.where ? ' · ' + d.where : ''} · ${i.status}` : i.kind === 'message' ? '“' + String(d.text || '').slice(0, 90) + '”'
-    : i.kind === 'renewal' ? 'Renewal: ' + ({ yes: 'wants to renew', unsure: 'not sure yet', moving: 'moving out' }[d.answer] || '') : i.kind === 'plan' ? `Payment plan · ${i.status}` : `Updated ${d.field || 'info'}`;
+    : i.kind === 'renewal' ? 'Renewal: ' + ({ yes: 'wants to renew', unsure: 'not sure yet', moving: 'moving out' }[d.answer] || '') : i.kind === 'plan' ? `Payment plan · ${i.status}` : d.setup ? 'Finished setting up' : `Updated ${d.field || 'info'}`;
 }
 const photos = L => (L || []).filter(p => HB.urls[p]).length ? `<div class="hb-ph">${L.filter(p => HB.urls[p]).map(p => `<a href="${esc(HB.urls[p])}" target="_blank" rel="noopener"><img src="${esc(HB.urls[p])}" alt="Photo from tenant"></a>`).join('')}</div>` : '';
 function itemCard(i) {
@@ -525,8 +526,53 @@ function itemCard(i) {
       ${d.answer !== 'moving' ? billsCard(w.hu, w.u) : ''}${open ? offerForm(i) : ''}</div>`;
   }
   if (i.kind === 'plan') return `<div class="hb-it k-plan">${head('clock', 'Asks for more time')}<div class="hb-q"${S.box}>Can pay ${money(d.now || 0)} now and the rest by ${d.by ? fDay(d.by) : '?'}${d.note ? `\n“${S.w('note')}”${S.btn}` : ''}</div>${reply('Optional note', '', '')}<div class="actions" style="margin-top:8px"><button class="btn sm pri" type="button" data-hb="plan" data-v="approved" data-id="${i.id}">Approve</button><button class="btn sm" type="button" data-hb="plan" data-v="declined" data-id="${i.id}">Decline</button></div></div>`;
+  if (d.setup) return setupCard(i, head);
   return `<div class="hb-it k-contact">${head('user', 'Updated: ' + esc(d.field || 'their info'))}<div class="hb-q" data-nt>${esc(d.value || '')}</div><p class="small mut" style="margin:8px 0 0">Copy it into Tenant files, then mark it done.</p><div class="actions" style="margin-top:8px"><a class="btn sm" href="#tenants">Open Tenant files</a><button class="btn sm pri" type="button" data-hb="read" data-id="${i.id}" data-v="done">Done</button></div></div>`;
 }
+/* ---------------- a tenant's set-up: check it once, then it goes into the tenant file ---------------- */
+const SU_L = { reach: [['app', 'In the app'], ['text', 'Text'], ['call', 'Call'], ['email', 'Email']], rel: [['family', 'family'], ['partner', 'partner'], ['friend', 'friend']], enter: [['yes', 'It’s OK to go in'], ['call', 'Call first'], ['home', 'Only when they’re home']], lang: [['en', 'English'], ['es', 'Spanish'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['tl', 'Tagalog']], pay: [['cashapp', 'Cash App'], ['venmo', 'Venmo'], ['zelle', 'Zelle'], ['paypal', 'PayPal'], ['cash', 'Cash'], ['check', 'Check'], ['bank', 'Bank transfer'], ['money', 'Money order'], ['other', 'Other']] };
+const nrm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u4e00-\u9fff ]/g, '').trim(), digs = x => String(x || '').replace(/\D/g, '').slice(-10);
+const samePerson = (a, b) => { a = nrm(a).split(/\s+/); b = nrm(b).split(/\s+/); return !!a[0] && a[0] === b[0] && (a.length < 2 || b.length < 2 || a[a.length - 1] === b[b.length - 1]); };
+function setupRows(i) {
+  const d = i.data || {}, hu = HB.units.find(x => x.id === i.unit_id), u = hu && unitOf(hu); if (!u) return null;
+  const mem = HB.members.find(x => x.unit_id === i.unit_id && x.user_id === i.author) || {}, nm = d.name || mem.name || '', em = String(mem.email || '').trim(), co = Array.isArray(u.co) ? u.co : [], R = [];
+  const ci = co.findIndex(c => (em && nrm(c.email) === nrm(em)) || samePerson(c.name, nm)), main = !u.tenant || (em && nrm(u.email) === nrm(em)) || samePerson(u.tenant, nm) || (ci < 0 && HB.members.filter(m => m.unit_id === i.unit_id).length < 2);
+  // k: name of the row, v: what they sent, cur: what the file says now, put: how to save it
+  const add = (k, l, v, cur, put, same) => { v = String(v || '').trim(); cur = String(cur || '').trim(); if (v && !(same ? same(v, cur) : nrm(v) === nrm(cur))) R.push({ k, l, v, cur, put, on: main || !cur || k.startsWith('co') }); }, tel = (a, b) => !!digs(a) && digs(a) === digs(b);
+  const emv = [d.emName, lab(SU_L.rel, d.emRel)].filter(Boolean).join(', ');
+  if (main) {
+    add('name', 'Name', nm, u.tenant, o => { o.tenant = nm; });
+    add('phone', 'Phone', d.phone, u.phone, o => { o.phone = d.phone; }, tel); add('email', 'Email', em, u.email, o => { o.email = em; });
+    add('lang', 'Language', lab(SU_L.lang, d.lang), lab(SU_L.lang, u.speaks || (u.lang === 'es' ? 'es' : 'en')), o => { o.speaks = d.lang; o.lang = d.lang === 'es' ? 'es' : 'en'; });
+    add('reach', 'Best way to reach them', lab(SU_L.reach, d.reach), lab(SU_L.reach, u.reach), o => { o.reach = d.reach; });
+    add('em', 'Emergency contact', [emv, d.emPhone].filter(Boolean).join(' · '), [u.emName, u.emPhone].filter(Boolean).join(' · '), o => { if (emv) o.emName = emv; if (d.emPhone) o.emPhone = d.emPhone; }, (a, b) => (!d.emName || nrm(emv) === nrm(u.emName)) && (!d.emPhone || tel(d.emPhone, u.emPhone)));
+  } else {
+    const c = co[ci] || {}, put = f => o => { if (!Array.isArray(o.co)) o.co = []; let x = o.co.find(y => (em && nrm(y.email) === nrm(em)) || samePerson(y.name, nm)); if (!x) { x = { name: nm, phone: '', email: '' }; o.co.push(x); } f(x); };
+    if (ci < 0) add('coname', 'Another tenant', nm, '', put(() => {}));
+    add('cophone', 'Phone', d.phone, c.phone, put(x => { x.phone = d.phone; }), tel); add('coemail', 'Email', em, c.email, put(x => { x.email = em; }));
+    add('coem', 'Emergency contact', [emv, d.emPhone].filter(Boolean).join(' · '), c.em, put(x => { x.em = [emv, d.emPhone].filter(Boolean).join(' · '); }));
+  }
+  const known = [u.tenant, ...co.map(c => c.name)], others = String(d.adults || '').split(/,|\band\b|&|\by\b/).map(x => x.trim()).filter(x => x && !known.some(n => samePerson(n, x))).join(', ');
+  add('occ', 'Adults living there', others, u.occ, o => { o.occ = others; });
+  add('pets', 'Pets', d.petK ? [lab(LR().TN.PETS, d.petK), d.petK === 'none' ? '' : d.pets].filter(Boolean).join(' · ') : '', [lab(LR().TN.PETS, u.petK), u.pets].filter(Boolean).join(' · '), o => { o.petK = d.petK; o.pets = d.petK === 'none' ? '' : d.pets || ''; });
+  const car = d.car === 'yes' ? [d.carIs, d.plate].filter(Boolean).join(', ') : ''; const spot = String(u.parking || '').trim(), park = car && /^(\S+ )?(spot|space|lot|garage)\b/i.test(spot) && !/,/.test(spot) ? spot + ', ' + car : car; add('car', 'Car', park, u.parking, o => { o.parking = park; }, () => nrm(u.parking).includes(nrm(car)));
+  add('enter', 'If a repair comes up and they’re out', lab(SU_L.enter, d.enter), lab(SU_L.enter, u.enter), o => { o.enter = d.enter; if (d.text) o.enterN = d.text; });
+  if (!R.some(x => x.k === 'enter')) add('enterN', 'Before going in', d.text, u.enterN, o => { o.enterN = d.text; });
+  add('pay', 'Pays with', [lab(SU_L.pay, d.pay), d.payName].filter(Boolean).join(' · '), [lab(SU_L.pay, u.pay), d.payName ? u.payName : ''].filter(Boolean).join(' · '), o => { o.pay = d.pay; if (d.payName) o.payName = d.payName; });
+  const ins = d.insK === 'yes' ? ['Yes', d.insBy, d.insEnd ? 'until ' + fDay(d.insEnd) + ' ' + d.insEnd.slice(0, 4) : ''].filter(Boolean).join(' · ') : d.insK === 'no' ? 'Not yet' : '', insN = [d.insBy, d.insEnd ? 'until ' + d.insEnd : ''].filter(Boolean).join(', ');
+  add('ins', 'Renter’s insurance', ins, u.insK === 'yes' ? ['Yes', u.ins].filter(Boolean).join(' · ') : u.insK === 'req' ? 'Required, not shown yet' : u.insK === 'no' ? 'No' : '', o => { if (d.insK === 'yes') { o.insK = 'yes'; if (insN) o.ins = insN; } else if (o.insK !== 'req') o.insK = 'no'; }, () => (d.insK === 'yes' && u.insK === 'yes' && (!insN || nrm(insN) === nrm(u.ins))) || (d.insK === 'no' && (u.insK === 'no' || u.insK === 'req')));
+  return { R, u, main, nm };
+}
+function setupCard(i, head) {
+  const d = i.data, X = setupRows(i), S = say('item', i, ['note', 'text']), w = who(i), off = d.ok === 'no' && d.note;
+  const rows = X ? X.R.map(x => `<label class="hb-sr"><input type="checkbox" data-su="${x.k}"${x.on ? ' checked' : ''}><span><small>${x.l}</small><b data-nt>${esc(LrT(x.v, x.k))}</b>${x.cur ? `<em>Now: <span data-nt>${esc(LrT(x.cur, x.k))}</span></em>` : ''}</span></label>`).join('') : '';
+  return `<div class="hb-it k-contact" data-suit="${i.id}">${head('user', 'Finished setting up')}${off || d.text ? `<div class="hb-q"${S.box}>${off ? `<b style="display:block">Something looks off to them</b>“${S.w('note')}”` : ''}${off && d.text ? '\n\n' : ''}${d.text ? `<b style="display:block">Before going in</b>“${S.w('text')}”` : ''}${S.btn}</div>` : ''}
+    ${!X ? '<p class="small mut" style="margin:10px 0 0">This unit isn’t in your tenant files anymore.</p>' : rows ? `<p class="small mut" style="margin:12px 0 4px">${X.main ? 'New for your tenant file. Untick anything you don’t want to save.' : `${esc(first(X.nm))} is another tenant in this home. Untick anything you don’t want to save.`}</p><div class="hb-srs">${rows}</div>` : '<p class="small mut" style="margin:10px 0 0">Everything matches your tenant file.</p>'}
+    ${X && X.u.insK === 'req' && d.insK === 'no' ? '<p class="small" style="margin:8px 0 0">They don’t have renter’s insurance yet, and your file says it’s required.</p>' : ''}
+    <div class="actions" style="margin-top:12px">${rows ? `<button class="btn sm pri" type="button" data-hb="suSave" data-id="${i.id}">Save to tenant file</button>` : ''}<button class="btn sm${rows ? '' : ' pri'}" type="button" data-hb="read" data-id="${i.id}" data-v="${rows ? 'read' : 'done'}">${rows ? 'Not now' : 'OK'}</button>${w.hu ? `<button class="btn sm" type="button" data-hb="talk" data-u="${esc(i.unit_id)}">Message ${esc(first(w.name))}</button>` : ''}</div></div>`;
+}
+/* fixed choices follow the app's language; names, phones and notes stay as typed */
+const LrT = (v, k) => window.LrLang && LrLang.cur !== 'en' && /^(lang|reach|enter)$/.test(k) ? LrLang.T(v) : v;
 function offerForm(i) {
   const w = who(i), r = w.u ? N(w.u.rent) : 0;
   return `<div class="hb-x"><div class="grid2"><div><label for="hbo-r">New rent</label><input id="hbo-r" inputmode="decimal" value="${r || ''}"></div><div><label for="hbo-t">Term</label><select id="hbo-t"><option>12 months</option><option>6 months</option><option>Month to month</option></select></div></div>
@@ -644,7 +690,7 @@ function unitRow(u) {
   const hc = cfg().units[u.id] || {}, link = inv ? HUB_URL + '?join=' + inv.code : '';
   h += `<div class="hb-b" style="margin-top:0">`;
   if (link) {
-    const msg = `Hi ${first(u.tenant) || 'there'}! Here’s your link to the Larenta app for ${u.name || 'your home'}: pay rent, send repair requests and get your receipts. ${link}`;
+    const msg = (u.speaks || u.lang) === 'es' ? `Hola${first(u.tenant) ? ' ' + first(u.tenant) : ''}, este es tu enlace a la app Larenta para ${u.name || 'tu casa'}: paga la renta, pide reparaciones y recibe tus recibos. Elige español y en unos 2 minutos está lista. ${link}` : `Hi ${first(u.tenant) || 'there'}! Here’s your link to the Larenta app for ${u.name || 'your home'}: pay rent, send repair requests and get your receipts. Pick your language first. Set-up takes about 2 minutes. ${link}`;
     const ph = String(u.phone || '').replace(/[^\d+]/g, '');
     const nm = esc(first(u.tenant) || 'your tenant'), canText = ph.length >= 10;
     h += invNote(inv, nm, canText);
@@ -652,7 +698,7 @@ function unitRow(u) {
       <div class="actions" style="margin-top:8px">${canText ? `<a class="btn sm pri" data-hb="via" data-v="text" data-c="${esc(inv.code)}" href="sms:${esc(ph)}?&body=${encodeURIComponent(msg)}">Text it</a>` : ''}<button class="btn sm${canText ? '' : ' pri'}" type="button" data-hb="share" data-c="${esc(inv.code)}" data-t="${esc(msg)}" data-l="${esc(link)}">Share</button><button class="btn sm" type="button" data-hb="copy" data-c="${esc(inv.code)}" data-t="${esc(link)}">Copy link</button>${u.email ? `<a class="btn sm" data-hb="via" data-v="email" data-c="${esc(inv.code)}" href="mailto:${esc(u.email)}?subject=${encodeURIComponent('Your Larenta tenant app')}&body=${encodeURIComponent(msg)}">Email it</a>` : ''}</div>
       <button class="hb-cx" type="button" data-hb="uninvite" data-u="${esc(u.id)}">Cancel invite</button>`;
   } else h += `<div class="actions" style="margin-top:0"><button class="btn sm pri" type="button" data-hb="invite" data-u="${esc(u.id)}">${M.length ? 'New invite link' : 'Create invite link'}</button></div><p class="small mut" style="margin:6px 0 0">Your tenant opens the link, types their email and gets a sign-in code. No password.</p>`;
-  if (M.length) h += `<div class="small" style="margin-top:12px"><b>Joined</b></div>${M.map(m => `<div class="hb-u" style="padding:8px 0">${face(m, 34)}<div class="hb-n"><b>${esc(m.name || m.email || 'Tenant')}</b><span>${esc(m.email || '')} · joined ${fDay(m.joined_at)}</span></div><button class="btn sm" type="button" data-hb="kick" data-unit="${esc(hu.id)}" data-user="${esc(m.user_id)}">Remove</button></div>`).join('')}`;
+  if (M.length) h += `<div class="small" style="margin-top:12px"><b>Joined</b></div>${M.map(m => `<div class="hb-u" style="padding:8px 0">${face(m, 34)}<div class="hb-n"><b>${esc(m.name || m.email || 'Tenant')}</b><span>${esc(m.email || '')} · joined ${fDay(m.joined_at)} · ${HB.items.some(i => i.unit_id === hu.id && i.kind === 'contact' && i.data && i.data.setup && i.author === m.user_id) ? 'set-up done' : 'set-up not done yet'}</span></div><button class="btn sm" type="button" data-hb="kick" data-unit="${esc(hu.id)}" data-user="${esc(m.user_id)}">Remove</button></div>`).join('')}`;
   h += `<div class="hb-x"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:0"><input type="checkbox" data-hb="bills" data-u="${esc(u.id)}" ${hc.bills ? 'checked' : ''} class="hb-ck"><span class="small"><b>Show utility costs from my books</b><br>Your tenant sees this unit’s share of utility bills by month, plus a heads-up when bills run high. Good for units with utilities included.</span></label></div>`;
   if (hu) h += billsCard(hu, u);
   h += `<div class="hb-x"><button class="btn sm" type="button" data-hb="billOpen" data-p="${esc(u.prop)}" data-u="${esc(u.id)}">${SVG(IC.bill, 16)} Share a bill with ${esc(first(u.tenant) || 'this unit')}</button></div>`;
@@ -910,6 +956,10 @@ document.addEventListener('click', async e => {
     if (a === 'read' && it) { busy(t, true); await setItem(it, { status: t.dataset.v || 'read' }); render(); return; }
     if (a === 'offerOpen') { HB.open[id] = !HB.open[id]; render(); return; }
     if (a === 'offerSend' && it) { const r = N(val('hbo-r')); busy(t, true); await addItem(it.unit_id, 'offer', { rent: r || null, term: val('hbo-t'), by: val('hbo-b'), note: val('hbo-n'), leaseEnd: (who(it).u || {}).leaseEnd || '' }); await setItem(it, { status: 'read' }); HB.open[id] = false; toast('Offer sent'); render(); return; }
+    if (a === 'suSave' && it) {
+      const X = setupRows(it), box = t.closest('[data-suit]'), on = new Set([...box.querySelectorAll('[data-su]')].filter(x => x.checked).map(x => x.dataset.su)); if (!X) return;
+      busy(t, true); X.R.filter(x => on.has(x.k)).forEach(x => x.put(X.u)); LR().saveProfile(); await setItem(it, { status: 'done' }); toast(on.size ? 'Saved to the tenant file' : 'Nothing was changed'); render(); sync(); return;
+    }
     if (a === 'plan' && it) { const txt = val('hbr-' + id); busy(t, true); await setItem(it, { status: t.dataset.v }); await addItem(it.unit_id, 'message', { text: txt || (t.dataset.v === 'approved' ? `Approved: ${money(it.data.now || 0)} now and the rest by ${fDay(it.data.by)}. Thanks for letting me know.` : 'I can’t do that plan this time. Let’s talk about what will work.') }); toast('Sent'); render(); return; }
     if (a === 'billOpen') { HB.bill = { pid: t.dataset.p, step: 'pick', units: new Set(t.dataset.u ? [t.dataset.u] : unitsIn(t.dataset.p).map(u => u.id)), fixedUnits: !!t.dataset.u, own: false, books: true }; HB.tab = 'homes'; render(); const c = $('#hubBody .hb-b'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     if (a === 'see') { const u = units().find(x => x.id === t.dataset.u); if (u) await openView(u, t); return; }
