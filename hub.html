@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V0hqjY1Gy9PpHf9E8RwSJ+BENilU+et4Ik326LAMr2A='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ISZZQ4Bc+jOkjw8dD7LejK/dLN1wsMeLCUQ3SYjA29w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -553,7 +553,7 @@ const face = (bg, skin, hair, shirt, long) => `<svg xmlns="http://www.w3.org/200
 Object.assign(DEMO_SVG, { alex: face('#2c4a6e', '#e2b18f', '#3a2a20', '#E2B95A', false), sam: face('#1f4d46', '#8d5a3b', '#1a1412', '#5EE6B0', false), priya: face('#4a2f55', '#c68b62', '#1d1414', '#F08A7A', true) });
 const demoUrl = k => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEMO_SVG[k] || '');
 function demoSeed() {
-  const ym = ymNow(), t = today(), iso = (dd, h = 10) => { const d = new Date(); d.setDate(d.getDate() - dd); d.setHours(h, 12, 0, 0); return d.toISOString(); };
+  const ym = ymNow(), t = today(), iso = (dd, h = 10) => { const d = new Date(); d.setDate(d.getDate() - dd); d.setHours(h, 12, 0, 0); return new Date(Math.min(d, Date.now() - 18e5)).toISOString(); };
   const dayIn = k => { const d = new Date(); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   const months = [], pays = [];
   for (let k = -11; k <= 1; k++) {
