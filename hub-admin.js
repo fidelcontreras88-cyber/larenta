@@ -24,6 +24,7 @@ const toast = m => { try { (LR().toast || window.__toast)(m); } catch (e) {} };
 const code = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(10); crypto.getRandomValues(r); return [...r].map(x => A[x % A.length]).join(''); };
 const SVG = (p, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC = {
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   pay: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>', bill: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>', wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
@@ -97,6 +98,7 @@ function unitSnap(u) {
     parking: [u.park && u.park !== 'none' ? lab(TN.PARK, u.park) : u.park === 'none' ? 'No parking' : '', u.parking || ''].filter(Boolean).join(' · '),
     pets: [u.petK ? lab(TN.PETS, u.petK) : '', u.pets || ''].filter(Boolean).join(' · '), utilsIn: u.utilsIn || [], insurance: ins,
     emergency: (u.emName || u.emPhone) && !(mine && HB.members.filter(m => m.unit_id === mine.id).length > 1) ? { name: u.emName || '', phone: u.emPhone || '' } : null,
+    mine: mine && (HB.members.filter(m => m.unit_id === mine.id).length > 1 || HB.items.some(i => i.unit_id === mine.id && i.kind === 'contact' && i.data && i.data.setup)) ? null : { phone: u.phone || '', reach: u.reach || '', enter: u.enter || '', enterN: u.enterN || '', pay: u.pay || '', payName: u.payName || '' },
     pay: { venmo: h.pay.venmo || '', cashapp: h.pay.cashapp || '', zelle: h.pay.zelle || '', paypal: h.pay.paypal || '', note: h.pay.note || '' },
     months, pays, bills, market: hu.market && N(hu.market.low) ? hu.market : null,
   };
@@ -328,12 +330,13 @@ async function load(force) {
     HB.members = M.filter(x => uids.has(x.unit_id)); HB.invites = V; HB.items = It.filter(x => x.owner === mine); HB.board = B.filter(x => x.owner === mine);
     HB.counts = {};
     await Promise.all(HB.props.map(async p => { try { (await q(sb().rpc('hub_board_counts', { p: p.id }))).forEach(c => { (HB.counts[c.board_id] = HB.counts[c.board_id] || []).push(c); }); } catch (e) {} }));
+    try { const g = await sb().rpc('hub_ratings_mine'); HB.rate = g && !g.error && g.data ? g.data : null; } catch (e) { HB.rate = null; }
     try { const g = await sb().from('hub_goodbyes').select('id,at,kind,name,place').neq('kind', 'landlord_deleted').order('at', { ascending: false }).limit(20); HB.bye = g.error ? [] : g.data || []; } catch (e) { HB.bye = []; }
     HB.err = ''; HB.loaded = true; HB.lastLoad = Date.now();
     await sign();
   } catch (e) { HB.err = /hub_|relation|schema cache|does not exist|PGRST20/i.test((e && (e.message || e.code)) || '') ? 'setup' : 'net'; console.warn('hub load', e); }
   HB.busy = false;
-  window.__hubN = need().length + byes().length;
+  window.__hubN = need().length + byes().length + changes().length;
 }
 async function sign() {
   const P = [];
@@ -377,6 +380,7 @@ async function sync() {
   try {
     for (const hp of HB.props) { const p = propById(hp.prop_key); if (p) await ensureProp(p); }
     for (const hu of HB.units.filter(x => !x.archived_at)) { const u = unitOf(hu); if (u) await ensureUnit(u); }
+    trackTold(); window.__hubN = need().length + byes().length + changes().length;
   } catch (e) { console.warn('hub sync', e); }
   syncing = false;
   if (!HW.busy) { HW.busy = true; let got = false; try { for (const hp of HB.props) { const p = propById(hp.prop_key); if (p && await loadWx(p)) got = true; } } catch (e) {} HW.busy = false; if (got) { await sync(); if (location.hash === '#hub' && !HB.bill && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) render(); } }
@@ -404,7 +408,8 @@ async function cropSquare(file, size = 480) {
 /* ---------------- what needs you ---------------- */
 const TENANT_KINDS = ['paid', 'repair', 'message', 'renewal', 'plan', 'contact'];
 const PRI = i => i.kind === 'paid' ? 0 : i.kind === 'repair' && i.data && i.data.urgent ? 1 : i.kind === 'plan' ? 2 : i.kind === 'message' ? 3 : i.kind === 'repair' ? 4 : 5;
-function need() { return HB.items.filter(i => !i.by_owner && TENANT_KINDS.includes(i.kind) && (i.status === 'open' || (i.kind === 'repair' && i.status === 'seen'))).sort((a, b) => PRI(a) - PRI(b) || b.created_at.localeCompare(a.created_at)); }
+const stale = i => (i.kind === 'message' && i.data && i.data.ack) || (i.kind === 'contact' && i.data && i.data.setup && HB.items.some(x => x.kind === 'contact' && x.data && x.data.setup && x.unit_id === i.unit_id && x.author === i.author && x.created_at > i.created_at));
+function need() { return HB.items.filter(i => !i.by_owner && TENANT_KINDS.includes(i.kind) && !stale(i) && (i.status === 'open' || (i.kind === 'repair' && i.status === 'seen'))).sort((a, b) => PRI(a) - PRI(b) || b.created_at.localeCompare(a.created_at)); }
 const who = it => { const hu = HB.units.find(x => x.id === it.unit_id), u = hu && unitOf(hu), m = HB.members.find(x => x.unit_id === it.unit_id && x.user_id === it.author); return { hu, u, name: (m && m.name) || (u && u.tenant) || 'Your tenant', unit: (u && u.name) || (hu && hu.snap.unit) || '', prop: u && propById(u.prop) }; };
 
 /* Words a tenant typed. In another language they turn over like a card (LrFlip lives in lang.js). */
@@ -451,6 +456,10 @@ const CSS = `.hb-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))
 .hb-iv{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:13px;background:var(--acc2)}.hb-iv svg{flex:none;margin-top:1px;color:var(--acc)}.hb-iv>div>b,.hb-iv>div>span{display:block}.hb-iv>div>b{font-size:15px;line-height:1.35}.hb-iv>div>span{font-size:14px;line-height:1.45;margin-top:2px}.hb-iv.opened{background:color-mix(in srgb,var(--ok) 13%,transparent)}.hb-iv.opened svg{color:var(--ok)}.hb-iv.sent{background:var(--bg)}
 .hb-cx{display:block;min-height:44px;margin:4px 0 -4px -4px;padding:6px 4px;border:0;background:none;color:var(--acc);font:600 14.5px "Instrument Sans",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #v-hub a.btn{text-decoration:none;display:inline-flex;align-items:center}
+#hbAsk{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:120;display:flex;align-items:center;gap:8px;max-width:520px;margin:0 auto;padding:12px 12px 12px 16px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:15px;font-weight:600}#hbAsk span{flex:1;min-width:0}
+.hb-ch{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.hb-ch>span{flex:none;max-width:45%;color:var(--mut)}.hb-ch b span,.hb-ch s{display:inline-block}.hb-ch i{font-style:normal}#rcBox{scroll-margin-top:110px}.hb-ch b{text-align:right;overflow-wrap:anywhere}.hb-ch s{color:var(--mut);font-weight:500;margin-right:6px}
+.hb-rs{display:grid;gap:10px;margin-top:14px}.hb-rs div{display:flex;align-items:center;gap:10px;font-size:15px}.hb-rs div>span:first-child{flex:1;min-width:0}.hb-rs b{width:30px;text-align:right;font-variant-numeric:tabular-nums}.hb-stz{position:relative;flex:none;width:90px;height:18px;background:color-mix(in srgb,var(--mut) 35%,transparent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Cpath d='m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z'/%3E%3C/svg%3E") 0 0/18px 18px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Cpath d='m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z'/%3E%3C/svg%3E") 0 0/18px 18px repeat-x}.hb-stz i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
+.hb-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.hb-tag{padding:6px 12px;border-radius:99px;border:1px solid var(--line);font-size:14px}.hb-tag b{color:var(--acc)}.hb-nr{padding:12px 0;border-bottom:1px solid var(--line)}.hb-nr>b{display:block;font-size:15.5px}
 .hb-srs{border-top:1px solid var(--line)}.hb-sr{display:flex;align-items:flex-start;gap:12px;margin:0;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.hb-sr input{flex:none;width:22px;height:22px;min-height:0;margin:9px 0 0;accent-color:var(--acc)}.hb-sr span{min-width:0}.hb-sr small{display:block;font-size:13px;font-weight:500;color:var(--mut)}.hb-sr b{display:block;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}.hb-sr em{display:block;margin-top:2px;font-size:13px;font-style:normal;font-weight:400;color:var(--mut)}
 .hb-see2{display:block;min-height:40px;margin:2px 0 -8px;padding:4px 0;border:0;background:none;color:var(--acc);font:600 14px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
 .hb-tk{background:var(--bg);color:var(--ink)}.hb-tk .hb-vb{width:100%}.hb-tk .hb-vb .btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}
@@ -469,7 +478,7 @@ function render() {
   if (!HB.loaded && !HB.err) { el.innerHTML = '<p class="small mut">Loading your tenant hub…</p>'; load(true).then(() => { render(); sync().then(() => { if (location.hash === '#hub') render(); }); }); return; }
   if (HB.err === 'setup') { el.innerHTML = `<div class="card"><h3>One step left</h3><p class="small">Run the <b>hub SQL</b> once in Supabase (SQL Editor > New query > paste > Run). Then come back here.</p><div class="actions"><button class="btn sm pri" type="button" data-hb="reload">I ran it</button></div></div>`; return; }
   if (HB.err === 'net') { el.innerHTML = `<div class="card"><p class="small" style="margin:0">Couldn’t reach the tenant hub. Check your connection.</p><div class="actions"><button class="btn sm" type="button" data-hb="reload">Try again</button></div></div>`; return; }
-  const n = need().length + byes().length;
+  const n = need().length + byes().length + changes().length;
   if (!HB.tab) HB.tab = n ? 'inbox' : 'homes';
   const T = [['inbox', 'Inbox', n], ['homes', 'Homes', 0], ['board', 'Bulletin', 0], ['set', 'Settings', 0]];
   el.innerHTML = (HB.units.length ? '' : heroCard()) + `<div class="hb-tabs" role="group" aria-label="Tenant hub sections">${T.map(([k, l, c]) => `<button type="button" data-hbtab="${k}" aria-pressed="${HB.tab === k}">${l}${c ? `<b>${c}</b>` : ''}</button>`).join('')}</div><div id="hbPane">${({ inbox: paneInbox, homes: paneHomes, board: paneBoard, set: paneSet }[HB.tab] || paneHomes)()}</div>`;
@@ -483,7 +492,107 @@ function heroCard(demo) {
 /* a tenant deleted their account or left the app. Nothing they sent is lost. */
 const byes = () => (HB.bye || []).filter(x => x.kind !== 'landlord_deleted');
 const byeCard = x => `<div class="hb-it" style="border-left-color:var(--mut)"><b>${esc(first(x.name) || 'Your tenant')} ${x.kind === 'tenant_deleted' ? 'deleted their Larenta account' : 'left your home in Larenta'}</b><div class="small mut">${x.place ? `<span data-nt>${esc(x.place)}</span> · ` : ''}${ago(x.at)}</div><p class="small" style="margin:10px 0 0">Their messages, repairs and receipts stay in your records. This isn’t a move-out notice, so check with them if you’re not sure. To bring them back, send a new invite from Homes.</p><div class="actions" style="margin-top:12px"><button class="btn sm" type="button" data-hb="byeOk" data-id="${esc(x.id)}">OK</button></div></div>`;
-function paneInbox() { const g = byes().map(byeCard).join(''), h = inboxHtml(); return g && !need().length ? g + h.replace('<div class="hb-empty"><b>All caught up</b></div>', '').replace(/^<div class="hb-empty"><b>Nothing yet<\/b>[\s\S]*$/, '') : g + h; }
+/* ---------------- you changed something: tell the tenant? ----------------
+   "told" is what the tenant was last told about. Nothing is sent until the landlord taps Tell. */
+const TF = { rent: ['Rent', 1], due: ['Rent due day', 1], lease: ['Lease dates', 1], deposit: ['Security deposit', 1], lmr: ['Last month’s rent', 1], mailbox: ['Mailbox', 0, 1], keys: ['Keys', 0, 1], parking: ['Parking', 0], pets: ['Pets', 0], utils: ['Included in your rent', 0], ins: ['Renter’s insurance', 0], ll: ['Your landlord’s contact info', 0, 1], pay: ['Where to send rent', 1, 1] };
+const LLF = ['ll', 'pay'], dols = v => N(v) ? money(N(v)) : '', dset = v => { const [a, b] = String(v || '').split('|'), f = x => x ? fDay(x) + ', ' + x.slice(0, 4) : '?'; return a || b ? f(a) + ' – ' + (b ? f(b) : 'no end date') : ''; };
+const tNow = u => { const s = unitSnap(u), P = s.pay || {}, L = s.landlord || {}, l = s.lease || {}; return { rent: String(N(u.rent) || ''), due: String(s.due || 1), lease: [l.start || '', l.end || ''].join('|'), deposit: String(N(s.deposit) || ''), lmr: String((s.lmr && s.lmr.amt) || ''), mailbox: s.mailbox || '', keys: s.keys || '', parking: s.parking || '', pets: s.pets || '', utils: (s.utilsIn || []).map(k => lab((LR().TN || {}).UTIL, k)).join(', '), ins: s.insurance ? (s.insurance.has ? 'On file' : 'Required') : '', ll: [L.name, L.phone, L.email].join('|'), pay: [P.venmo, P.cashapp, P.zelle, P.paypal, P.note].join('|') }; };
+const tShow = (k, v) => k === 'rent' || k === 'deposit' || k === 'lmr' ? dols(v) : k === 'lease' ? dset(v) : v;
+const dh = (k, v) => k === 'lease' ? tShow(k, v).split(' – ').map(x => `<i>${esc(x)}</i>`).join(' – ') : esc(tShow(k, v));
+const joined = hu => HB.members.some(m => m.unit_id === hu.id);
+function diffs(u) { const t = (cfg().units[u.id] || {}).told; if (!t) return []; const c = tNow(u); return Object.keys(TF).filter(k => (t[k] ?? '') !== c[k] && !(k === 'rent' && String(t.rentTo || '') === c.rent)).map(k => ({ k, from: t[k] || '', to: c[k] })); }
+function changes() {
+  if (!HB.loaded || !LR() || !LR().S || !LR().S.profile) return []; const O = [], all = {};
+  for (const hu of HB.units.filter(x => !x.archived_at && joined(x))) { const u = unitOf(hu); if (!u) continue; const D = diffs(u); D.filter(d => LLF.includes(d.k)).forEach(d => { (all[d.k] = all[d.k] || { ...d, U: [] }).U.push(hu); }); const own = D.filter(d => !LLF.includes(d.k)); if (own.length) O.push({ id: u.id, u, hu: [hu], D: own }); }
+  const L = Object.values(all); if (L.length) O.unshift({ id: '*', hu: [...new Set(L.flatMap(x => x.U))], D: L.map(({ U, ...d }) => d) }); return O;
+}
+/* keep "told" up to date where there's nobody to tell, and where nothing was ever recorded */
+function trackTold() {
+  let ch = 0; const h = cfg(); for (const hu of HB.units.filter(x => !x.archived_at)) { const u = unitOf(hu); if (!u) continue; const c = h.units[u.id] = h.units[u.id] || {}, now = tNow(u); if (!c.told || !joined(hu)) { if (JSON.stringify(c.told) !== JSON.stringify(now)) { c.told = now; ch++; } } else { for (const k in now) if (!(k in c.told)) { c.told[k] = now[k]; ch++; } if (c.told.rentTo && c.told.rentTo === now.rent) { c.told.rent = now.rent; delete c.told.rentTo; ch++; } } } if (ch) LR().saveProfile();
+}
+const markTold = (u, ks) => { const c = cfg().units[u.id] = cfg().units[u.id] || {}, n = tNow(u); c.told = c.told || {}; (ks || Object.keys(n)).forEach(k => { c.told[k] = n[k]; }); };
+function chgCard(c) {
+  const many = c.id === '*', nm = many ? '' : first(c.u.tenant) || 'your tenant', R = c.D.find(d => d.k === 'rent'), up = R && N(R.to) > N(R.from), who_ = many ? (c.hu.length === 1 ? 'your tenant' : 'your ' + c.hu.length + ' tenants') : nm;
+  return `<div class="hb-it" data-chg="${esc(c.id)}" style="border-left-color:var(--acc)"><b style="font-size:16px">${many ? 'You changed your contact or payment info' : `You changed ${esc(c.u.name || 'a unit')}`}</b><div class="small mut">${many ? 'Every tenant sees it in their app.' : esc(nm) + ' sees it in the app, but hasn’t been told.'}</div>
+    <div class="hb-srs" style="margin-top:10px">${c.D.map(d => `<div class="hb-ch"><span>${TF[d.k][0].replace('Your landlord’s', 'Your').replace('Included in your rent', 'Included in rent')}</span><b${d.k === 'lease' ? '' : ' data-nt'}>${TF[d.k][2] ? esc(LrX('Changed')) : `${d.from ? `<s>${dh(d.k, d.from)}</s> ` : ''}<span>${dh(d.k, d.to) || '–'}</span>`}</b></div>`).join('')}</div>
+    ${up ? `<p class="small" style="margin:10px 0 0"><b>This shows as due right away.</b> To give a start date and a reason, use Change the rent instead.</p><div class="actions" style="margin-top:8px"><button class="btn sm pri" type="button" data-hb="rcOpen" data-u="${esc(c.u.id)}" data-from="${esc(R.from)}" data-to="${esc(R.to)}">Set a start date and explain it</button></div>` : ''}
+    <label class="small" for="chg-${esc(c.id)}" style="margin-top:12px">Add a note <span class="mut">(optional)</span></label><textarea id="chg-${esc(c.id)}" maxlength="1000" style="min-height:60px" placeholder="${up ? 'Like “It was a typo. The lease says this amount.”' : 'Like “New mailbox lock. I’ll bring your key Friday.”'}"></textarea>
+    <div class="actions" style="margin-top:8px"><button class="btn sm${up ? '' : ' pri'}" type="button" data-hb="chgTell" data-c="${esc(c.id)}">Tell ${esc(who_)}</button><button class="btn sm" type="button" data-hb="chgSkip" data-c="${esc(c.id)}">Don’t tell</button></div></div>`;
+}
+const LrX = x => window.LrLang && LrLang.cur !== 'en' ? LrLang.T(x) : x;
+
+/* ---------------- change the rent: amount, start date, reasons, and your words ---------------- */
+const RC = { u: '', d: null }, RWHY = [['tax', 'Property taxes went up', 'property taxes went up'], ['ins', 'Insurance went up', 'insurance went up'], ['util', 'Utilities cost more', 'utilities cost more'], ['fix', 'Repairs and upgrades', 'I’ve put money into repairs and upgrades'], ['market', 'Similar homes rent for more', 'similar homes nearby rent for more'], ['cost', 'Everything costs more', 'the cost of running the building went up']];
+const mDay = ym => new Date(ym + '-01T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const mName = ym => new Date(ym + '-15T12:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' }), daysTo = d => Math.round((new Date(d + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
+/* the starter message, in the language the landlord uses here; the tenant can flip it to theirs */
+const RCL = {
+  en: { why: {}, hi: n => `Hi${n ? ' ' + n : ''}, `, up: (m, a, b, c) => `starting ${m}, your rent will be ${a} a month. That’s ${b} more than the ${c} you pay now.`, dn: (m, a, b) => `good news. Starting ${m}, your rent goes down to ${a} a month. That’s ${b} less than now.`, y: l => ` The reason is simple: ${l}.`, end: ' Until then, nothing changes. If you’d like to talk about it, message me here. Thank you for taking care of the place.', and: ' and ', c: ', ' },
+  es: { why: { tax: 'subió el impuesto predial', ins: 'subió el seguro', util: 'los servicios cuestan más', fix: 'invertí en reparaciones y mejoras', market: 'viviendas parecidas en la zona se rentan por más', cost: 'subió el costo de mantener el edificio' }, hi: n => `Hola${n ? ' ' + n : ''}, `, up: (m, a, b, c) => `a partir del ${m}, tu renta será de ${a} al mes. Son ${b} más que los ${c} que pagas ahora.`, dn: (m, a, b) => `buenas noticias. A partir del ${m}, tu renta baja a ${a} al mes. Son ${b} menos que ahora.`, y: l => ` La razón es sencilla: ${l}.`, end: ' Hasta entonces, nada cambia. Si quieres hablarlo, escríbeme aquí. Gracias por cuidar el lugar.', and: ' y ', c: ', ' },
+  zh: { why: { tax: '房产税上涨', ins: '保险费上涨', util: '水电费上涨', fix: '我投入了维修和升级', market: '附近类似房源租金更高', cost: '楼宇的运营成本上涨' }, hi: n => `${n ? n + '，' : ''}您好，`, up: (m, a, b, c) => `从 ${m} 起，您的房租将为每月 ${a}，比现在的 ${c} 多 ${b}。`, dn: (m, a, b) => `好消息：从 ${m} 起，您的房租降为每月 ${a}，比现在少 ${b}。`, y: l => `原因很简单：${l}。`, end: '在此之前一切不变。如想商量，请在这里给我发消息。感谢您爱护房子。', and: '，', c: '，' },
+};
+const rcLg = () => window.LrLang && RCL[LrLang.cur] ? LrLang.cur : 'en', rcDate = (ym, lg) => new Date(ym + '-01T12:00').toLocaleDateString(lg === 'zh' ? 'zh-CN' : lg === 'es' ? 'es-MX' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' }), rcMon = (ym, lg) => new Date(ym + '-01T12:00').toLocaleDateString(lg === 'zh' ? 'zh-CN' : lg === 'es' ? 'es-MX' : 'en-US', { month: 'long' });
+function rcText(force) {
+  const { u, d } = RC, x = unitById(u), lg = force || rcLg(), K = RCL[lg], diff = N(d.to) - N(d.from), W = RWHY.filter(w => d.why.includes(w[0])).map(w => K.why[w[0]] || w[2]), list = W.length > 1 ? W.slice(0, -1).join(K.c) + K.and + W[W.length - 1] : W[0] || '', m = rcDate(d.start, lg);
+  if (!(N(d.to) > 0) || !diff) return ''; return K.hi(first(x.tenant)) + (diff < 0 ? K.dn(m, money(d.to), money(-diff)) : K.up(m, money(d.to), money(diff), money(d.from)) + (list ? K.y(list) : '') + K.end);
+}
+const unitById = id => (LR().S.profile.units || []).find(x => x.id === id) || {};
+/* they changed the words, then the amount or the date: do the words still match? */
+function rcOff() { const d = RC.d; if (!d || d.own === null || !(N(d.to) > 0)) return ''; const o = d.own.replace(/,/g, ''); return !o.includes(money(d.to).replace(/,/g, '')) ? `Your words don’t say ${money(d.to)}. Check the amount.` : !['en', 'es', 'zh'].some(l => o.toLowerCase().includes(rcMon(d.start, l).toLowerCase())) ? `Your words don’t say ${rcMon(d.start, rcLg())}. Check the date.` : ''; }
+function rcWarn() {
+  const { u, d } = RC, x = unitById(u), n = daysTo(d.start + '-01'), end = String(x.leaseEnd || ''), up = N(d.to) > N(d.from), O = [];
+  if (up && end && x.leaseType !== 'mtm' && end >= d.start + '-01') O.push(`Their lease runs to ${fDay(end)}, ${end.slice(0, 4)}. Rent usually can’t go up before then unless the lease says so.`);
+  if (up && n < 30) O.push(`That’s only ${n} days away. Many places require more notice than that, in writing. Check your state and city.`);
+  const bad = rcOff(); if (bad) O.push(bad);
+  return O.map(t => `<p class="small warn" style="margin:8px 0 0">${t}</p>`).join('');
+}
+function rcOpen(uid, from, to) {
+  const ask = document.getElementById('hbAsk'); if (ask) ask.remove();
+  const u = unitById(uid), ym = ymNow(), end = String(u.leaseEnd || ''), after = end && u.leaseType !== 'mtm' && end > today() ? ymAdd(end.slice(0, 7), +end.slice(8, 10) <= 3 ? 0 : 1) : ''; let st = ymAdd(ym, 1); while (daysTo(st + '-01') < 30) st = ymAdd(st, 1); if (after > st) st = after;
+  RC.u = uid; RC.d = { from: N(from) || N(u.rent), to: N(to) || '', start: st, why: [], own: null, was: from ? N(u.rent) : 0 }; HB.tab = 'homes'; HB.open['u' + uid] = true; render(); const el = document.getElementById('rcTo'); if (el) { el.closest('.hb-x').scrollIntoView({ block: 'start' }); el.focus({ preventScroll: true }); }
+}
+function rcForm(u, hu) {
+  const nx = u.rentNext, M = hu ? HB.members.filter(m => m.unit_id === hu.id) : [], nm = esc(first(u.tenant) || 'your tenant');
+  if (nx && RC.u !== u.id) { const n = HB.items.find(i => i.id === nx.id), ack = n && HB.items.find(i => i.kind === 'message' && i.data && i.data.ack === n.id), saw = n && M.some(m => m.seen_at && m.seen_at > n.created_at);
+    return `<div class="hb-x"><b style="font-size:15.5px">Rent goes to ${money(nx.amt)} on ${fDay(nx.from + '-01')}</b><div class="small mut" style="margin-top:2px">${n ? `You told ${nm} ${fDay(iso8(n.created_at))} · ${ack ? 'they read it ' + fDay(iso8(ack.created_at)) : saw ? 'they opened the app since' : 'not opened yet'}` : `${nm} isn’t in the app, so tell them yourself.`}</div><div class="actions" style="margin-top:8px"><button class="btn sm" type="button" data-hb="rcPdf" data-u="${esc(u.id)}">Letter (PDF)</button><button class="btn sm" type="button" data-hb="rcCancel" data-u="${esc(u.id)}">Cancel this change</button></div></div>`; }
+  if (RC.u !== u.id) return `<div class="hb-x"><button class="btn sm" type="button" data-hb="rcOpen" data-u="${esc(u.id)}">Change the rent</button><p class="small mut" style="margin:6px 0 0"><span>Pick a start date and explain why.</span> <span>${M.length ? nm + ' gets it in the app.' : ''}</span></p></div>`;
+  const d = RC.d, S = Array.from({ length: 13 }, (_, i) => ymAdd(ymNow(), i + 1));
+  return `<div class="hb-x" id="rcBox"><b style="font-size:17px">Change the rent</b><div class="small mut">Now ${money(d.from)} a month</div><div class="grid2" style="margin-top:8px;grid-template-columns:1fr 1.65fr"><div><label for="rcTo">New rent $</label><input id="rcTo" data-rc="to" inputmode="decimal" value="${esc(d.to || '')}" placeholder="${esc(d.from || '')}"></div><div><label for="rcSt">Starts</label><select id="rcSt" data-rc="start">${S.map(m => `<option value="${m}"${m === d.start ? ' selected' : ''}>${mDay(m)}</option>`).join('')}</select></div></div>
+    <div id="rcW">${rcWarn()}</div><label style="margin-top:12px">Why? <span class="mut">Tap what fits</span></label><div class="tn-chips">${RWHY.map(([k, l]) => `<label class="tn-chip"><input type="checkbox" data-rcy="${k}"${d.why.includes(k) ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div>
+    <label for="rcTx" style="margin-top:12px">What ${nm} will read</label><textarea id="rcTx" data-rc="own" maxlength="1500" style="min-height:170px" placeholder="Type the new rent first">${esc(d.own ?? rcText())}</textarea>
+    <p class="small mut" style="margin:6px 0 0"><span>Change any word.</span> <span>${M.length ? nm + ' can flip it to their language.' : nm + ' isn’t in the app yet, so save the letter and hand it to them.'}</span></p><p class="small mut" style="margin:6px 0 0">Give them a signed paper copy too. In many places an app message alone isn’t legal notice.</p>
+    <div class="actions" style="margin-top:12px"><button class="btn sm pri" type="button" data-hb="rcSend" data-u="${esc(u.id)}">${M.length ? 'Send to ' + nm : 'Save the change'}</button><button class="btn sm" type="button" data-hb="rcPdf" data-u="${esc(u.id)}">Letter (PDF)</button><button class="btn sm" type="button" data-hb="rcX">Cancel</button></div></div>`;
+}
+const iso8 = t => { const x = new Date(t); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
+async function rcPdf(u) {
+  const n = u.rentNext, d = RC.u === u.id ? RC.d : { from: n.old, to: n.amt, start: n.from, own: n.note }, LAT = { test: t => [...t].every(c => c.codePointAt(0) < 256 || '‘’“”–—…€'.includes(c)) }; let tx = RC.u === u.id ? (d.own ?? rcText()) : n.note; if (!(N(d.to) > 0) || !tx) { toast('Type the new rent first'); return; }
+  if (!LAT.test(tx) && RC.u === u.id && d.own === null) tx = rcText('en'); if (!LAT.test(tx)) { toast('The letter works in English or Spanish. Write your words in one of those first.'); return; }
+  if (!window.jspdf) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib-jspdf.js'; s.onload = ok; s.onerror = () => no(new Error('Couldn’t load the PDF maker')); document.head.appendChild(s); });
+  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' }), p = propById(u.prop) || {}, X = 72, W = 468; let y = 80; const T = (t, o = {}) => { doc.setFont('helvetica', o.b ? 'bold' : 'normal'); doc.setFontSize(o.s || 12); doc.splitTextToSize(String(t).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/–/g, '-'), W).forEach(l => { doc.text(l, X, y); y += (o.s || 12) * 1.45; }); y += o.a ?? 8; };
+  T(llName() === 'Your landlord' ? '' : llName(), { b: 1, a: 0 }); [cfg().phone, cfg().email].filter(Boolean).forEach(x => T(x, { a: 0 })); y += 18; T(new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), { a: 14 }); T(u.tenant || 'Tenant', { a: 0 }); T([u.name, p.address].filter(Boolean).join(', '), { a: 22 });
+  T('Notice of rent change', { b: 1, s: 15, a: 10 }); T(`Rent now: ${money(d.from)} a month`, { a: 0 }); T(`New rent: ${money(d.to)} a month`, { a: 0 }); T(`Starts: ${mName(d.start).replace(/ (\d{4})$/, ' 1, $1')}`, { a: 18 }); T(tx.replace('message me here', 'please contact me').replace('escríbeme aquí', 'comunícate conmigo'), { a: 46 }); T('_______________________________', { a: 0 }); T('Landlord signature and date', { s: 10 });
+  doc.save(`Rent notice ${u.name || 'unit'} ${d.start}.pdf`);
+}
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.dataset || !RC.d || !(t.dataset.rc || t.dataset.rcy) || !t.closest('#rcBox')) return; const d = RC.d;
+  if (t.dataset.rcy) d.why = [...document.querySelectorAll('#rcBox [data-rcy]')].filter(x => x.checked).map(x => x.dataset.rcy); else if (t.dataset.rc === 'own') { d.own = t.value; document.getElementById('rcW').innerHTML = rcWarn(); return; } else d[t.dataset.rc] = t.dataset.rc === 'to' ? t.value.replace(/[^\d.]/g, '') : t.value;
+  document.getElementById('rcW').innerHTML = rcWarn(); if (d.own === null) document.getElementById('rcTx').value = rcText();
+});
+
+/* ---------------- what tenants think ---------------- */
+const GOODL = { home: 'The home itself', fix: 'Repairs get done', kind: 'Easy to talk to', clean: 'Clean', quiet: 'Quiet', safe: 'Feels safe', spot: 'Location', value: 'Good value' }, BETL = { fix: 'Faster repairs', talk: 'Quicker replies', clean: 'Cleaner shared areas', noise: 'Less noise', heat: 'Heating or cooling', laundry: 'Laundry', park: 'Parking', snow: 'Snow and yard', trash: 'Trash', net: 'Internet', safe: 'Safety', price: 'Price' };
+const starz = n => `<span class="hb-stz" role="img" aria-label="${n} of 5 stars"><i style="width:${Math.max(0, Math.min(100, n * 20))}%"></i></span>`;
+function ratePanel() {
+  const R = HB.rate; if (!R || !HB.members.length) return ''; const how = 'Anonymous ratings show up here once at least 3 tenants have sent one, all together, so nobody can be picked out.';
+  if (!N(R.n)) return `<div class="card"><div class="hb-hd"><span class="hb-i">${SVG(IC.star)}</span><div style="flex:1;min-width:0"><b>What tenants think</b><span>No ratings to show yet</span></div></div><p class="small mut" style="margin:10px 0 0">Tenants can rate their home and you from My home. Only you see it. ${how}</p></div>`;
+  const top = (o, L) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="hb-tag">${L[k] || esc(k)}${n > 1 ? ` <b>${n}</b>` : ''}</span>`).join(''), open = HB.open.rate, q = (t, w) => `<div class="hb-q" data-nt>“${esc(t)}”${w ? `<small style="display:block;margin-top:4px;color:var(--mut)">${w}</small>` : ''}</div>`;
+  return `<div class="card"><div class="hb-hd"><span class="hb-i">${SVG(IC.star)}</span><div style="flex:1;min-width:0"><b>What tenants think</b><span>${R.n} ${N(R.n) === 1 ? 'rating' : 'ratings'}${N(R.anon) ? ` · ${R.anon} anonymous` : ''}</span></div><button class="btn sm" type="button" data-hb="rateOpen" aria-expanded="${!!open}">${open ? 'Close' : 'See all'}</button></div>
+    <div class="hb-rs"><div><span>Home and building</span>${starz(N(R.home))}<b>${N(R.home).toFixed(1)}</b></div><div><span>How you take care of things</span>${starz(N(R.care))}<b>${N(R.care).toFixed(1)}</b></div></div>
+    ${Object.keys(R.better || {}).length ? `<div class="small" style="margin-top:14px"><b>What could be better</b></div><div class="hb-tags">${top(R.better, BETL)}</div>` : ''}${open ? `${Object.keys(R.good || {}).length ? `<div class="small" style="margin-top:14px"><b>What’s good</b></div><div class="hb-tags">${top(R.good, GOODL)}</div>` : ''}
+    ${(R.notes || []).length ? `<div class="small" style="margin-top:14px"><b>Anonymous notes</b></div>${R.notes.map(n => q(n)).join('')}` : ''}${(R.named || []).length ? `<div class="small" style="margin-top:14px"><b>With their name</b></div>${R.named.map(x => `<div class="hb-nr"><b data-nt>${esc(x.name || LrX('A former tenant'))}</b><span class="small mut">${x.unit ? `<span data-nt>${esc(x.unit)}</span> · ` : ''}${x.home} and ${x.care} stars</span>${x.note ? q(x.note) : ''}</div>`).join('')}` : ''}
+    <p class="small mut" style="margin:14px 0 0">${how} Only you see ratings. Please don’t treat anyone differently because of one. In many places that’s against the law.</p>` : ''}</div>`;
+}
+function paneInbox() { const g = changes().map(chgCard).join('') + byes().map(byeCard).join(''), h = inboxHtml(); return g && !need().length ? g + h.replace('<div class="hb-empty"><b>All caught up</b></div>', '').replace(/^<div class="hb-empty"><b>Nothing yet<\/b>[\s\S]*$/, '') : g + h; }
 function inboxHtml() {
   const L = need(), done = HB.items.filter(i => !i.by_owner && TENANT_KINDS.includes(i.kind) && !L.includes(i)).slice(0, 12);
   if (!L.length && !done.length) return `<div class="hb-empty"><b>Nothing yet</b><p class="small">When tenants tell you they paid, ask for a repair or send a message, it shows up here.</p></div>`;
@@ -493,7 +602,7 @@ function summary(i) {
   const d = i.data || {};
   return i.kind === 'paid' ? `Said they paid ${money(d.amount)} · ${i.status === 'confirmed' ? 'confirmed' : i.status === 'declined' ? 'not found' : 'waiting'}`
     : i.kind === 'repair' ? `${d.cat || 'Repair'}${d.where ? ' · ' + d.where : ''} · ${i.status}` : i.kind === 'message' ? '“' + String(d.text || '').slice(0, 90) + '”'
-    : i.kind === 'renewal' ? 'Renewal: ' + ({ yes: 'wants to renew', unsure: 'not sure yet', moving: 'moving out' }[d.answer] || '') : i.kind === 'plan' ? `Payment plan · ${i.status}` : d.setup ? 'Finished setting up' : `Updated ${d.field || 'info'}`;
+    : i.kind === 'renewal' ? 'Renewal: ' + ({ yes: 'wants to renew', unsure: 'not sure yet', moving: 'moving out' }[d.answer] || '') : i.kind === 'plan' ? `Payment plan · ${i.status}` : d.setup ? (d.upd ? 'Updated their details' : 'Finished setting up') : `Updated ${d.field || 'info'}`;
 }
 const photos = L => (L || []).filter(p => HB.urls[p]).length ? `<div class="hb-ph">${L.filter(p => HB.urls[p]).map(p => `<a href="${esc(HB.urls[p])}" target="_blank" rel="noopener"><img src="${esc(HB.urls[p])}" alt="Photo from tenant"></a>`).join('')}</div>` : '';
 function itemCard(i) {
@@ -566,7 +675,7 @@ function setupRows(i) {
 function setupCard(i, head) {
   const d = i.data, X = setupRows(i), S = say('item', i, ['note', 'text']), w = who(i), off = d.ok === 'no' && d.note;
   const rows = X ? X.R.map(x => `<label class="hb-sr"><input type="checkbox" data-su="${x.k}"${x.on ? ' checked' : ''}><span><small>${x.l}</small><b data-nt>${esc(LrT(x.v, x.k))}</b>${x.cur ? `<em>Now: <span data-nt>${esc(LrT(x.cur, x.k))}</span></em>` : ''}</span></label>`).join('') : '';
-  return `<div class="hb-it k-contact" data-suit="${i.id}">${head('user', 'Finished setting up')}${off || d.text ? `<div class="hb-q"${S.box}>${off ? `<b style="display:block">Something looks off to them</b>“${S.w('note')}”` : ''}${off && d.text ? '\n\n' : ''}${d.text ? `<b style="display:block">Before going in</b>“${S.w('text')}”` : ''}${S.btn}</div>` : ''}
+  return `<div class="hb-it k-contact" data-suit="${i.id}">${head('user', d.upd ? 'Updated their details' : 'Finished setting up')}${off || d.text ? `<div class="hb-q"${S.box}>${off ? `<b style="display:block">Something looks off to them</b>“${S.w('note')}”` : ''}${off && d.text ? '\n\n' : ''}${d.text ? `<b style="display:block">Before going in</b>“${S.w('text')}”` : ''}${S.btn}</div>` : ''}
     ${!X ? '<p class="small mut" style="margin:10px 0 0">This unit isn’t in your tenant files anymore.</p>' : rows ? `<p class="small mut" style="margin:12px 0 4px">${X.main ? 'New for your tenant file. Untick anything you don’t want to save.' : `${esc(first(X.nm))} is another tenant in this home. Untick anything you don’t want to save.`}</p><div class="hb-srs">${rows}</div>` : '<p class="small mut" style="margin:10px 0 0">Everything matches your tenant file.</p>'}
     ${X && X.u.insK === 'req' && d.insK === 'no' ? '<p class="small" style="margin:8px 0 0">They don’t have renter’s insurance yet, and your file says it’s required.</p>' : ''}
     <div class="actions" style="margin-top:12px">${rows ? `<button class="btn sm pri" type="button" data-hb="suSave" data-id="${i.id}">Save to tenant file</button>` : ''}<button class="btn sm${rows ? '' : ' pri'}" type="button" data-hb="read" data-id="${i.id}" data-v="${rows ? 'read' : 'done'}">${rows ? 'Not now' : 'OK'}</button>${w.hu ? `<button class="btn sm" type="button" data-hb="talk" data-u="${esc(i.unit_id)}">Message ${esc(first(w.name))}</button>` : ''}</div></div>`;
@@ -672,7 +781,7 @@ function invNote(inv, nm, txt) {
 /* homes */
 function paneHomes() {
   const P = props(); if (!P.length) return `<div class="hb-empty">Add a property first, then invite your tenants here.</div>`;
-  return P.map(p => {
+  return ratePanel() + P.map(p => {
     const U = unitsIn(p.id), on = boardOn(p), mode = cfg().board[p.id] || 'auto';
     return `<div class="card"><div class="hb-hd"><span class="hb-i">${SVG(IC.home)}</span><div style="flex:1;min-width:0"><b>${esc(p.name || 'Property')}</b><span>${esc(p.address || '')}</span></div></div>
       ${HB.bill && HB.bill.pid === p.id ? billFlow(p) : `<div class="actions" style="margin-top:10px"><button class="btn sm" type="button" data-hb="billOpen" data-p="${esc(p.id)}">${SVG(IC.bill, 16)} Share a utility bill</button><button class="btn sm" type="button" data-hb="hist" data-p="${esc(p.id)}" aria-expanded="${!!HB.open['h' + p.id]}">Bill history</button></div>`}
@@ -701,6 +810,7 @@ function unitRow(u) {
   if (M.length) h += `<div class="small" style="margin-top:12px"><b>Joined</b></div>${M.map(m => `<div class="hb-u" style="padding:8px 0">${face(m, 34)}<div class="hb-n"><b>${esc(m.name || m.email || 'Tenant')}</b><span>${esc(m.email || '')} · joined ${fDay(m.joined_at)} · ${HB.items.some(i => i.unit_id === hu.id && i.kind === 'contact' && i.data && i.data.setup && i.author === m.user_id) ? 'set-up done' : 'set-up not done yet'}</span></div><button class="btn sm" type="button" data-hb="kick" data-unit="${esc(hu.id)}" data-user="${esc(m.user_id)}">Remove</button></div>`).join('')}`;
   h += `<div class="hb-x"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:0"><input type="checkbox" data-hb="bills" data-u="${esc(u.id)}" ${hc.bills ? 'checked' : ''} class="hb-ck"><span class="small"><b>Show utility costs from my books</b><br>Your tenant sees this unit’s share of utility bills by month, plus a heads-up when bills run high. Good for units with utilities included.</span></label></div>`;
   if (hu) h += billsCard(hu, u);
+  if (N(u.rent)) h += rcForm(u, hu);
   h += `<div class="hb-x"><button class="btn sm" type="button" data-hb="billOpen" data-p="${esc(u.prop)}" data-u="${esc(u.id)}">${SVG(IC.bill, 16)} Share a bill with ${esc(first(u.tenant) || 'this unit')}</button></div>`;
   const mk = hc.market || {};
   h += `<div class="hb-x"><div class="small"><b>Rent check</b> <span class="mut">· optional. Shows your tenant how their rent compares.</span></div><div class="grid2"><div><label for="hbm-l-${u.id}">Similar places from</label><input id="hbm-l-${u.id}" inputmode="decimal" value="${esc(mk.low || '')}" placeholder="1350"></div><div><label for="hbm-h-${u.id}">to</label><input id="hbm-h-${u.id}" inputmode="decimal" value="${esc(mk.high || '')}" placeholder="1500"></div></div><label for="hbm-n-${u.id}">Compared with</label><input id="hbm-n-${u.id}" value="${esc(mk.note || '')}" placeholder="2-bed places nearby with utilities included"><div class="actions" style="margin-top:8px"><button class="btn sm" type="button" data-hb="market" data-u="${esc(u.id)}">Save</button>${mk.low ? `<button class="btn sm" type="button" data-hb="marketOff" data-u="${esc(u.id)}">Hide it</button>` : ''}</div></div>`;
@@ -958,7 +1068,7 @@ document.addEventListener('click', async e => {
     if (a === 'offerSend' && it) { const r = N(val('hbo-r')); busy(t, true); await addItem(it.unit_id, 'offer', { rent: r || null, term: val('hbo-t'), by: val('hbo-b'), note: val('hbo-n'), leaseEnd: (who(it).u || {}).leaseEnd || '' }); await setItem(it, { status: 'read' }); HB.open[id] = false; toast('Offer sent'); render(); return; }
     if (a === 'suSave' && it) {
       const X = setupRows(it), box = t.closest('[data-suit]'), on = new Set([...box.querySelectorAll('[data-su]')].filter(x => x.checked).map(x => x.dataset.su)); if (!X) return;
-      busy(t, true); X.R.filter(x => on.has(x.k)).forEach(x => x.put(X.u)); LR().saveProfile(); await setItem(it, { status: 'done' }); toast(on.size ? 'Saved to the tenant file' : 'Nothing was changed'); render(); sync(); return;
+      busy(t, true); X.R.filter(x => on.has(x.k)).forEach(x => x.put(X.u)); if (X.main || on.size) markTold(X.u, ['parking', 'pets', 'ins']); LR().saveProfile(); await setItem(it, { status: 'done' }); toast(on.size ? 'Saved to the tenant file' : 'Nothing was changed'); render(); sync(); return;
     }
     if (a === 'plan' && it) { const txt = val('hbr-' + id); busy(t, true); await setItem(it, { status: t.dataset.v }); await addItem(it.unit_id, 'message', { text: txt || (t.dataset.v === 'approved' ? `Approved: ${money(it.data.now || 0)} now and the rest by ${fDay(it.data.by)}. Thanks for letting me know.` : 'I can’t do that plan this time. Let’s talk about what will work.') }); toast('Sent'); render(); return; }
     if (a === 'billOpen') { HB.bill = { pid: t.dataset.p, step: 'pick', units: new Set(t.dataset.u ? [t.dataset.u] : unitsIn(t.dataset.p).map(u => u.id)), fixedUnits: !!t.dataset.u, own: false, books: true }; HB.tab = 'homes'; render(); const c = $('#hubBody .hb-b'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
@@ -993,6 +1103,27 @@ document.addEventListener('click', async e => {
     }
     if (a === 'market' || a === 'marketOff') { const u = t.dataset.u, h = cfg(); h.units[u] = h.units[u] || {}; h.units[u].market = a === 'marketOff' ? null : { low: N(val('hbm-l-' + u)), high: N(val('hbm-h-' + u)), note: val('hbm-n-' + u) }; LR().saveProfile(); const uu = units().find(x => x.id === u); if (uu && hubUnit(uu)) await ensureUnit(uu); toast('Saved'); render(); return; }
     if (a === 'talk') { openTalk(t.dataset.u, t); return; }
+    if (a === 'rateOpen') { HB.open.rate = !HB.open.rate; render(); return; }
+    if (a === 'chgTell' || a === 'chgSkip') {
+      const c = changes().find(x => x.id === t.dataset.c); if (!c) return render(); busy(t, true); const note = val('chg-' + c.id), ks = c.D.map(d => d.k);
+      if (a === 'chgTell') for (const hu of c.hu) await addItem(hu.id, 'note', { type: 'changes', note, list: c.D.map(d => TF[d.k][2] ? { k: d.k, l: TF[d.k][0], hide: 1 } : { k: d.k, l: TF[d.k][0], from: tShow(d.k, d.from), to: tShow(d.k, d.to) }) });
+      for (const hu of c.hu) { const u = unitOf(hu); if (u) markTold(u, ks); } LR().saveProfile(); toast(a === 'chgTell' ? (c.hu.length > 1 ? 'Sent to ' + c.hu.length + ' tenants' : 'Sent') : 'OK, nothing was sent'); render(); return;
+    }
+    if (a === 'rcOpen') return rcOpen(t.dataset.u, t.dataset.from, t.dataset.to);
+    if (a === 'rcX') { RC.u = ''; RC.d = null; render(); return; }
+    if (a === 'rcPdf') { busy(t, true); await rcPdf(unitById(t.dataset.u)); busy(t, false); return; }
+    if (a === 'rcSend') {
+      const u = unitById(t.dataset.u), d = RC.d, hu = hubUnit(u), to = N(d.to), tx = String(d.own ?? rcText()).trim(); if (!(to > 0) || to === N(d.from)) { toast(to > 0 ? 'That’s the same rent as now' : 'Type the new rent first'); return; }
+      if (!tx) { toast('Write a short explanation first'); return; } if (rcOff() && !confirm(rcOff() + ' Send it anyway?')) return;
+      busy(t, true); const c = cfg().units[u.id] = cfg().units[u.id] || {}, start = d.start + '-01';
+      if (d.was && d.was !== N(d.from)) { const old = N(u.rent); u.rent = N(d.from); if (LR().rentSet) LR().rentSet(u, old); }   // it was typed in as due right away: put today's rent back until the start date
+      const row = hu && joined(hu) ? await addItem(hu.id, 'note', { type: 'rent', from: N(d.from), to, start, why: d.why, note: tx }) : null;
+      u.rentNext = { from: d.start, amt: to, old: N(d.from), note: tx, ...(row ? { id: row.id } : {}) }; c.told = c.told || tNow(u); c.told.rent = String(N(d.from)); c.told.rentTo = String(to); RC.u = ''; RC.d = null; LR().saveProfile(); toast(row ? 'Sent. The rent changes by itself on ' + fDay(start) : 'Saved. The rent changes by itself on ' + fDay(start)); render(); sync(); return;
+    }
+    if (a === 'rcCancel') {
+      const u = unitById(t.dataset.u), n = u.rentNext, hu = hubUnit(u); if (!n) return; if (!confirm('Cancel the rent change? ' + (n.id ? (first(u.tenant) || 'Your tenant') + ' will be told the rent stays the same.' : ''))) return; busy(t, true);
+      if (n.id && hu && joined(hu)) await addItem(hu.id, 'note', { type: 'rentoff', from: n.old, start: n.from + '-01' }); delete u.rentNext; const c = cfg().units[u.id]; if (c && c.told) { c.told.rent = String(N(u.rent)); delete c.told.rentTo; } LR().saveProfile(); toast('Cancelled'); render(); sync(); return;
+    }
     if (a === 'byeOk') { busy(t, true); await q(sb().from('hub_goodbyes').delete().eq('id', t.dataset.id)); HB.bye = byes().filter(x => String(x.id) !== t.dataset.id); render(); return; }
     if (a === 'boardmode') { cfg().board[t.dataset.p] = t.dataset.v; LR().saveProfile(); const p = propById(t.dataset.p); if (hubProp(p)) await ensureProp(p); render(); return; }
     if (a === 'kind') { HB.draft.kind = t.dataset.v; render(); return; }
@@ -1038,6 +1169,11 @@ document.addEventListener('change', async e => {
 });
 
 /* ---------------- keep tenants up to date ---------------- */
+window.__hubRent = async id => { location.hash = 'hub'; if (!HB.loaded) await load(true); rcOpen(id); setTimeout(() => { const el = document.getElementById('rcBox'); if (el) el.scrollIntoView({ block: 'start' }); }, 500); };
+/* right after saving a tenant file: offer to tell them, without leaving the page */
+window.__hubAsk = id => { const old = document.getElementById('hbAsk'); if (old) old.remove(); if (!HB.loaded || window.__demo) return; const c = changes().find(x => x.id === id); if (!c) return; window.__hubN = need().length + byes().length + changes().length;
+  const d = document.createElement('div'); d.id = 'hbAsk'; d.setAttribute('role', 'status'); d.innerHTML = `<span>Tell ${esc(first(c.u.tenant) || 'your tenant')} what changed?</span><button class="btn sm pri" type="button" data-y>Review</button><button class="btn sm" type="button" data-n>Later</button>`; document.body.appendChild(d); const t = setTimeout(() => d.remove(), 15000); window.addEventListener('hashchange', () => d.remove(), { once: true });
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; clearTimeout(t); d.remove(); if (b.hasAttribute('data-y')) { HB.tab = 'inbox'; location.hash = 'hub'; setTimeout(() => { render(); scrollTo(0, 0); }, 60); } }); };
 window.__hubRender = () => { render(); load().then(() => { if (location.hash === '#hub') render(); sync(); }); };
 async function tick() { if (document.hidden || window.__demo || !sb() || !LR() || !LR().S || !LR().S.loaded) return; if (HB.loaded && !HB.units.length && !HB.props.length && location.hash !== '#hub') return; if (HB.err === 'setup' && location.hash !== '#hub') return; await load(); if (!HB.err) await sync(); if (location.hash === '#hub') { const a = document.activeElement; if (!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && $('#v-hub').contains(a))) render(); } }
 setTimeout(tick, 6000); setInterval(tick, 45000);
