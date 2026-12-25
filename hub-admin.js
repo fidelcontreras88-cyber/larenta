@@ -812,7 +812,7 @@ function unitRow(u) {
   const hc = cfg().units[u.id] || {}, link = inv ? HUB_URL + '?join=' + inv.code : '';
   h += `<div class="hb-b" style="margin-top:0">`;
   if (link) {
-    const msg = (u.speaks || u.lang) === 'es' ? `Hola${first(u.tenant) ? ' ' + first(u.tenant) : ''}, este es tu enlace a la app Larenta para ${u.name || 'tu casa'}: paga la renta, pide reparaciones y recibe tus recibos. Elige español y en unos 2 minutos está lista. ${link}` : `Hi ${first(u.tenant) || 'there'}! Here’s your link to the Larenta app for ${u.name || 'your home'}: pay rent, send repair requests and get your receipts. Pick your language first. Set-up takes about 2 minutes. ${link}`;
+    const msg = (u.speaks || u.lang) === 'es' ? `Hola${first(u.tenant) ? ' ' + first(u.tenant) : ''}, este es tu enlace a la app Larenta para ${u.name || 'tu casa'}: paga la renta, pide reparaciones y recibe tus recibos. Abre el enlace, elige español y entra con tu correo. Toma unos 2 minutos. Después toca “Consigue la app” para ponerla en tu teléfono. Es gratis: ${link}` : `Hi ${first(u.tenant) || 'there'}! Here’s your link to the Larenta app for ${u.name || 'your home'}: pay rent, send repair requests and get your receipts. Open the link, pick your language and sign in with your email. It takes about 2 minutes. Then tap “Get the app” to put it on your phone. It’s free: ${link}`;
     const ph = String(u.phone || '').replace(/[^\d+]/g, '');
     const nm = esc(first(u.tenant) || 'your tenant'), canText = ph.length >= 10;
     h += invNote(inv, nm, canText);

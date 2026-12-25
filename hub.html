@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GhT25rPZG8vYECbGI0kwkWkWs25AP/E6fPwfuGixpAo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+Sjibs/DsHkazEmC3x2W63eb4EMb+JOa8yteBRX1qCM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -372,7 +372,7 @@ const IP = {
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   chev: '<path d="M9 6l6 6-6 6"/>', chevL: '<path d="M15 6l-6 6 6 6"/>', chevD: '<path d="M6 9l6 6 6-6"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>', iosShare: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H5v10h14V11h-2"/>', more: '<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   out: '<path d="M7 17 17 7M8 7h9v9"/>',
   wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
@@ -1033,7 +1033,7 @@ function vHome() {
       <div class="t2">${L.offer ? esc(ll) + ' sent your renewal offer · tap to see it' : a ? 'You told ' + esc(ll) + ': ' + ANS[a].replace('I’d like to ', '').replace('I’m ', '') : (L.days >= 0 ? L.days + ' days left · will you renew?' : 'Talk to ' + esc(ll) + ' about what’s next')}</div></div>${I('chev', 18, 2)}</a>
       ${!a && !L.offer ? `<div class="btns c3" style="margin-top:12px"><button class="btn pri sm" data-act="renew" data-v="yes">Yes, renew</button><button class="btn sm" data-act="renew" data-v="unsure">Not sure</button><button class="btn sm" data-act="renew" data-v="moving">Moving out</button></div>` : ''}</div>`;
   }
-  h += noteCards() + setupCard() + rateCard() + `<div class="tiles">
+  h += noteCards() + setupCard() + getCard() + rateCard() + `<div class="tiles">
     <a class="tile" href="#repairs"><span class="ti">${I('wrench', 22)}</span>Repairs${rp.length ? `<span class="bd">${rp.length}</span>` : ''}</a>
     <a class="tile" href="#messages"><span class="ti">${I('chat', 22)}</span>Messages${un ? `<span class="bd">${un}</span>` : ''}</a>
     <a class="tile" href="#utilities"><span class="ti">${I('drop', 22)}</span>Utilities${bi.high ? '<span class="bd a" aria-label="Bill running high">!</span>' : ''}</a>
@@ -2006,7 +2006,7 @@ function vSetup(arg) {
   suInit(); const S = suSteps(), PT = suEdit() || arg === 'name' ? SPART[arg] : null, k = PT ? PT[0] : S.includes(arg) ? arg : S[0], n = S.indexOf(k), d = SU.d, ll = LL(), LLC = ll[0].toUpperCase() + ll.slice(1), s = U(), ed0 = suEdit() || !!PT;
   if (SU.sent) return `<div class="page su"><div class="su-ok"><span class="su-ck">${I('check', 40, 3)}</span><h1 class="h1">${esc(first(d.name))}, you’re all set</h1><p class="mut">${esc(LLC)} has your details. You can change them any time in My home.</p></div>
     <a class="btn pri full" style="height:54px;margin-top:22px" href="#home">Go to my home</a><div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">
-    ${H.install ? `<button data-act="install"><span class="ico g">${I('down', 20)}</span><div class="grow"><div class="t1">Add to home screen</div><div class="t2">Open your home like an app</div></div>${I('chev', 16, 2)}</button>` : ''}
+    ${getRow()}
     <a href="#messages"><span class="ico s">${I('chat', 20)}</span><div class="grow"><div class="t1">Say hi to ${esc(ll)}</div><div class="t2">Private, only you two see it</div></div>${I('chev', 16, 2)}</a>
     <button data-act="photo"><span class="ico">${I('camera', 20)}</span><div class="grow"><div class="t1">Add a profile photo</div><div class="t2">So people know who’s who</div></div>${I('chev', 16, 2)}</button></div></div></div>`;
   const f = (key, label, o = {}) => `<div class="field"><label for="su-${key}">${label}</label>${o.area ? `<textarea class="in" id="su-${key}" data-su="${key}" maxlength="${o.max || 300}" placeholder="${o.p || ''}">${esc(d[key] || '')}</textarea>` : `<input class="in" id="su-${key}" data-su="${key}" maxlength="${o.max || 80}" value="${esc(d[key] || '')}" placeholder="${o.p || ''}" ${o.a || ''}>`}${o.n ? `<div class="note" style="margin-top:6px">${o.n}</div>` : ''}</div>`;
@@ -2222,6 +2222,40 @@ function vMailOff() {
 const moDraw = () => { $('#app').innerHTML = vMailOff(); };
 async function moGo(b) { try { MO.set = await mailCall(b); MO.err = ''; } catch (e) { MO.err = 'That didn’t work. You can also change this in Settings.'; } moDraw(); }
 Object.assign(NACT, { moSet(el) { const on = el.getAttribute('aria-checked') !== 'true'; el.setAttribute('aria-checked', String(on)); return moGo({ set: { [el.dataset.k]: on } }); }, moNone(el) { busy(el, true, 'Saving…'); return moGo({ set: { notices: false, messages: false, receipts: false } }); } });
+
+/* ============ put it on your phone ============
+   Android's browser hands over its own install button. iPhones don't, so those get the three taps written out.
+   Once it's on the phone, every trace of this goes away. */
+const APPED = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1), PHONE = IOS || /Android/i.test(navigator.userAgent);
+if (APPED() && !DEMO && !VIEW) store.set('app-got', 1);
+const canGet = () => !VIEW && !APPED() && !store.get('app-got', 0) && (!!H.install || PHONE);
+const getRow = () => canGet() ? `<button data-act="install"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('down', 19)}</span><div class="grow"><div class="t1">Get the app</div><div class="t2">Put Larenta on your phone’s home screen</div></div>${I('chev', 16, 2)}</button>` : '';
+function getCard() {   // on Home, after set-up is out of the way
+  if (DEMO || OWN() || H.closed || !canGet() || store.get('app-later', 0) > Date.now()) return '';
+  if (!mySetup() && !store.get('setup-hide-' + H.unit.id, 0)) return '';
+  return `<div class="card kg" style="margin-top:12px"><div class="row"><img src="icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px;flex:none"><div class="grow"><div class="t1">Get the app</div><div class="t2">Put Larenta on your home screen. It’s free and takes 10 seconds.</div></div></div><div class="btns c2" style="margin-top:12px"><button class="btn pri sm" data-act="install">${H.install ? 'Add it' : 'Show me how'}</button><button class="btn sm" data-act="getLater">Not now</button></div></div>`;
+}
+const got = () => { store.set('app-got', 1); H.install = null; closeSheet(); render(true); };
+const GSTEP = (n, ic, t, s) => `<div class="li"><span class="ico g" style="width:42px;height:42px;border-radius:14px;font-weight:800;font-size:17px">${ic ? I(ic, 20) : n}</span><div class="grow"><div class="t1">${t}</div>${s ? `<div class="t2">${s}</div>` : ''}</div></div>`;
+Object.assign(NACT, {
+  async install() {
+    const e = H.install; if (!e) return ACT.getHow();
+    H.install = null; e.prompt(); let r = null; try { r = await e.userChoice; } catch (x) {}
+    if (r && r.outcome === 'accepted') { got(); toast(I('check', 18) + ' Added. Look for Larenta Home on your phone'); } else render(true);
+  },
+  getHow() {
+    sheet(`<div class="row"><img src="icon-192.png" alt="" style="width:52px;height:52px;border-radius:14px;flex:none"><div class="grow"><h2 style="margin:0">Get the app</h2><div class="t2">No app store needed</div></div></div>
+      <div class="card" style="margin-top:14px;padding:2px 16px"><div class="list">${IOS
+        ? GSTEP(1, 'iosShare', 'Tap Share', 'On newer iPhones, tap the ••• button first') + GSTEP(2, 'plus', 'Tap Add to Home Screen', 'Scroll down a little to find it') + GSTEP(3, 'check', 'Tap Add', 'Larenta Home shows up with your other apps')
+        : GSTEP(1, 'more', 'Tap the ⋮ menu', 'At the top or bottom corner of your browser') + GSTEP(2, 'plus', 'Tap Add to Home screen or Install app') + GSTEP(3, 'check', 'Tap Install or Add', 'Larenta Home shows up with your other apps')}</div></div>
+      <p class="note" style="margin-top:12px">${IOS ? 'The first time you open it, sign in once more with the same email.' : 'Don’t see it? Open getlarenta.com/hub in Chrome.'}</p>
+      <button class="btn pri full" style="height:52px;margin-top:14px" data-act="getDone">It’s on my phone</button>`);
+  },
+  getDone() { got(); }, getLater() { store.set('app-later', Date.now() + 14 * 864e5); render(true); toast('You can get it any time in Settings.'); },
+});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); H.install = e; if (store.get('app-got', 0)) store.set('app-got', 0); if (H.ready && !H.sheet && ['', 'home'].includes(location.hash.slice(1))) rerender(); });   // the browser only offers this when it isn't installed
+addEventListener('appinstalled', () => { store.set('app-got', 1); H.install = null; if (H.ready && !H.sheet) rerender(); });
 
 /* ============ sign in and join ============ */
 const JOIN = (Q.get('join') || store.get('join', '') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -2485,7 +2519,7 @@ const ACT = {
     sheet(`<h2>Settings</h2>${LG.list.length > 1 ? `<div class="eyebrow">Language</div><div class="chips" data-nt>${LG.opts().map(([k, n]) => `<button class="chip" aria-pressed="${k === LG.cur}" data-act="lang" data-v="${k}" lang="${k}">${n}</button>`).join('')}</div>` : ''}
       <div class="eyebrow">Text size</div><div class="seg">${[[1, 'Normal'], [1.12, 'Large'], [1.25, 'Extra large']].map(([v, l]) => `<button type="button" aria-pressed="${v === z}" data-act="textSize" data-v="${v}">${l}</button>`).join('')}</div>
       <div class="eyebrow">App look</div>${lookPicker()}<div class="note">Auto follows the weather at your home.</div>${H.mail && !OWN() && H.unit && !H.closed ? `<div class="eyebrow">Email me about</div>${mailSwitches(H.mail, 'mailSet')}<div class="note">Goes to <bdi data-nt>${esc(H.user.email || '')}</bdi>. The email never shows what was written, or any amounts.</div>` : ''}
-      <div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">${OWN() || H.none || !H.unit || H.closed ? '' : `<a href="#details"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('user', 19)}</span><div class="grow"><div class="t1">My details</div><div class="t2">Name, photo, phone, car, pets and more</div></div>${I('chev', 16, 2)}</a>`}${H.install ? row('install', 'down', 'Add to home screen', 'Open your home like an app', 'g') : ''}
+      <div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">${OWN() || H.none || !H.unit || H.closed ? '' : `<a href="#details"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('user', 19)}</span><div class="grow"><div class="t1">My details</div><div class="t2">Name, photo, phone, car, pets and more</div></div>${I('chev', 16, 2)}</a>`}${getRow()}
         <a href="mailto:support@getlarenta.com"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I('mail', 19)}</span><div class="grow"><div class="t1">Get help</div><div class="t2" data-nt>support@getlarenta.com</div></div>${I('chev', 16, 2)}</a>
         ${DEMO ? `<a href="${OWN() ? '?own' : '?'}"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('logout', 19)}</span><div class="grow"><div class="t1">Leave the demo</div></div>${I('chev', 16, 2)}</a>` : row('signout', 'logout', 'Sign out', esc(H.user && H.user.email || '')) + row('signoutall', 'shield', 'Sign out everywhere', 'Lost a phone? This ends every device.', 'a')}</div></div>${DEMO || VIEW ? '' : `<button class="btn link" style="display:block;margin:14px auto 0;min-height:44px;color:var(--dim);font-size:14px" data-act="delAsk">Delete my account</button>`}
       <p class="note" style="text-align:center;margin-top:16px"><a href="/privacy" style="text-decoration:underline">Privacy</a> · <a href="/terms" style="text-decoration:underline">Terms</a></p>`);
@@ -2604,7 +2638,6 @@ const ACT = {
   async sharercpt(el) {
     try { const r = await receiptPDF(el.dataset.id), f = new File([r.doc.output('blob')], r.name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: r.name }); else r.doc.save(r.name); } catch (e) { if (e && e.name !== 'AbortError') fail(e); }
   },
-  install() { if (H.install) { H.install.prompt(); H.install = null; render(true); } },
   switch() { sheet(`<h2>Switch home</h2><div class="list">${H.units.map(u => [u.id, u.snap, 'With your landlord']).concat(O.homes.map(h => ['own:' + h.id, h.data, h.data.moved ? 'Moved out' : 'Your own record'])).map(([id, s, t]) => `<button data-act="pickUnit" data-id="${esc(id)}"><div class="grow"><div class="t1">${esc([s.unit, s.street].filter(Boolean).join(' · '))}</div>${O.homes.length ? `<div class="t2">${t}</div>` : ''}</div>${(OWN() ? 'own:' + O.home.id : H.unit.id) === id ? I('check', 18, 2.6) : ''}</button>`).join('')}</div>`); },
   async pickUnit(el) { closeSheet(); if (DEMO) { oPick(el.dataset.id.slice(4)); O.rez = O.let = O.past = null; go('#home'); render(); return; } store.set('unit', el.dataset.id); O.rez = O.let = O.past = null; H.wx = null; H.nws = []; H.ready = false; location.hash = '#home'; render(); await boot2(); },
   async signout() { try { await H.sb.auth.signOut({ scope: 'local' }); } catch (e) {} store.set('unit', null); if (H.unit) store.set(suKey(), null); location.href = location.pathname; },
@@ -2791,7 +2824,6 @@ async function boot() {
   if (JOIN) { try { await api.join(JOIN, store.get('pending-name', '') || ''); clearJoin(); SU.auto = true; } catch (x) { H.joinErr = joinErr(x); } }
   await boot2();
 }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); H.install = e; });
 if (window.LrFlip) LrFlip.send = DEMO ? async (k, id, to) => { const w = DEMO_WORDS[id] && DEMO_WORDS[id][to]; await new Promise(r => setTimeout(r, 550)); if (!w) throw Object.assign(new Error('demo'), { view: true }); return { from: id === 'n3' ? 'es' : 'en', to, w }; }
   : LrFlip.post(SB_URL, SB_KEY, async () => (await (VIEW ? VIEW.sb() : H.sb).auth.getSession()).data.session);
 if ('serviceWorker' in navigator && !DEMO && !VIEW) navigator.serviceWorker.register('sw.js').catch(() => {});
