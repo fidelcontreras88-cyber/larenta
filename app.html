@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A3PqEcA8YJ/+zWPh17GD5kN3OXF7r+07D8QmEj2g9os=' 'sha256-biyXvmr0Nc6kyeCLZBVAAFicbqw2Sg5jfdjNyFAb7Iw=' 'sha256-b33Oa6UpDF8lByPQfItThUk7edWhfbfmrZplUnsdlWA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A3PqEcA8YJ/+zWPh17GD5kN3OXF7r+07D8QmEj2g9os=' 'sha256-biyXvmr0Nc6kyeCLZBVAAFicbqw2Sg5jfdjNyFAb7Iw=' 'sha256-DqJfAgK1UKuEttPzH/DjDpiprrNTMHT5wqE4mpeAY3Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta: The all-in-one app for self-managing landlords</title>
@@ -5424,8 +5424,13 @@ function rentSet(u,old){const amt=N(u.rent);if(!(amt>0))return;const now=ymNow()
   if(!H.length&&!(u.rentHist||[]).length){if(N(old)>0&&N(old)!==amt)u.rentHist=[{from:'2000-01',amt:N(old)},{from:eff,amt}];return}
   if(!H.length)H.push({from:'2000-01',amt:N(old)||amt});u.rentHist=H.concat({from:eff,amt})}
 /* one-time repair: older versions ignored a rent typed in Unit details once setup had saved a rent history */
-function rentGo(){let ch=0;const now=ymNow();for(const u of S.profile.units||[]){const n=u.rentNext;if(!n||!(N(n.amt)>0)||n.from>now)continue;const old=N(u.rent),H=(u.rentHist||[]).filter(h=>h&&h.from<n.from);delete u.rentNext;u.rent=N(n.amt);u.rentHist=(H.length?H:[{from:'2000-01',amt:old}]).concat({from:n.from,amt:N(n.amt)});ch++}return ch}
-function rentFix(){let ch=rentGo();const now=ymNow();for(const u of S.profile.units||[]){const H=u.rentHist||[];if(!H.length||!(N(u.rent)>0)||u.notRented||u.active===false)continue;if(rentAt(u,now)===N(u.rent))continue;
+function rentGo(){let ch=0;const now=ymNow();for(const u of S.profile.units||[]){const n=u.rentNext;if(!n||!(N(n.amt)>0)||n.from>now)continue;const old=N(u.rent),H=(u.rentHist||[]).filter(h=>h&&h.from<n.from);delete u.rentNext;u.rent=N(n.amt);u.rentHist=(H.length?H:[{from:'2000-01',amt:old}]).concat({from:n.from,amt:N(n.amt),set:1});ch++}return ch}
+/* A new rent typed later than it began: it starts in the first month it was really paid. Looks back 3 months, no further. */
+function rentBegan(u){const H=(u.rentHist||[]).filter(h=>h&&h.from).sort((a,b)=>a.from.localeCompare(b.from)),now=ymNow(),i=H.length-1,c=H[i],b=H[i-1];if(!c||!b||c.set||c.from>now||N(c.amt)===N(b.amt)||ymDiff(c.from,now)>12)return false;let to=c.from;
+  for(let k=1;k<=3;k++){const m=ymAdd(c.from,-k);if(b.from!=='2000-01'&&m<=b.from)break;const got=unitInc(u,m).filter(e=>!/late fee/i.test(e.vendor||'')).reduce((a,e)=>a+N(e.amount),0);if(!(got>0)||Math.abs(got-N(c.amt))>=1)break;to=m}
+  if(to===c.from)return false;c.from=to;u.rentHist=H;return true}
+const ymDiff=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7));
+function rentFix(){let ch=rentGo();const now=ymNow();for(const u of S.profile.units||[]){const H=u.rentHist||[];if(!H.length||!(N(u.rent)>0)||u.notRented||u.active===false)continue;if(rentAt(u,now)===N(u.rent)){if(rentBegan(u))ch++;continue}if(H.some(h=>h.from>now&&N(h.amt)===N(u.rent)))continue;
     const last=H.filter(h=>h.from<=now).map(h=>h.from).sort().pop()||'',ls=String(u.leaseStart||'').slice(0,7),eff=ls&&ls<=now&&ls>last?ls:now;u.rentHist=H.filter(h=>h.from<eff).concat({from:eff,amt:N(u.rent)});ch++}
   if(ch&&!window.__demo&&!(typeof planRO==='function'&&planRO()))saveProfile();return ch}
 function rentAt(u,ym){if(u.rentNext&&ym>=u.rentNext.from)return N(u.rentNext.amt);const h=(u.rentHist||[]).filter(x=>x.from<=ym).sort((a,b)=>a.from.localeCompare(b.from)).pop();return h?N(h.amt):N(u.rent)}
@@ -5762,7 +5767,9 @@ function sameName(a,b){const W=n=>String(n||'').toLowerCase().normalize('NFD').r
 /* A new tenant took over the unit. The last one's file is saved as theirs, and whatever you didn't retype is cleared, so nothing of it reaches the new one. */
 function tenantSwap(u,old,d){const last=new Date(Date.parse(d+'T00:00:00Z')-864e5).toISOString().slice(0,10),rec={id:uid('t'),name:tnNames(old)||old.tenant||'Former tenant',moveOut:last,saved:Date.now()},J=x=>JSON.stringify(x??'');
   for(const k of TN_KEEP)if(old[k]!=null&&old[k]!=='')rec[k]=JSON.parse(JSON.stringify(old[k]));if(!rec.leaseEnd)rec.leaseEnd=last;u.past=(Array.isArray(u.past)?u.past:[]).concat(rec);
-  for(const k of TN_CLEAR)if(k!=='tenant'&&J(u[k])===J(old[k]))delete u[k];delete u.mine;delete u.rentNext;u.movedIn=d;u.notRented=false;try{actLog(`${rec.name} moved out of ${u.name} (${propName(u.prop)})`,'You',last)}catch(x){}return rec}
+  for(const k of TN_CLEAR)if(k!=='tenant'&&J(u[k])===J(old[k]))delete u[k];delete u.mine;delete u.rentNext;u.movedIn=d;u.notRented=false;
+  if(N(u.rent)>0&&N(old.rent)>0&&N(u.rent)!==N(old.rent)){let m=d.slice(0,7);if(+d.slice(8)>1&&unitInc(u,m).some(e=>String(e.date).slice(0,10)<d&&!/late fee/i.test(e.vendor||'')))m=ymAdd(m,1);const H=(u.rentHist||[]).filter(h=>h&&h.from<m&&N(h.amt)!==N(u.rent));u.rentHist=(H.length?H:[{from:'2000-01',amt:N(old.rent)}]).concat({from:m,amt:N(u.rent)})}
+  try{actLog(`${rec.name} moved out of ${u.name} (${propName(u.prop)})`,'You',last)}catch(x){}return rec}
 /* move-out: the tenant is kept as a former tenant of the unit, then the unit is ready for the next one */
 const TN_KEEP=['tenant','movedIn','co','phone','email','lang','rent','leaseStart','leaseEnd','leaseType','deposit','lmr','pay','payName','occN','occ','petK','pets','keysDoor','keysMail','keys','mailbox','park','parking','utilsIn','utils','insK','ins','emName','emPhone','speaks','reach','enter','enterN'];
 const TN_CLEAR=['tenant','movedIn','co','phone','email','lang','leaseStart','leaseEnd','leaseType','deposit','lmr','pay','payName','occN','occ','petK','pets','keysDoor','keysMail','keys','park','parking','insK','ins','emName','emPhone','speaks','reach','enter','enterN','rentNext'];
