@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kRsvV5hlnkMgPHRpdI4SVtsnuzraM9XzF17ZTRmeZd4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6ysjR8t5M2xaPZ3Sp+BUGu1Q5jJbqUMyqNj/d7ZMX/Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -2441,7 +2441,12 @@ function render(keepScroll) {
 }
 function rerender() { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.value) return; render(true); }
 function vLoading() { return `<div class="page" style="padding-top:calc(24px + env(safe-area-inset-top))"><div class="row" style="justify-content:space-between"><div class="brand"><img src="icon-192.png" alt="">Larenta</div><div class="sk" style="width:120px;height:36px;border-radius:18px"></div></div><div class="sk" style="height:34px;width:60%;margin-top:30px"></div><div class="sk" style="height:18px;width:45%;margin-top:10px"></div><div class="sk" style="height:170px;margin-top:110px;border-radius:22px"></div><div class="sk" style="height:110px;margin-top:12px;border-radius:20px"></div></div>`; }
+/* the landlord sees when the app was last opened. Settings and the privacy page say so. */
+let openedAt = 0;
+const ping = () => { if (DEMO || VIEW || OWN() || !H.unit || H.none || H.closed || document.hidden || Date.now() - openedAt < 300000) return; openedAt = Date.now(); api.seen().catch(() => { openedAt = 0; }); };
+document.addEventListener('visibilitychange', ping);
 function afterRender(k) {
+  ping();
   if (H.unit && !H.none && !OWN()) mailSeen(k, (location.hash.split('/')[1] || ''));
   const cv = $('#fx'); if (cv) requestAnimationFrame(() => fxStart(cv, lookNow()));
   if (k === 'messages') { store.set('seen-msg-' + H.unit.id, new Date().toISOString()); api.seen().catch(() => {}); const c = $('.chat'); if (c) scrollTo(0, document.body.scrollHeight); }
@@ -2527,7 +2532,7 @@ const ACT = {
       <div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">${OWN() || H.none || !H.unit || H.closed ? '' : `<a href="#details"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('user', 19)}</span><div class="grow"><div class="t1">My details</div><div class="t2">Name, photo, phone, car, pets and more</div></div>${I('chev', 16, 2)}</a>`}${getRow()}
         <a href="mailto:support@getlarenta.com"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I('mail', 19)}</span><div class="grow"><div class="t1">Get help</div><div class="t2" data-nt>support@getlarenta.com</div></div>${I('chev', 16, 2)}</a>
         ${DEMO ? `<a href="${OWN() ? '?own' : '?'}"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('logout', 19)}</span><div class="grow"><div class="t1">Leave the demo</div></div>${I('chev', 16, 2)}</a>` : row('signout', 'logout', 'Sign out', esc(H.user && H.user.email || '')) + row('signoutall', 'shield', 'Sign out everywhere', 'Lost a phone? This ends every device.', 'a')}</div></div>${DEMO || VIEW ? '' : `<button class="btn link" style="display:block;margin:14px auto 0;min-height:44px;color:var(--dim);font-size:14px" data-act="delAsk">Delete my account</button>`}
-      <p class="note" style="text-align:center;margin-top:16px"><a href="/privacy" style="text-decoration:underline">Privacy</a> · <a href="/terms" style="text-decoration:underline">Terms</a></p>`);
+      ${OWN() || H.none || !H.unit || H.closed ? '' : `<p class="note" style="text-align:center;margin-top:16px">${esc(LL())} can see when you last opened the app.</p>`}<p class="note" style="text-align:center;margin-top:${OWN() || H.none || !H.unit || H.closed ? 16 : 6}px"><a href="/privacy" style="text-decoration:underline">Privacy</a> · <a href="/terms" style="text-decoration:underline">Terms</a></p>`);
   },
   async lang(el) { const v = el.dataset.v; if (v === LG.cur) return; el.style.opacity = .6; if (await LG.set(v)) { if (H.mail) mailSave({}).catch(() => {}); render(true); ACT.settings(); } else { el.style.opacity = ''; toast('Couldn’t load that language. Check your connection and try again.'); } },
   textSize(el) { store.set('text', +el.dataset.v); textZoom(); $$('[data-act="textSize"]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); },

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A3PqEcA8YJ/+zWPh17GD5kN3OXF7r+07D8QmEj2g9os=' 'sha256-biyXvmr0Nc6kyeCLZBVAAFicbqw2Sg5jfdjNyFAb7Iw=' 'sha256-LL67QNUiKG2X1Ybx4Ir26j3s+qtGhlOZJmfEgQqcsqc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A3PqEcA8YJ/+zWPh17GD5kN3OXF7r+07D8QmEj2g9os=' 'sha256-biyXvmr0Nc6kyeCLZBVAAFicbqw2Sg5jfdjNyFAb7Iw=' 'sha256-b33Oa6UpDF8lByPQfItThUk7edWhfbfmrZplUnsdlWA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta: The all-in-one app for self-managing landlords</title>
@@ -5701,6 +5701,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tned
   if(b.dataset.tnedit){const u=S.profile.units.find(x=>x.id===b.dataset.tnedit);if(!u)return;TNO.id=u.id;TNE.id=u.id;TNE.snap=JSON.parse(JSON.stringify(u));renderTenants();const c=$('#tnInfo');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});return}
   const id=TNE.id,a=document.activeElement;if(a&&a.blur)a.blur();
   if(b.hasAttribute('data-tncancel')){const i=S.profile.units.findIndex(x=>x.id===id);if(i>=0&&TNE.snap){S.profile.units[i]=TNE.snap;if(!window.__demo&&!(typeof planRO==='function'&&planRO()))saveProfileNow().catch(err)}TNE.id=null;TNE.snap=null;renderTenants();toast('No changes saved');return}
+  if(b.hasAttribute('data-tnsave')&&TNE.snap&&b.dataset.ok!=='same'){const u=S.profile.units.find(x=>x.id===id),o=TNE.snap,f=n=>esc(String(n||'').trim().split(/\s+/)[0]);
+    if(u&&o.tenant&&u.tenant&&!o.notRented&&sameName(tnNames(o),tnNames(u))===false){
+      if(b.dataset.ok!=='new'){const bar=b.closest('.un-save');let q=$('#tnSwap');if(!q){bar.insertAdjacentHTML('beforebegin',`<div class="tn-outb" id="tnSwap" role="group" aria-label="New tenant" style="margin-top:14px"><b>Is ${f(u.tenant)} a new tenant?</b><p class="small mut" style="margin:4px 0 8px">${f(o.tenant)}’s details, rent and payments get saved as ${f(o.tenant)}’s. ${f(u.tenant)} starts fresh and never sees them.</p><label for="tnSwD">Day ${f(u.tenant)} moved in</label><input id="tnSwD" type="date"><div class="actions" style="margin:12px 0 0"><button class="btn pri" type="button" data-tnsave data-ok="new">Yes, new tenant</button><button class="btn" type="button" data-tnsave data-ok="same">No, same person</button></div></div>`);q=$('#tnSwap')}q.scrollIntoView({behavior:'smooth',block:'center'});return}
+      const d=$('#tnSwD')&&$('#tnSwD').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')){toast('Pick the day they moved in');return}tenantSwap(u,o,d)}}
   b.disabled=true;b.textContent='Saving…';
   try{if(!window.__demo&&!(typeof planRO==='function'&&planRO()))await saveProfileNow();const u=S.profile.units.find(x=>x.id===id);TNE.id=null;TNE.snap=null;renderTenants();toast(`Saved ${u?tnNames(u)||u.name:'tenant details'}`);const c=$('#tnInfo');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}
   catch(x){b.disabled=false;b.textContent='Save';err(x)}});
@@ -5753,6 +5757,12 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.clas
   else if(TNO.id===id){TNO.id=null;TNE.id=null;TNE.snap=null;$('#tnHold').append($('#tnPool'))}},true);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rentgo]');if(!a)return;e.preventDefault();window.__hubRent&&window.__hubRent(a.dataset.rentgo)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tnsave],[data-unsave]');if(!b)return;const id=b.dataset.unsave||TNE.id;setTimeout(()=>{window.__hubAsk&&window.__hubAsk(id)},2600)},true);
+/* Two names are the same person when one fits inside the other: "Jose" and "Jose Ruiz". "Jose Ruiz" and "Jose Garcia" are not. */
+function sameName(a,b){const W=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>1||/[^\x00-\x7f]/.test(w)),A=W(a),B=W(b);if(!A.length||!B.length)return null;const[x,y]=A.length<=B.length?[A,B]:[B,A];return x.every(w=>y.includes(w))}
+/* A new tenant took over the unit. The last one's file is saved as theirs, and whatever you didn't retype is cleared, so nothing of it reaches the new one. */
+function tenantSwap(u,old,d){const last=new Date(Date.parse(d+'T00:00:00Z')-864e5).toISOString().slice(0,10),rec={id:uid('t'),name:tnNames(old)||old.tenant||'Former tenant',moveOut:last,saved:Date.now()},J=x=>JSON.stringify(x??'');
+  for(const k of TN_KEEP)if(old[k]!=null&&old[k]!=='')rec[k]=JSON.parse(JSON.stringify(old[k]));if(!rec.leaseEnd)rec.leaseEnd=last;u.past=(Array.isArray(u.past)?u.past:[]).concat(rec);
+  for(const k of TN_CLEAR)if(k!=='tenant'&&J(u[k])===J(old[k]))delete u[k];delete u.mine;delete u.rentNext;u.movedIn=d;u.notRented=false;try{actLog(`${rec.name} moved out of ${u.name} (${propName(u.prop)})`,'You',last)}catch(x){}return rec}
 /* move-out: the tenant is kept as a former tenant of the unit, then the unit is ready for the next one */
 const TN_KEEP=['tenant','movedIn','co','phone','email','lang','rent','leaseStart','leaseEnd','leaseType','deposit','lmr','pay','payName','occN','occ','petK','pets','keysDoor','keysMail','keys','mailbox','park','parking','utilsIn','utils','insK','ins','emName','emPhone','speaks','reach','enter','enterN'];
 const TN_CLEAR=['tenant','movedIn','co','phone','email','lang','leaseStart','leaseEnd','leaseType','deposit','lmr','pay','payName','occN','occ','petK','pets','keysDoor','keysMail','keys','park','parking','insK','ins','emName','emPhone','speaks','reach','enter','enterN','rentNext'];
@@ -6847,7 +6857,7 @@ fillSelects();setKind('expense');resetForm();route();renderAll();renderChat();
   db.collection('books/main/inbox').onSnapshot(s=>{S.inbox=s.docs.map(d=>d.data());renderInbox();renderHome()},e=>{});
   db.doc('books/chat').get().then(s=>{if(!s.exists)return;const d=s.data()||{};if(Array.isArray(d.turns)&&!S.turns.length)S.turns=d.turns;if(Array.isArray(d.past))S.past=d.past;agFresh();renderChat()}).catch(()=>{});
 })();
-try{window.__lr={pdfRead,delEntry,rentSet,get S(){return S},saveProfile,saveProfileNow,putEntry,toast,uid,today,ymNow,ymAdd,props,propById,rentAt,unitStatus,unitInc,lmrFor,billDoc,billEntry,tnCo,tnNames,TN:{NUM:TN_NUM,PETS:TN_PETS,LEASE:TN_LEASE,INS:TN_INS,PARK:TN_PARK,UTIL:TN_UTIL}}}catch(e){console.warn('tenant hub bridge',e)}
+try{window.__lr={pdfRead,delEntry,sameName,tenantSwap,tnFile:u=>{const o={};['tenant',...TN_KEEP,...TN_CLEAR].forEach(k=>{if(u[k]!=null&&u[k]!=='')o[k]=JSON.parse(JSON.stringify(u[k]))});return o},get editing(){return location.hash==='#tenants'?TNE.id:null},rentSet,get S(){return S},saveProfile,saveProfileNow,putEntry,toast,uid,today,ymNow,ymAdd,props,propById,rentAt,unitStatus,unitInc,lmrFor,billDoc,billEntry,tnCo,tnNames,TN:{NUM:TN_NUM,PETS:TN_PETS,LEASE:TN_LEASE,INS:TN_INS,PARK:TN_PARK,UTIL:TN_UTIL}}}catch(e){console.warn('tenant hub bridge',e)}
 }
 </script>
 <script src="hub-admin.js" defer></script>
