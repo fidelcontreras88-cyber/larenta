@@ -1,0 +1,42 @@
+-- Larenta: emails a tenant when their landlord sends a notice, a message or a rent receipt.
+-- Paste all of this into Supabase > SQL Editor and tap Run. Safe to run again, also over the earlier version of this file.
+
+-- 1) Each tenant's own choice, one switch per kind, and their language. The code is only used by the "stop" link in the emails.
+create table if not exists public.hub_mailset (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  notices boolean not null default true,
+  lang text not null default 'en' check (lang in ('en','es','zh','vi','tl')),
+  code uuid not null default gen_random_uuid() unique,
+  updated_at timestamptz not null default now()
+);
+alter table public.hub_mailset add column if not exists messages boolean not null default true;
+alter table public.hub_mailset add column if not exists receipts boolean not null default true;
+alter table public.hub_mailset enable row level security;
+revoke all on public.hub_mailset from anon, authenticated;
+grant select (user_id, notices, messages, receipts, lang), insert (user_id, notices, messages, receipts, lang), update (user_id, notices, messages, receipts, lang)
+  on public.hub_mailset to authenticated;
+grant all on public.hub_mailset to service_role;
+drop policy if exists "my own email choice" on public.hub_mailset;
+create policy "my own email choice" on public.hub_mailset for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- 2) What was emailed to whom, so nobody gets the same thing twice. Only the server can read or write it.
+create table if not exists public.hub_mailed (
+  item_id uuid not null references public.hub_items(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  owner uuid not null references auth.users(id) on delete cascade,
+  at timestamptz not null default now(),
+  primary key (item_id, user_id)
+);
+alter table public.hub_mailed add column if not exists kind text not null default 'notices';
+create index if not exists hub_mailed_at on public.hub_mailed (at);
+create index if not exists hub_mailed_who on public.hub_mailed (user_id, kind, at);
+alter table public.hub_mailed enable row level security;
+revoke all on public.hub_mailed from anon, authenticated;
+grant all on public.hub_mailed to service_role;
+
+-- 3) What the email function reads, and the small “emailed” mark it leaves on a notice.
+grant select, update on public.hub_items to service_role;
+grant select on public.hub_units, public.hub_members to service_role;
+
+notify pgrst, 'reload schema';

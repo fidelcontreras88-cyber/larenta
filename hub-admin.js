@@ -397,6 +397,8 @@ async function mailNote(rows) {
 }
 /* say what happened, in a few words */
 const mailSaid = (o, nm, many) => !o ? '' : o.sent ? (many ? 'They get an email too' : nm + ' gets an email too') : o.failed ? 'It’s in the app, but the email didn’t go through' : o.off ? (many ? 'It’s in the app. They have emails turned off' : 'It’s in the app. ' + nm + ' has emails turned off') : '';
+/* a message or a receipt: send the email in the background and only speak up when it went */
+const tell = (row, nm, ms) => { mailNote([row]).then(o => { if (o && o.sent) setTimeout(() => toast((nm || 'Your tenant') + ' gets an email too'), ms || 1400); }); return row; };
 async function setItem(it, patch) { const row = await q(sb().from('hub_items').update(patch).eq('id', it.id).select().single()); Object.assign(it, row); return row; }
 async function upload(blob, scope, id) {
   const path = `${scope}/${id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.jpg`;
@@ -758,7 +760,7 @@ async function openTalk(id, btn) {
   el.querySelector('[data-x]').addEventListener('click', () => closeTalk());
   const f = el.querySelector('form'), ta = f && f.querySelector('textarea');
   if (f) { ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(150, ta.scrollHeight + 2) + 'px'; });
-    f.addEventListener('submit', async e => { e.preventDefault(); const v = ta.value.trim(), b = f.querySelector('button'); if (!v || b.disabled) return; busy(b, true); try { await addItem(id, 'message', { text: v }); ta.value = ''; ta.style.height = 'auto'; for (const i of HB.items.filter(i => i.unit_id === id && i.kind === 'message' && !i.by_owner && i.status === 'open')) await setItem(i, { status: 'read' }); talkDraw(true); render(); } catch (x) { err(x); } busy(b, false); ta.focus(); }); }
+    f.addEventListener('submit', async e => { e.preventDefault(); const v = ta.value.trim(), b = f.querySelector('button'); if (!v || b.disabled) return; busy(b, true); try { const hu = HB.units.find(x => x.id === id), tu = hu && unitOf(hu); tell(await addItem(id, 'message', { text: v }), first(tu && tu.tenant)); ta.value = ''; ta.style.height = 'auto'; for (const i of HB.items.filter(i => i.unit_id === id && i.kind === 'message' && !i.by_owner && i.status === 'open')) await setItem(i, { status: 'read' }); talkDraw(true); render(); } catch (x) { err(x); } busy(b, false); ta.focus(); }); }
   try { history.pushState({ hubTalk: 1 }, '', location.href); } catch (e) {}
   document.body.appendChild(el); document.documentElement.style.overflow = 'hidden'; TK.el = el; talkDraw(true); el.querySelector('[data-x]').focus({ preventScroll: true });
   const vv = window.visualViewport, fit = () => { if (TK.el !== el) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); return; } const up = innerHeight - vv.height > 90 && vv.scale < 1.05; el.style.height = up ? vv.height + 'px' : ''; el.style.top = up ? vv.offsetTop + 'px' : ''; el.style.bottom = up ? 'auto' : ''; const b = el.querySelector('.hb-tl'); if (up && b) b.scrollTop = b.scrollHeight; };   // stay above the phone's keyboard
@@ -1051,7 +1053,7 @@ async function confirmPaid(it, btn) {
     await L.putEntry(e);
     const rent = L.rentAt ? L.rentAt(u, m) : N(u.rent), paidM = (L.unitInc ? L.unitInc(u, m) : []).filter(x => !/late fee/i.test(x.vendor || '')).reduce((a, x) => a + N(x.amount), 0) + (L.S.entries.some(x => x.id === e.id) ? 0 : amt);
     const p = propById(u.prop) || {}, [street, city] = splitAddr(p.address);
-    const rc = await addItem(it.unit_id, 'receipt', { no: 'R-' + m.replace('-', '').slice(2) + '-' + String(Math.floor(1000 + Math.random() * 9000)), amount: amt, method: d.method || '', date: d.date || today(), month: m, tenant: w.name, unit: u.name || '', street, city, landlord: llName(), rent, balance: Math.max(0, Math.round((rent - paidM) * 100) / 100), claim: it.id, entry: e.id });
+    const rc = await addItem(it.unit_id, 'receipt', { no: 'R-' + m.replace('-', '').slice(2) + '-' + String(Math.floor(1000 + Math.random() * 9000)), amount: amt, method: d.method || '', date: d.date || today(), month: m, tenant: w.name, unit: u.name || '', street, city, landlord: llName(), rent, balance: Math.max(0, Math.round((rent - paidM) * 100) / 100), claim: it.id, entry: e.id }); tell(rc, first(w.name), 2600);
     await setItem(it, { status: 'confirmed', data: Object.assign({}, d, { entry: e.id, receipt: rc.id }) });
     await ensureUnit(u); setTimeout(() => ensureUnit(u).catch(() => {}), 3000);
     toast(`Confirmed. ${first(w.name)} has the receipt.`);
@@ -1066,22 +1068,22 @@ document.addEventListener('click', async e => {
   try {
     if (a === 'reload') { HB.err = ''; HB.loaded = false; render(); return; }
     if (a === 'confirm' && it) return confirmPaid(it, t);
-    if (a === 'notyet' && it) { const w = who(it); const msg = prompt('Message to ' + first(w.name) + ':', `Hi ${first(w.name)}, I don’t see the ${money(it.data.amount)} payment yet. Can you check that it went through?`); if (msg == null) return; busy(t, true); await setItem(it, { status: 'declined' }); if (msg.trim()) await addItem(it.unit_id, 'message', { text: msg.trim() }); toast('Sent'); render(); return; }
+    if (a === 'notyet' && it) { const w = who(it); const msg = prompt('Message to ' + first(w.name) + ':', `Hi ${first(w.name)}, I don’t see the ${money(it.data.amount)} payment yet. Can you check that it went through?`); if (msg == null) return; busy(t, true); await setItem(it, { status: 'declined' }); if (msg.trim()) tell(await addItem(it.unit_id, 'message', { text: msg.trim() }), first(w.name)); toast('Sent'); render(); return; }
     if (a === 'rpst' && it) { $$(`[data-hb="rpst"][data-id="${id}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === t))); return; }
     if (a === 'rpsave' && it) {
       const st = ($(`[data-hb="rpst"][data-id="${id}"][aria-pressed="true"]`) || {}).dataset?.v || (it.status === 'open' ? 'seen' : it.status), txt = val('hbr-' + id), when = val('hbw-' + id);
       const d = Object.assign({}, it.data); d.updates = (d.updates || []).concat(txt || st !== it.status ? [{ at: new Date().toISOString(), text: txt || { seen: 'Got it. I’ll be in touch.', scheduled: 'Scheduled' + (when ? ' for ' + when : '') + '.', done: 'Fixed. Let me know if anything’s still off.' }[st], st }] : []); if (when) d.when = when;
       busy(t, true); await setItem(it, { status: st, data: d }); toast('Update sent'); render(); return;
     }
-    if (a === 'msgreply' && it) { const txt = val('hbr-' + id); if (!txt) { toast('Type a reply first'); return; } busy(t, true); await addItem(it.unit_id, 'message', { text: txt }); await setItem(it, { status: 'read' }); toast('Sent'); render(); return; }
+    if (a === 'msgreply' && it) { const txt = val('hbr-' + id); if (!txt) { toast('Type a reply first'); return; } busy(t, true); tell(await addItem(it.unit_id, 'message', { text: txt }), first(who(it).name)); await setItem(it, { status: 'read' }); toast('Sent'); render(); return; }
     if (a === 'read' && it) { busy(t, true); await setItem(it, { status: t.dataset.v || 'read' }); render(); return; }
     if (a === 'offerOpen') { HB.open[id] = !HB.open[id]; render(); return; }
-    if (a === 'offerSend' && it) { const r = N(val('hbo-r')); busy(t, true); await addItem(it.unit_id, 'offer', { rent: r || null, term: val('hbo-t'), by: val('hbo-b'), note: val('hbo-n'), leaseEnd: (who(it).u || {}).leaseEnd || '' }); await setItem(it, { status: 'read' }); HB.open[id] = false; toast('Offer sent'); render(); return; }
+    if (a === 'offerSend' && it) { const r = N(val('hbo-r')); busy(t, true); const of = await addItem(it.unit_id, 'offer', { rent: r || null, term: val('hbo-t'), by: val('hbo-b'), note: val('hbo-n'), leaseEnd: (who(it).u || {}).leaseEnd || '' }); await setItem(it, { status: 'read' }); HB.open[id] = false; tell(of, first(who(it).name)); toast('Offer sent'); render(); return; }
     if (a === 'suSave' && it) {
       const X = setupRows(it), box = t.closest('[data-suit]'), on = new Set([...box.querySelectorAll('[data-su]')].filter(x => x.checked).map(x => x.dataset.su)); if (!X) return;
       busy(t, true); X.R.filter(x => on.has(x.k)).forEach(x => x.put(X.u)); if (X.main || on.size) markTold(X.u, ['parking', 'pets', 'ins']); LR().saveProfile(); await setItem(it, { status: 'done' }); toast(on.size ? 'Saved to the tenant file' : 'Nothing was changed'); render(); sync(); return;
     }
-    if (a === 'plan' && it) { const txt = val('hbr-' + id); busy(t, true); await setItem(it, { status: t.dataset.v }); await addItem(it.unit_id, 'message', { text: txt || (t.dataset.v === 'approved' ? `Approved: ${money(it.data.now || 0)} now and the rest by ${fDay(it.data.by)}. Thanks for letting me know.` : 'I can’t do that plan this time. Let’s talk about what will work.') }); toast('Sent'); render(); return; }
+    if (a === 'plan' && it) { const txt = val('hbr-' + id); busy(t, true); await setItem(it, { status: t.dataset.v }); tell(await addItem(it.unit_id, 'message', { text: txt || (t.dataset.v === 'approved' ? `Approved: ${money(it.data.now || 0)} now and the rest by ${fDay(it.data.by)}. Thanks for letting me know.` : 'I can’t do that plan this time. Let’s talk about what will work.') }), first(who(it).name)); toast('Sent'); render(); return; }
     if (a === 'billOpen') { HB.bill = { pid: t.dataset.p, step: 'pick', units: new Set(t.dataset.u ? [t.dataset.u] : unitsIn(t.dataset.p).map(u => u.id)), fixedUnits: !!t.dataset.u, own: false, books: true }; HB.tab = 'homes'; render(); const c = $('#hubBody .hb-b'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     if (a === 'see') { const u = units().find(x => x.id === t.dataset.u); if (u) await openView(u, t); return; }
     if (a === 'histMode') { HB.hm = HB.hm || {}; HB.hm[t.dataset.p] = t.dataset.v; render(); return; }

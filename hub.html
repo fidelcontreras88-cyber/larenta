@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/w7Ivx9jfh64N3wzd/2tmYf6CRo3KPx7nmv1OBpSu8w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GhT25rPZG8vYECbGI0kwkWkWs25AP/E6fPwfuGixpAo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -302,6 +302,12 @@ html:is([lang=vi],[lang^=zh]){--sans:system-ui,-apple-system,"Segoe UI",Roboto,"
 .top{gap:8px}@media(max-width:400px){html:not([lang=en]) .top:not(:has(.demo-tag)) .brand{font-size:16px;gap:7px}html:not([lang=en]) .top .top-r{gap:6px}}
 .stars{display:flex;gap:4px;margin-left:-6px}.stars button{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:14px;background:none;color:var(--dim);cursor:pointer}.stars .on{color:var(--gold)}.stars .on svg{fill:currentColor}.seg.two button{height:48px;font-size:15.5px}.seg.two button[aria-pressed=true]{background:var(--goldbg);color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold)}
 
+/* Mail */
+.mf{flex-wrap:nowrap;overflow-x:auto;margin:12px -18px 0;padding:0 18px 2px;scrollbar-width:none}.mf::-webkit-scrollbar{display:none}.mf .chip{flex:none}
+.mrow .mt{flex:1;min-width:0;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow .ms{flex:1;min-width:0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow time{flex:none;font-size:12.5px;color:var(--dim)}
+.mrow.fresh .mt{color:var(--ink);font-weight:750}.mrow.fresh .ms{color:var(--ink)}.mrow.fresh time{color:var(--gold);font-weight:650}
+.md{flex:none;width:10px;height:10px;border-radius:5px;background:var(--gold)}.mn{flex:none;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:var(--gold);color:#0A1220;font-size:12px;font-weight:800;display:grid;place-items:center}
+
 </style>
 </head>
 <body>
@@ -440,9 +446,9 @@ const myName = () => {
 
 /* ============ emails about notices: on or off, and in which language ============ */
 async function mailLoad() {
-  try { const { data, error } = await H.sb.from('hub_mailset').select('notices,lang').eq('user_id', H.user.id).maybeSingle(); if (error) { H.mail = null; return; } H.mail = data || { notices: true, lang: '' }; if (H.mail.lang !== LG.cur) mailSave({}).catch(() => {}); } catch (e) { H.mail = null; }
+  try { const { data, error } = await H.sb.from('hub_mailset').select('notices,messages,receipts,lang').eq('user_id', H.user.id).maybeSingle(); if (error) { H.mail = null; return; } H.mail = data || { notices: true, messages: true, receipts: true, lang: '' }; if (H.mail.lang !== LG.cur) mailSave({}).catch(() => {}); } catch (e) { H.mail = null; }
 }
-async function mailSave(p) { const row = { user_id: H.user.id, notices: H.mail.notices, lang: LG.cur, ...p }, { error } = await H.sb.from('hub_mailset').upsert(row, { onConflict: 'user_id' }); if (error) throw error; H.mail = { notices: row.notices, lang: row.lang }; }
+async function mailSave(p) { const row = { user_id: H.user.id, notices: H.mail.notices, messages: H.mail.messages, receipts: H.mail.receipts, lang: LG.cur, ...p }, { error } = await H.sb.from('hub_mailset').upsert(row, { onConflict: 'user_id' }); if (error) throw error; const { user_id, ...m } = row; H.mail = m; }
 /* the email's button opens /hub?n=<notice>. Remember it for a day, in case they have to sign in first */
 const UID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 if (!DEMO && !VIEW && UID.test(Q.get('n') || '')) { store.set('open-note', { id: Q.get('n'), at: Date.now() }); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
@@ -980,7 +986,8 @@ function navHTML(cur) {
     ? `<a class="ask" href="#ask"${cur === k ? ' aria-current="page"' : ''}><span class="orb">${I('spark', 25)}</span>${l}</a>`
     : `<a href="#${k}"${cur === k ? ' aria-current="page"' : ''}>${I(ic, 23, cur === k ? 2 : 1.8)}${l}${k === 'board' && dotB && cur !== 'board' ? '<span class="nd"></span>' : ''}</a>`).join('')}</nav>`;
 }
-const back = (to = '#home', l = 'Back') => `<a class="back" href="${to}">${I('chevL', 20, 2.2)}${l}</a>`;
+let cameFrom = '';
+const back = (to = '#home', l = 'Back') => { if (cameFrom === 'mail') { to = '#mail'; l = 'Mail'; } return `<a class="back" href="${to}">${I('chevL', 20, 2.2)}${l}</a>`; };
 function ph(title, sub, right = '') { return `<div class="ph"><div class="grow"><h1 class="h2">${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>${right}</div>`; }
 function rentCard(big) {
   const r = rentInfo(), ll = LL();
@@ -1009,7 +1016,7 @@ function lookChip() {
 
 /* ============ Home ============ */
 function vHome() {
-  const s = U(), L = leaseInfo(), al = topAlert(), b = boardLists(), un = unreadMsgs(), rp = openRepairs(), bi = billsInfo(), ac = alertCount();
+  const s = U(), L = leaseInfo(), al = topAlert(), b = boardLists(), un = unreadMsgs(), rp = openRepairs(), bi = billsInfo(), ac = alertCount(), ml = mailCount();
   const nm = first(myName()), ll = LL();
   const hr = new Date().getHours(), hi = hr < 5 ? 'Good evening' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
   let h = heroHTML(372) + `<div class="page" style="padding-top:calc(12px + env(safe-area-inset-top))">
@@ -1030,7 +1037,7 @@ function vHome() {
     <a class="tile" href="#repairs"><span class="ti">${I('wrench', 22)}</span>Repairs${rp.length ? `<span class="bd">${rp.length}</span>` : ''}</a>
     <a class="tile" href="#messages"><span class="ti">${I('chat', 22)}</span>Messages${un ? `<span class="bd">${un}</span>` : ''}</a>
     <a class="tile" href="#utilities"><span class="ti">${I('drop', 22)}</span>Utilities${bi.high ? '<span class="bd a" aria-label="Bill running high">!</span>' : ''}</a>
-    <a class="tile" href="#me" data-act="mail"><span class="ti">${I('mailbox', 22)}</span>Mailbox</a></div>`;
+    <a class="tile" href="#mail"><span class="ti">${I('mail', 22)}</span>Mail${ml ? `<span class="bd" aria-label="${ml} new">${ml}</span>` : ''}</a></div>`;
   const posts = b.posts.filter(p => p.by_owner);
   const show = boardOn() || posts.length || b.reminders.length || b.alerts.length;
   if (show) {
@@ -2081,22 +2088,7 @@ function vNotice(id) {
     <div class="btns" style="margin-top:16px">${nw ? '' : ok ? `<div class="pill e" style="justify-self:start">${I('check', 13, 3)} You read this</div>` : `<button class="btn pri" style="height:52px" data-act="noteRead" data-id="${esc(i.id)}">I’ve read this</button>`}<div class="btns c2"><a class="btn" href="#messages">${I('chat', 17)} Message</a><button class="btn" data-act="notePdf" data-id="${esc(i.id)}">${I('down', 17)} Save a copy</button></div></div>
     <p class="note" style="margin-top:14px">Reading it doesn’t mean you agree to it. What a landlord can change, and how much notice you get, depends on your lease, state and city. For free local help, call 211.</p></div>`;
 }
-/* the "stop these emails" link in an email. A button, because mail apps open links by themselves. */
-const MAILOFF = !DEMO && !VIEW && Q.get('mail') === 'off' && UID.test(Q.get('t') || '') ? Q.get('t') : '', MO = { on: null };
-function vMailOff() {
-  const off = MO.on === false;
-  return `<div class="page su"><div class="su-ok" style="padding-top:70px"><span class="su-ck" style="${off ? '' : 'background:var(--card);color:var(--gold)'}">${I(off ? 'check' : 'mail', 40, off ? 3 : 1.8)}</span><h1 class="h1">${off ? 'Emails are off' : MO.on ? 'Emails are on' : 'Stop these emails?'}</h1><p class="mut">${off ? 'You’ll still see every notice when you open Larenta.' : MO.on ? 'We’ll email you when your landlord sends a notice.' : 'We only email you when your landlord sends a notice, like a change to your rent.'}</p></div>
-    <div class="err" id="moErr" role="alert"></div><button class="btn ${off ? '' : 'pri '}full" style="height:54px;margin-top:22px" data-act="mailOff" data-v="${off ? 1 : 0}">${off ? 'Turn them back on' : MO.on ? 'Turn them off' : 'Stop the emails'}</button><a class="btn link" style="display:block;text-align:center;margin-top:14px" href="${location.pathname}">Open Larenta</a></div>`;
-}
 const NACT = {};
-Object.assign(NACT, {
-  async mailOff(el) {
-    const on = el.dataset.v === '1'; busy(el, true, 'Saving…');
-    try { const r = await fetch(SB_URL + '/functions/v1/hub-notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify({ code: MAILOFF, on }) }); if (!r.ok) throw new Error(r.status); MO.on = on; $('#app').innerHTML = vMailOff(); }
-    catch (e) { busy(el, false); $('#moErr').textContent = 'That didn’t work. You can also turn emails off in Settings.'; }
-  },
-  async mailSet(el) { const on = el.dataset.v === '1'; if (!H.mail || H.mail.notices === on) return; try { await mailSave({ notices: on }); $$('[data-act=mailSet]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === '1') === on))); toast(on ? 'We’ll email you about notices' : 'Emails are off'); } catch (e) { fail(e); } },
-});
 Object.assign(NACT, {
   noteOk(el) { const L = store.get('notes-ok', []) || []; if (!L.includes(el.dataset.id)) store.set('notes-ok', L.concat(el.dataset.id).slice(-60)); if (el.tagName !== 'A') go('#home'); else go(el.getAttribute('href')); },
   async noteRead(el) { busy(el, true); try { await api.addItem('message', { text: 'I read your notice about the rent.', ack: el.dataset.id }); toast(I('check', 18) + ' ' + esc(cap1(LL())) + ' can see you read it'); render(true); } catch (e) { busy(el, false); fail(e); } },
@@ -2159,6 +2151,77 @@ Object.assign(NACT, {
     try { await api.rate(d); H.rate.last = today(); RT.sent = true; render(); } catch (e) { busy(el, false); er.textContent = /too_soon/.test((e && e.message) || '') ? 'You already rated your home in the last 90 days.' : 'Couldn’t send it. Check your connection and try again.'; }
   },
 });
+
+/* ============ Mail: everything the landlord sends, in one place ============
+   Newest first, with a dot on what hasn't been opened. The mailbox by the front door is at the bottom, so it's still one tap from Home. */
+const MBOX = [['', 'All'], ['notices', 'Notices'], ['messages', 'Messages'], ['receipts', 'Receipts'], ['bills', 'Bills'], ['repairs', 'Repairs']], ML = { f: '', n: 30, mem: null };
+const mailKey = () => 'mail-' + ((H.unit && H.unit.id) || '');
+function mailSt() {   // what counts as old the first time: anything from more than a week ago, or before they joined
+  let s = DEMO ? ML.mem : store.get(mailKey(), null); if (s && s.from) return s;
+  const j = meRow().joined_at; s = { from: new Date(Math.max(Date.now() - (DEMO ? 4 : 7) * 864e5, j ? +new Date(j) : 0)).toISOString(), ids: [] }; mailPut(s); return s;
+}
+const mailPut = s => { if (DEMO) ML.mem = s; else store.set(mailKey(), s); };
+const mailNew = (key, at) => { const s = mailSt(); return +new Date(at) > +new Date(s.from) && !s.ids.includes(key); };
+function mailRead(keys) { if (!H.unit || OWN()) return; const s = mailSt(), add = keys.filter(k => k && !s.ids.includes(k)); if (add.length) mailPut({ from: s.from, ids: s.ids.concat(add).slice(-300) }); }
+const rKey = r => { const u = (r.data.updates || []).slice(-1)[0]; return u ? r.id + '@' + u.at : ''; };
+function mailList() {
+  const O = [], ll = LL(), who = esc(cap1(ll)), add = (k, i, o) => O.push({ k, id: i.id, key: i.id, at: i.created_at, ...o });
+  const M = H.items.filter(i => i.kind === 'message' && i.by_owner).sort((a, b) => b.created_at.localeCompare(a.created_at)), un = unreadMsgs();
+  if (M.length) add('messages', M[0], { key: '', fresh: un > 0, n: un, t: who, s: M[0].data.text ? `<span data-nt>${esc(M[0].data.text)}</span>` : 'Photo', href: '#messages', ic: 'chat' });
+  for (const i of H.items) {
+    const d = i.data || {}; if (!i.by_owner && i.kind !== 'repair') continue;
+    if (isNote(i)) add('notices', i, { t: d.type === 'changes' ? who + ' updated your home' : d.type === 'rentoff' ? 'Your rent stays the same' : 'Notice about your rent', s: d.type === 'changes' ? (d.list || []).map(x => esc(LG.T(x.l))).join(', ') : d.type === 'rentoff' ? 'The planned change was cancelled' : d.start ? 'Starting ' + fDay(d.start) : '', href: '#notice/' + i.id, ic: 'mail' });
+    else if (i.kind === 'offer') add('notices', i, { t: 'Renewal offer', s: 'See the new terms and answer', href: '#lease', ic: 'gift' });
+    else if (i.kind === 'receipt') add('receipts', i, { t: 'Receipt for ' + money2(d.amount), s: d.month ? 'Rent for ' + mon(d.month) + ' ' + String(d.month).slice(0, 4) : '', href: '#receipt/' + i.id, ic: 'receipt' });
+    else if (i.kind === 'bill') add('bills', i, { t: esc(LG.T(d.type || 'Utility')) + ' bill', s: (d.ym ? mon(d.ym) + ' ' + d.ym.slice(0, 4) + ' · ' : '') + (N(d.units) > 1 ? 'Your share' : 'Amount') + ' ' + money2(N(d.share) || N(d.amount)), act: 'bill', ic: 'drop' });
+    else if (i.kind === 'repair' && rKey(i)) { const u = d.updates.slice(-1)[0]; add('repairs', i, { key: rKey(i), at: u.at, t: 'Repair: ' + esc(LG.T(d.cat || 'Repair')), s: u.text ? `<span data-nt>${esc(u.text)}</span>` : RLAB[i.status] || '', act: 'repair', ic: 'wrench' }); }
+  }
+  O.forEach(x => { if (x.k !== 'messages') x.fresh = mailNew(x.key, x.at) && !(x.k === 'notices' && x.ic === 'mail' && noteOk({ id: x.id })); });
+  return O.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+const mailCount = () => OWN() || !H.unit || H.closed ? 0 : mailList().filter(x => x.fresh).length;
+function vMail() {
+  const A = mailList(), K = MBOX.filter(([k]) => !k || A.some(x => x.k === k)); if (!K.some(([k]) => k === ML.f)) ML.f = '';
+  const L = A.filter(x => !ML.f || x.k === ML.f), n = A.filter(x => x.fresh).length, s = U(), day = x => { const d = daysAgo(x); return d < 1 ? 'Today' : d < 7 ? 'This week' : 'Earlier'; }; let last = '', h = '';
+  for (const x of L.slice(0, ML.n)) {
+    const g = day(x.at); if (g !== last) { h += `${last ? '</div></div>' : ''}<div class="eyebrow">${g}</div><div class="card" style="padding:2px 14px"><div class="list">`; last = g; }
+    const tag = x.href ? 'a' : 'button', at = x.href ? `href="${esc(x.href)}"` : `data-act="${x.act}" data-id="${esc(x.id)}"`;
+    h += `<${tag} class="mrow${x.fresh ? ' fresh' : ''}" ${at}><span class="ico ${x.k === 'notices' ? 'g' : x.k === 'receipts' ? 'e' : x.k === 'bills' ? 's' : ''}" style="width:42px;height:42px;border-radius:14px">${I(x.ic, 20)}</span><div class="grow"><div class="row" style="gap:8px"><div class="t1 mt">${x.t}</div><time>${mailWhen(x.at)}</time></div><div class="row" style="gap:8px"><div class="t2 ms">${x.s || ''}</div>${x.fresh ? (x.n > 1 ? `<span class="mn">${x.n}</span>` : `<i class="md" role="img" aria-label="New"></i>`) : ''}</div></div></${tag}>`;
+  }
+  if (last) h += '</div></div>'; if (L.length > ML.n) h += `<button class="btn full" style="margin-top:12px" data-act="mailMore">Show older</button>`;
+  return `<div class="page">${back('#home', 'Home')}${ph('Mail', 'Everything ' + esc(LL()) + ' sends you', n ? `<button class="btn xs" data-act="mailAll">Mark all read</button>` : '')}
+    ${K.length > 2 ? `<div class="chips mf" role="group" aria-label="Show">${K.map(([k, l]) => `<button class="chip" aria-pressed="${ML.f === k}" data-act="mailF" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
+    ${h || `<div class="empty"><div class="ico g">${I('mail', 26)}</div><div class="t1">Nothing yet</div><div class="t2">Messages, notices, receipts and bills from ${esc(LL())} show up here.</div></div>`}
+    ${H.mail ? `<button class="card tight row" style="width:100%;text-align:left;margin-top:18px" data-act="settings"><span class="ico g">${I('bell')}</span><div class="grow"><div class="t1">Email alerts</div><div class="t2">${MK3.every(([k]) => H.mail[k]) ? 'On for everything new' : MK3.some(([k]) => H.mail[k]) ? 'On for some things' : 'Off'}</div></div>${I('chev', 18, 2)}</button>` : ''}
+    <div class="eyebrow">Your mailbox at home</div><div class="card"><div class="row"><span class="ico g">${I('mailbox', 22)}</span><div class="grow"><div class="t1">${s.mailbox ? `<span data-nt>${maskCode(s.mailbox, H.showCode)}</span>` : 'Not on file yet'}</div></div>${s.mailbox && /\d{3,}/.test(s.mailbox) ? `<button class="btn sm soft" data-act="code" aria-pressed="${!!H.showCode}">${I(H.showCode ? 'eyeOff' : 'eye', 17)} ${H.showCode ? 'Hide' : 'Show'}</button>` : ''}</div></div></div>${navHTML('home')}`;
+}
+const daysAgo = iso => { const a = new Date(iso), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((b - a) / 864e5); };
+const mailWhen = iso => daysAgo(iso) < 1 ? clock(iso) : fShort(iso);
+/* opening something marks it read, from wherever it was opened */
+function mailSeen(k, arg) {
+  if (k === 'notice' || k === 'receipt') mailRead([arg]); else if (k === 'utilities') mailRead(H.items.filter(i => i.kind === 'bill').map(i => i.id)); else if (k === 'lease') mailRead(H.items.filter(i => i.kind === 'offer').map(i => i.id));
+}
+const MK3 = [['notices', 'Notices', 'Changes to your home, rent and lease'], ['messages', 'Messages', 'At most one until you open it'], ['receipts', 'Rent receipts', 'When a payment is confirmed']];
+const mailSwitches = (S, act) => `<div class="card" style="padding:2px 16px"><div class="list">${MK3.map(([k, l, s]) => `<div class="li"><div class="grow"><div class="t1">${l}</div><div class="t2">${s}</div></div><button class="switch" role="switch" aria-checked="${!!S[k]}" aria-label="${l}" data-act="${act}" data-k="${k}"></button></div>`).join('')}</div></div>`;
+Object.assign(NACT, {
+  mailF(el) { ML.f = el.dataset.v; ML.n = 30; render(true); }, mailMore() { ML.n += 30; render(true); },
+  mailAll() { mailPut({ from: new Date().toISOString(), ids: [] }); store.set('seen-msg-' + H.unit.id, new Date().toISOString()); api.seen().catch(() => {}); render(true); toast('All read'); },
+  async mailSet(el) { const k = el.dataset.k, on = el.getAttribute('aria-checked') !== 'true'; if (!H.mail) return; el.setAttribute('aria-checked', String(on)); try { await mailSave({ [k]: on }); } catch (e) { el.setAttribute('aria-checked', String(!on)); fail(e); } },
+});
+
+/* ============ the "stop these emails" link ============
+   It opens the switches, not a silent "off": mail apps open links by themselves. */
+const MAILOFF = !DEMO && !VIEW && Q.get('mail') === 'off' && UID.test(Q.get('t') || '') ? Q.get('t') : '', MO = { set: null, err: '' };
+const mailCall = async b => { const r = await fetch(SB_URL + '/functions/v1/hub-notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify({ code: MAILOFF, ...b }) }), j = await r.json().catch(() => ({})); if (!r.ok || !j.set) throw new Error(r.status); return j.set; };
+function vMailOff() {
+  const S = MO.set, any = S && MK3.some(([k]) => S[k]);
+  return `<div class="page su"><div class="su-ok" style="padding:56px 0 20px"><span class="su-ck" style="background:var(--card);color:var(--gold)">${I('mail', 40)}</span><h1 class="h1">${S && !any ? 'Emails are off' : 'Your emails'}</h1><p class="mut">${S && !any ? 'You’ll still see everything in Mail when you open Larenta.' : 'Pick what Larenta emails you about.'}</p></div>
+    ${S ? mailSwitches(S, 'moSet') + (any ? `<button class="btn full" style="height:52px;margin-top:14px" data-act="moNone">Stop all of them</button>` : '') : MO.err ? '' : `<div class="sk" style="height:180px;border-radius:20px"></div>`}
+    <div class="err" id="moErr" role="alert">${MO.err}</div><a class="btn ${any ? 'link' : 'pri full'}" style="${any ? 'display:block;text-align:center' : 'height:52px'};margin-top:14px" href="${location.pathname}">Open Larenta</a></div>`;
+}
+const moDraw = () => { $('#app').innerHTML = vMailOff(); };
+async function moGo(b) { try { MO.set = await mailCall(b); MO.err = ''; } catch (e) { MO.err = 'That didn’t work. You can also change this in Settings.'; } moDraw(); }
+Object.assign(NACT, { moSet(el) { const on = el.getAttribute('aria-checked') !== 'true'; el.setAttribute('aria-checked', String(on)); return moGo({ set: { [el.dataset.k]: on } }); }, moNone(el) { busy(el, true, 'Saving…'); return moGo({ set: { notices: false, messages: false, receipts: false } }); } });
 
 /* ============ sign in and join ============ */
 const JOIN = (Q.get('join') || store.get('join', '') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -2318,7 +2381,7 @@ function viewer(src) { const v = document.createElement('div'); v.className = 'v
 /* ============ routing ============ */
 // While a landlord is looking, moving around leaves no trail, so their Back button closes the view instead of stepping through it.
 const go = h => { if (VIEW) location.replace(h); else location.hash = h; };
-const ROUTES = { home: vHome, rent: vRent, ask: vAsk, board: vBoard, me: vMe, lease: vLease, utilities: vUtil, repairs: vRepairs, 'repair-new': vRepairNew, messages: vMsgs, alerts: vAlerts, paid: vPaid, 'paid-done': vPaidDone, rentcheck: vRentCheck };
+const ROUTES = { home: vHome, rent: vRent, ask: vAsk, board: vBoard, me: vMe, lease: vLease, utilities: vUtil, repairs: vRepairs, 'repair-new': vRepairNew, messages: vMsgs, mail: vMail, alerts: vAlerts, paid: vPaid, 'paid-done': vPaidDone, rentcheck: vRentCheck };
 let curView = '';
 function render(keepScroll) {
   const root = $('#app'), y = scrollY;
@@ -2331,6 +2394,7 @@ function render(keepScroll) {
   if (OWN()) { root.innerHTML = oView(k, arg); curView = k; applyTone(); scrollTo(0, keepScroll ? y : 0); afterRender(k); return; }
   if (H.closed) { root.innerHTML = k === 'receipt' ? vReceipt(arg) : k === 'join' ? vNoHome() : vClosed(); afterRender('closed'); if (!keepScroll) scrollTo(0, 0); return; }
   const fn = k === 'receipt' ? () => vReceipt(arg) : k === 'setup' && !VIEW ? () => vSetup(arg) : k === 'notice' ? () => vNotice(arg) : k === 'details' && !VIEW ? vDetails : k === 'rate' && !VIEW && H.rate ? vRate : (ROUTES[k] || vHome);
+  if (k !== curView) cameFrom = curView;
   root.innerHTML = fn();
   curView = k; applyTone();
   if (keepScroll) scrollTo(0, y); else scrollTo(0, 0);
@@ -2339,6 +2403,7 @@ function render(keepScroll) {
 function rerender() { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.value) return; render(true); }
 function vLoading() { return `<div class="page" style="padding-top:calc(24px + env(safe-area-inset-top))"><div class="row" style="justify-content:space-between"><div class="brand"><img src="icon-192.png" alt="">Larenta</div><div class="sk" style="width:120px;height:36px;border-radius:18px"></div></div><div class="sk" style="height:34px;width:60%;margin-top:30px"></div><div class="sk" style="height:18px;width:45%;margin-top:10px"></div><div class="sk" style="height:170px;margin-top:110px;border-radius:22px"></div><div class="sk" style="height:110px;margin-top:12px;border-radius:20px"></div></div>`; }
 function afterRender(k) {
+  if (H.unit && !H.none && !OWN()) mailSeen(k, (location.hash.split('/')[1] || ''));
   const cv = $('#fx'); if (cv) requestAnimationFrame(() => fxStart(cv, lookNow()));
   if (k === 'messages') { store.set('seen-msg-' + H.unit.id, new Date().toISOString()); api.seen().catch(() => {}); const c = $('.chat'); if (c) scrollTo(0, document.body.scrollHeight); }
   if (k === 'ask') { const c = $('#chat'); if (c && H.chat.length > 2) scrollTo(0, document.body.scrollHeight); }
@@ -2356,7 +2421,7 @@ function afterRender(k) {
 addEventListener('hashchange', () => { closeSheet(); if (SU.sent && !/^#setup/.test(location.hash)) { SU.sent = false; SU.d = null; } if (RT.sent && location.hash !== '#rate') { RT.sent = false; RT.d = { home: 0, care: 0, good: [], better: [], note: '', anon: null }; } if (location.hash !== '#paid') { H.paidPre = null; H.paidShot = null; } if (location.hash !== '#lease') { H.renewEdit = false; H.renewPick = ''; } render(); });
 
 /* ============ view only: look around, send nothing ============ */
-const LOOK = new Set(['close', 'view', 'bill', 'repair', 'look', 'setLook', 'code', 'copy', 'pay', 'pdf', 'mail', 'paidFromSheet', 'chipPick', 'renew', 'renewPick', 'renewEdit', 'rpPick', 'rpUrgent', 'contact', 'plan', 'npost', 'photo']);
+const LOOK = new Set(['close', 'view', 'bill', 'repair', 'look', 'setLook', 'code', 'copy', 'pay', 'pdf', 'mailF', 'mailMore', 'paidFromSheet', 'chipPick', 'renew', 'renewPick', 'renewEdit', 'rpPick', 'rpUrgent', 'contact', 'plan', 'npost', 'photo']);
 if (VIEW) {
   const stop = (e, say) => { e.preventDefault(); e.stopImmediatePropagation(); if (say) viewOnly(); };
   addEventListener('click', e => {
@@ -2419,7 +2484,7 @@ const ACT = {
     const row = (act, ic, t, s2, c = '') => `<button data-act="${act}"><span class="ico ${c}" style="width:38px;height:38px;border-radius:12px">${I(ic, 19)}</span><div class="grow"><div class="t1">${t}</div>${s2 ? `<div class="t2">${s2}</div>` : ''}</div>${I('chev', 16, 2)}</button>`, z = store.get('text', 1);
     sheet(`<h2>Settings</h2>${LG.list.length > 1 ? `<div class="eyebrow">Language</div><div class="chips" data-nt>${LG.opts().map(([k, n]) => `<button class="chip" aria-pressed="${k === LG.cur}" data-act="lang" data-v="${k}" lang="${k}">${n}</button>`).join('')}</div>` : ''}
       <div class="eyebrow">Text size</div><div class="seg">${[[1, 'Normal'], [1.12, 'Large'], [1.25, 'Extra large']].map(([v, l]) => `<button type="button" aria-pressed="${v === z}" data-act="textSize" data-v="${v}">${l}</button>`).join('')}</div>
-      <div class="eyebrow">App look</div>${lookPicker()}<div class="note">Auto follows the weather at your home.</div>${H.mail && !OWN() && H.unit && !H.closed ? `<div class="eyebrow">Email me when there’s a notice</div><div class="seg">${[[1, 'On'], [0, 'Off']].map(([v, l]) => `<button type="button" aria-pressed="${!!v === H.mail.notices}" data-act="mailSet" data-v="${v}">${l}</button>`).join('')}</div><div class="note">When ${esc(LL())} sends one, we email ${`<bdi data-nt>${esc(H.user.email || '')}</bdi>`}. The email never says what’s in it.</div>` : ''}
+      <div class="eyebrow">App look</div>${lookPicker()}<div class="note">Auto follows the weather at your home.</div>${H.mail && !OWN() && H.unit && !H.closed ? `<div class="eyebrow">Email me about</div>${mailSwitches(H.mail, 'mailSet')}<div class="note">Goes to <bdi data-nt>${esc(H.user.email || '')}</bdi>. The email never shows what was written, or any amounts.</div>` : ''}
       <div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">${OWN() || H.none || !H.unit || H.closed ? '' : `<a href="#details"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('user', 19)}</span><div class="grow"><div class="t1">My details</div><div class="t2">Name, photo, phone, car, pets and more</div></div>${I('chev', 16, 2)}</a>`}${H.install ? row('install', 'down', 'Add to home screen', 'Open your home like an app', 'g') : ''}
         <a href="mailto:support@getlarenta.com"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I('mail', 19)}</span><div class="grow"><div class="t1">Get help</div><div class="t2" data-nt>support@getlarenta.com</div></div>${I('chev', 16, 2)}</a>
         ${DEMO ? `<a href="${OWN() ? '?own' : '?'}"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('logout', 19)}</span><div class="grow"><div class="t1">Leave the demo</div></div>${I('chev', 16, 2)}</a>` : row('signout', 'logout', 'Sign out', esc(H.user && H.user.email || '')) + row('signoutall', 'shield', 'Sign out everywhere', 'Lost a phone? This ends every device.', 'a')}</div></div>${DEMO || VIEW ? '' : `<button class="btn link" style="display:block;margin:14px auto 0;min-height:44px;color:var(--dim);font-size:14px" data-act="delAsk">Delete my account</button>`}
@@ -2442,7 +2507,6 @@ const ACT = {
   payOpen() { setTimeout(() => toast(I('check', 18) + ' Paid? Tap I paid so ' + esc(LL()) + ' can confirm.'), 1200); },
   copy(el) { navigator.clipboard && navigator.clipboard.writeText(el.dataset.v).then(() => toast(I('copy', 18) + ' Copied')).catch(() => {}); },
   chipPick(el) { $$('.chip', el.parentElement).forEach(c => c.setAttribute('aria-pressed', String(c === el))); },
-  mail(el, e) { e.preventDefault(); go('#me'); setTimeout(() => { const m = $('#mail'); if (m) { m.scrollIntoView({ block: 'center', behavior: 'smooth' }); m.animate([{ boxShadow: '0 0 0 0 rgba(226,185,90,.0)' }, { boxShadow: '0 0 0 6px rgba(226,185,90,.35)' }, { boxShadow: '0 0 0 0 rgba(226,185,90,0)' }], { duration: 1200 }); } }, 80); },
   code() { H.showCode = !H.showCode; render(true); },
   renew(el) { H.renewPick = el.dataset.v; go('#lease'); },
   renewPick(el) { H.renewPick = el.dataset.v; const n = $('#rnNote') ? $('#rnNote').value : ''; render(true); if ($('#rnNote')) $('#rnNote').value = n; },
@@ -2499,6 +2563,7 @@ const ACT = {
   async ndel(el) { if (!confirm('Delete your post?')) return; try { await api.delBoard(el.dataset.id); render(true); } catch (e) { fail(e); } },
   repair(el) {
     const r = H.items.find(i => i.id === el.dataset.id); if (!r) return; const d = r.data, st = RSTEPS.indexOf(r.status), S = say('item', r, ['ups', 'when']), cut = Math.max(0, (d.updates || []).length - 12);
+    mailRead([rKey(r)]); if (curView === 'mail') render(true);
     sheet(`<div class="row"><span class="ico g">${I(RICON[d.cat] || 'wrench')}</span><div class="grow"><h2 style="margin:0">${esc(d.cat || 'Repair')}</h2><div class="t2">${esc(d.where || '')} · sent ${fShort(r.created_at)}</div></div><span class="pill ${r.status === 'done' ? 'e' : 'g'}">${RLAB[r.status] || r.status}</span></div>
       <div class="status">${RSTEPS.map((s, i) => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;margin-top:6px">${RSTEPS.map(s => `<span class="t2" style="margin:0;font-size:12px">${RLAB[s]}</span>`).join('')}</div>
       <div class="card flat" style="margin-top:14px"><div style="white-space:pre-wrap" data-nt>${esc(d.text || '')}</div>${(d.photos || []).filter(img).length ? `<div class="photos n2">${d.photos.filter(img).map(p => `<button data-act="view" data-src="${esc(img(p))}"><img src="${esc(img(p))}" alt=""></button>`).join('')}</div>` : ''}<div class="t2" style="margin-top:8px">${d.enter === 'yes' ? 'OK to come in' : 'Call first'}${d.urgent ? ' · marked urgent' : ''}</div></div>
@@ -2510,6 +2575,7 @@ const ACT = {
     const prev = H.items.find(x => x.kind === 'bill' && x !== b && (x.data.util || x.data.type) === (d.util || d.type) && N(x.data.usage) && x.data.ym < d.ym && (x.data.usageUnit || '') === (d.usageUnit || ''));
     const pct = prev && N(d.usage) ? Math.round((N(d.usage) / N(prev.data.usage) - 1) * 100) : null;
     const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><b>${v}</b></div>` : '';
+    mailRead([b.id]); if (curView === 'mail') render(true);
     sheet(`<h2>${esc(d.type || 'Utility')} bill</h2><div class="t2">${d.ym ? mon(d.ym) + ' ' + d.ym.slice(0, 4) : ''}${d.vendor ? ' · ' + esc(d.vendor) : ''}</div>
       <div class="card" style="margin-top:12px;padding:4px 16px">${kv(N(d.units) > 1 ? 'Your share' : 'Amount', money2(N(d.share) || N(d.amount)))}${N(d.units) > 1 ? kv('Whole bill', money2(d.amount) + ' ÷ ' + d.units + ' units') : ''}${kv('Usage', N(d.usage) ? N(d.usage).toLocaleString('en-US') + ' ' + esc(d.usageUnit || '') + (pct != null ? ` <span class="${pct > 15 ? 'amb' : 'mut'}" style="font-weight:600">(${pct > 0 ? '+' : ''}${pct}% vs ${mon3(prev.data.ym)})</span>` : '') : '')}${kv('Billing period', d.start && d.end ? fShort(d.start) + ' – ' + fShort(d.end) : '')}</div>
       ${d.note ? (S => `<div class="card flat" style="margin-top:12px"${S.box}>${S.w('note')}${S.btn}</div>`)(say('item', b, ['note'])) : ''}${d.photo && img(d.photo) ? `<button style="border:0;padding:0;margin-top:12px;border-radius:14px;overflow:hidden;width:100%" data-act="view" data-src="${esc(img(d.photo))}"><img src="${esc(img(d.photo))}" alt="Copy of the bill" style="width:100%"></button>` : ''}<div class="note">Shared by ${esc(LL())}. Numbers read from the bill by Larenta.</div>`);
@@ -2673,7 +2739,7 @@ async function boot2() {
   H.chat = store.get('chat-' + (H.unit && H.unit.id), []);
   if (!H.none) clearJoin();
   H.ready = true; render(true);
-  if (noteWait()) { const id = noteWait(); store.set('open-note', null); if (H.items.some(i => i.id === id)) go('#notice/' + id); else toast('That notice isn’t on this account. Sign in with the email it was sent to.'); }
+  if (noteWait()) { const id = noteWait(); store.set('open-note', null); const i = H.items.find(x => x.id === id); if (i) go(i.kind === 'message' ? '#messages' : i.kind === 'receipt' ? '#receipt/' + id : i.kind === 'offer' ? '#lease' : '#notice/' + id); else toast('That isn’t on this account. Sign in with the email it was sent to.'); }
   if (H.none) return;
   if (OWN()) { store.set('own-start', 0); oAfter(); return; }
   if (store.get('own-start', 0)) store.set('own-start', 0);
@@ -2707,7 +2773,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 
 LG.keep(() => { const u = U(), d = oD(), l = u.landlord || {}; return [u.tenant, first(u.tenant), ...(l.name === 'Your landlord' ? [] : [l.name, first(l.name)]), myName(), first(myName()), u.unit, u.street, u.city, u.address, u.mailbox, P().name, P().street, d.tenant, d.ll_name, d.street, d.unit, d.city, ...(u.co || []), ...H.mates.map(m => m.name), ...H.board.map(b => b.author_name)]; });
 async function boot() {
-  textZoom(); render(); await LG.start({ src: 'lang-tenant.js', list: ['en', 'es', 'zh', 'vi', 'tl'] }); if (MAILOFF) { H.ready = true; $('#app').innerHTML = vMailOff(); return; } render();
+  textZoom(); render(); await LG.start({ src: 'lang-tenant.js', list: ['en', 'es', 'zh', 'vi', 'tl'] }); if (MAILOFF) { H.ready = true; moDraw(); moGo({}); return; } render();
   if (VIEW) { await api.load(); H.ready = true; H.chat = []; render(); api.sign(allPaths()).then(() => render(true)).catch(() => {}); loadWeather().then(() => { applyTone(); rerender(); }).catch(() => {}); return; }
   if (DEMO) { if (Q.get('demo') === 'own') { oSeed(); oPick('dh1'); H.user = { id: 'demo-me', email: 'jordan@example.com' }; } else await api.load(); H.ready = true; H.chat = []; if (SETDEMO && !location.hash) location.hash = '#setup'; render(); loadWeather().then(() => { applyTone(); render(true); }); return; }
   if (!window.supabase) { H.ready = true; $('#app').innerHTML = `<div class="page"><div class="empty" style="padding-top:120px"><div class="t1">Couldn’t reach Larenta</div><div class="t2">Check your connection and try again.</div><button class="btn pri" style="margin-top:16px" data-again>Try again</button></div></div>`; return; }
