@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A3PqEcA8YJ/+zWPh17GD5kN3OXF7r+07D8QmEj2g9os=' 'sha256-O9deRgHJjzEQTN/AhX04oWRMQ+j7+H2DYH3KAXre/O4=' 'sha256-uw7VOvDMQYM449AwfKvX3gi7uby8zp1BOI1WrbPOiPE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A3PqEcA8YJ/+zWPh17GD5kN3OXF7r+07D8QmEj2g9os=' 'sha256-biyXvmr0Nc6kyeCLZBVAAFicbqw2Sg5jfdjNyFAb7Iw=' 'sha256-lR16semx79eYuYM2ut/8aImrDLJoMW6r0g/XMfkaHNc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta: The all-in-one app for self-managing landlords</title>
@@ -535,7 +535,7 @@ select{max-width:100%;text-overflow:ellipsis;padding-right:34px}option{white-spa
   <label class="drop" id="dropZone">
     <input type="file" id="file" accept="image/*,application/pdf" multiple>
     <b>Take a photo or choose files</b>
-    <span class="small mut">Receipts, invoices, 1098s, tax bills, closing statements. Photos or PDFs, several at once.</span>
+    <span class="small mut">Receipts, invoices, utility bills, 1098s, tax bills, closing statements. Photos or PDFs, several at once.</span>
   </label>
   <a class="ibhint" href="#import">Got a bank statement? Import it all at once ›</a>
   <div class="say" id="sayBox"><button type="button" class="saybtn" id="sayGo" aria-pressed="false"><span class="mic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span><b id="sayH">Say it</b><small id="sayEx">“Paid Menards $85 for a faucet”</small></span></button>
@@ -604,6 +604,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </style>
 <section class="view" id="v-ledger">
   <h2 style="margin-top:18px">Ledger</h2>
+  <div class="bl-top" style="margin-bottom:16px"><button class="btn pri" type="button" id="lgUp">Upload a bill or receipt</button></div>
   <div id="lSum"></div>
   <div id="lOv"></div>
   <div class="filters lgf">
@@ -2414,6 +2415,7 @@ async function sign(id){if(signed.has(id))return signed.get(id);const p=sb.stora
 const assets={
   async upload(blob,o){const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,''),type=(o&&o.type)||blob.type||'application/octet-stream';
     const{error}=await sb.storage.from('receipts').upload(uid+'/'+id,blob,{contentType:type});if(error)throw fail(error);return{id,contentType:type}},
+  async get(id){const u=await sign(id);if(!u)throw fail({message:'file'});const x=await realFetch(u);if(!x.ok){signed.delete(id);throw fail({message:'file'})}return x.blob()},
   async delete(id){signed.delete(id);const{error}=await sb.storage.from('receipts').remove([uid+'/'+id]);if(error)throw fail(error)}};
 function fix(el){for(const[attr,sel]of[['src','img[src^="/_blob/"]'],['href','a[href^="/_blob/"]']]){const L=el.matches&&el.matches(sel)?[el]:[];(el.querySelectorAll?[...L,...el.querySelectorAll(sel)]:L).forEach(n=>{const id=n.getAttribute(attr).slice(7);n.removeAttribute(attr);sign(id).then(u=>{if(u)n.setAttribute(attr,u)})})}}
 new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='attributes')fix(m.target);else m.addedNodes.forEach(n=>n.nodeType===1&&fix(n))})).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','href']});
@@ -2678,7 +2680,7 @@ function renderLedger(){renderDups();const q=$('#q').value.trim().toLowerCase(),
       const img=e.assetId?(String(e.assetType||'').startsWith('image/')?`<img src="/_blob/${esc(e.assetId)}" alt="Receipt photo" loading="lazy">`:`<p><a href="/_blob/${esc(e.assetId)}" target="_blank" rel="noopener">Open attached file</a></p>`):'';
       html+=`<details class="lgrow"><summary><span class="lgic lgic-${k}" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><span class="lgt"><b>${esc(e.vendor||e.desc||CATN[e.cat]||e.docKind||'Entry')}${e.assetId?clip:''}</b><span>${meta}</span></span><span class="lga">${amt?`<b>${amt}</b>`:''}<span class="lgtag lgtag-${esc(tag==='Personal'?'p':tag==='Depreciated'?'d':'n')}">${esc(tag)}</span></span></summary>
       <div class="lgdet">${e.desc&&e.desc!==e.vendor?`<div>${esc(e.desc)}</div>`:''}${e.kind==='expense'?`<div class="small mut">${esc(TREATN[e.treat]||'')} · ${esc(e.scope==='owner'?'my unit':e.scope==='rental'?'rented unit':'whole building')}</div>`:''}${e.docKind?`<div class="small mut">${esc(e.docKind)}</div>`:''}${e.note?`<div class="small" style="margin-top:4px">${esc(e.note)}</div>`:''}${img}
-      <div class="actions" style="margin:10px 0 0"><button class="btn sm" type="button" data-edit="${esc(e.id)}">Edit</button><button class="btn sm" type="button" data-del="${esc(e.id)}">Delete</button></div></div></details>`}
+      <div class="actions" style="margin:10px 0 0"><button class="btn sm" type="button" data-edit="${esc(e.id)}">Edit</button>${e.kind==='expense'&&e.cat==='utilities'&&e.scope!=='owner'&&!e.forUnit&&window.LrParts&&blMany(e.prop)?`<button class="btn sm" type="button" data-lsplit="${esc(e.id)}">${(e.parts||[]).length?'Change each unit’s part':'Split by unit'}</button>`:''}<button class="btn sm" type="button" data-del="${esc(e.id)}">Delete</button></div></div></details>`}
     html+='</div></details>'}
   $('#lList').innerHTML=html||`<p class="mut" style="margin-top:16px">Nothing for ${S.year}${q||qp||qk?' with these filters':''} yet.</p>`;
   const T=totals();
@@ -3531,7 +3533,7 @@ async function voSnap(){const v=$('#voCam');if(!v||!v.videoWidth||VO.busy)return
   catch(x){VO.busy=false;if(VO.on)voSay(x&&x.code==='rate_limited'?'Too many requests right now. Try again in a minute.':'I couldn’t read that one. Try again with the whole bill in view.')}}
 function voRetake(){VO.g=null;$('#voActs').hidden=true;voSt('Point at a bill or receipt, then tap the button');if(!VO.stream)voCamOn()}
 function voLog(){const g=VO.g,blob=VO.blob;if(!g||!blob)return;const f=new File([blob],'bill-'+today()+'.jpg',{type:'image/jpeg'});voClose();if(!$('#w3').hidden)w3Close();location.hash='bills';
-  setTimeout(()=>{BLX.run=(BLX.run||0)+1;BLX.preset=null;Object.assign(BLX,{file:f,type:'image/jpeg',P:null,res:null,g,g0:JSON.parse(JSON.stringify(g)),msg:'',st:'check'});blSheet();$('#blSheet').hidden=false},380)}
+  setTimeout(()=>{BLX.run=(BLX.run||0)+1;BLX.preset=null;Object.assign(BLX,{keep:null,inbox:null,file:f,type:'image/jpeg',P:null,res:null,g,g0:JSON.parse(JSON.stringify(g)),msg:'',st:'check'});blSheet();$('#blSheet').hidden=false},380)}
 (()=>{const v=$('#vo');if(!v)return;
   v.addEventListener('click',e=>{const t=e.target;
     if(t.closest('#voEnd')){voClose();return}
@@ -3669,6 +3671,7 @@ document.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if
   const a=ev.target.closest('[data-ask]');if(a){location.hash='advisor';$('#ask').value=a.dataset.ask;askAdvisor();return}
   const ed=ev.target.closest('[data-edit]');if(ed){startEdit(ed.dataset.edit);return}
   const dl=ev.target.closest('[data-del]');if(dl){if(dl.dataset.sure){delEntry(dl.dataset.del).then(()=>toast('Deleted')).catch(err)}else{dl.dataset.sure='1';dl.textContent='Tap again to delete';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.sure;dl.textContent='Delete'}},3500)}}});
+$('#lgUp').addEventListener('click',()=>$('#snapBtn').click());
 $('#snapBtn').addEventListener('click',()=>{location.hash='add';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-add'));$('#file').click()});
 $('#year').addEventListener('change',e=>{S.year=+e.target.value;renderAll()});
 ['#q','#qProp','#qKind'].forEach(s=>$(s).addEventListener('input',renderLedger));
@@ -3765,7 +3768,8 @@ function renderInbox(){const L=inboxItems();$('#inTitle').textContent=L.length?`
        <select data-iprop="${esc(it.id)}" aria-label="Property for this receipt">${g.prop?'':'<option value="">Which property?</option>'}${po(g.prop)}</select>`:''}
      ${dup?`<div class="warn">Looks like one you already logged: ${esc(dupLabel(dup))}. If it is the same receipt, remove this upload.</div>`:''}
      ${it.saveErr?`<div class="warn">File not stored (${esc(it.saveErr)}). The details will still save.</div>`:''}
-     ${busy?'':`<div class="actions">${it.status==='ready'?`<button class="btn sm${dup?'':' pri'}" type="button" data-iadd="${esc(it.id)}">${dup?'Add anyway':'Add to log'}</button>`:''}<button class="btn sm" type="button" data-iedit="${esc(it.id)}">${it.status==='ready'?'Edit first':'Fill in'}</button>${it.status!=='ready'&&(BLOBS[it.id]||it.assetId)&&sample&&imgOK?`<button class="btn sm" type="button" data-iread="${esc(it.id)}">Read again</button>`:''}<button class="btn sm" type="button" data-irm="${esc(it.id)}">Remove</button></div>`}
+     ${g.split&&it.status==='ready'?'<div class="small" style="margin-top:6px"><b>This bill lists each unit.</b> <span>Split it, and each tenant sees their own part.</span></div>':''}
+     ${busy?'':`<div class="actions">${g.split&&it.status==='ready'?`<button class="btn sm pri" type="button" data-isplit="${esc(it.id)}">Split by unit</button>`:''}${it.status==='ready'?`<button class="btn sm${dup||g.split?'':' pri'}" type="button" data-iadd="${esc(it.id)}">${dup?'Add anyway':'Add to log'}</button>`:''}<button class="btn sm" type="button" data-iedit="${esc(it.id)}">${it.status==='ready'?'Edit first':'Fill in'}</button>${it.status!=='ready'&&(BLOBS[it.id]||it.assetId)&&sample&&imgOK?`<button class="btn sm" type="button" data-iread="${esc(it.id)}">Read again</button>`:''}<button class="btn sm" type="button" data-irm="${esc(it.id)}">Remove</button></div>`}
     </div></div>`}).join(''):'<p class="small mut">Nothing waiting. Uploads land here until you add them to your log.</p>'}
 /* pick files → save → read */
 $('#file').addEventListener('change',async ev=>{const files=[...(ev.target.files||[])];ev.target.value='';if(!files.length)return;
@@ -3780,14 +3784,19 @@ $('#file').addEventListener('change',async ev=>{const files=[...(ev.target.files
     try{await putInbox(it)}catch(x){err(x)}
     if(canRead)queue.push(it)}
   toast(files.length>1?files.length+' files saved to your inbox':'Saved to your inbox');
-  for(const it of queue)await readItem(it)});
+  for(const it of queue)await readItem(it);
+  const sp=queue.map(q=>inboxItems().find(x=>x.id===q.id)).filter(x=>x&&x.status==='ready'&&x.guess&&x.guess.split),busy=!$('#blSheet').hidden;
+  if(sp.length===1&&!busy&&(location.hash==='#add'||LrParts.auto()))await blFromInbox(sp[0].id);else if(sp.length)toast(sp.length===1?'That bill lists each unit. Tap Split by unit.':sp.length+' bills list each unit. Tap Split by unit on each one.')});
+const blobOf=async id=>assets&&assets.get?assets.get(id):(await fetch('/_blob/'+id)).blob();
 async function readItem(it){
   it=Object.assign({},inboxItems().find(x=>x.id===it.id)||it,{status:'reading'});S.pending[it.id]=it;renderInbox();
-  try{let blob=BLOBS[it.id];if(!blob&&it.assetId){blob=await (await fetch('/_blob/'+it.assetId)).blob();BLOBS[it.id]=blob}
+  try{let blob=BLOBS[it.id];if(!blob&&it.assetId){blob=await blobOf(it.assetId);BLOBS[it.id]=blob}
     if(!blob)throw{code:'nofile'};
     const lim=await sample.limits().catch(()=>null),maxI=(lim&&lim.images&&lim.images.maxCount)||1;
     const src=String(it.type).includes('pdf')||blob.type==='application/pdf'?await pdfRead(blob,Math.min(3,maxI)):{images:[blob]};
-    it.guess=await extract(src);it.g0=JSON.parse(JSON.stringify(it.guess));it.status='ready';delete it.err}
+    const bp=blSeen(src.text);if(bp){const PG=await LrParts.pages(blob),r0=await blExtract(src,PG),g=blGuess(r0);
+      if(g.by&&N(g.amount)>0){BLRD[it.id]={src,PG,r0};it.guess={_m:r0._m,split:true,isEstimate:false,isDoc:false,docKind:'',date:/^\d{4}-\d{2}-\d{2}$/.test(r0.billDate||'')?r0.billDate:'',vendor:g.payee,amount:g.amount,desc:(BL_KINDS.find(k=>k[0]===g.kind)||BL_KINDS[10])[1]+' bill',cat:'utilities',treat:'expense',prop:g.prop||bp,why:'',confidence:g.conf}}else it.guess=null}else it.guess=null;
+    if(!it.guess)it.guess=await extract(src);it.g0=JSON.parse(JSON.stringify(it.guess));it.status='ready';delete it.err}
   catch(x){it.status='failed';it.err=x&&x.code==='rate_limited'?'Too many requests — tap Read again in a minute':x&&x.code==='not_granted'?'AI reading is off — fill it in by hand':x&&x.code==='image_rejected'?'This image couldn’t be read — fill it in by hand':x&&x.code==='pdf_lib'?'The PDF reader didn’t load — check your connection and tap Read again':'Couldn’t read it ('+((x&&x.code)||'error')+') — tap Read again or fill it in';
     if(x&&['not_granted','sampling_disabled','images_unavailable'].includes(x.code))imgOK=false}
   try{await putInbox(it)}catch(x){err(x)}}
@@ -3807,9 +3816,10 @@ Reply with ONLY one JSON object:
  "treatment": one of ["expense","dm","b27","p5","l15"] (expense = repair/supply/routine/interest/tax; dm = de minimis item ≤ $2,500 that would otherwise be capitalized; b27 = building improvement; p5 = appliance/carpet/furniture; l15 = fence/driveway/landscaping),
  "property": one of ${JSON.stringify(props().map(p=>p.id).concat(['general']))} or null (only if an address on the document matches),
  "why": "one short sentence on the tax treatment",
+ "listsUnits": boolean (true only for a utility bill, like electric, gas or water, that shows separate charges or usage for two or more apartments, units or meters),
  "confidence": "high" | "medium" | "low"}`;
   const r=await aiJSONx(prompt,src.images,x=>!x||x.confidence==='low'||(!x.isTaxDoc&&!(typeof x.total==='number'&&x.total>0)));if(!r||typeof r!=='object')throw{code:'invalid_json'};
-  return{_m:AIM.last,isEstimate:!!r.isEstimate,isDoc:!!r.isTaxDoc,docKind:DOCKINDS.includes(r.docKind)?r.docKind:'',date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:'',vendor:String(r.vendor||'').slice(0,120),
+  return{_m:AIM.last,split:r.listsUnits===true&&r.category==='utilities'&&!r.isEstimate&&!r.isTaxDoc&&!!window.LrParts&&(propById(r.property)?blMany(r.property):props().some(p=>blMany(p.id))),isEstimate:!!r.isEstimate,isDoc:!!r.isTaxDoc,docKind:DOCKINDS.includes(r.docKind)?r.docKind:'',date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:'',vendor:String(r.vendor||'').slice(0,120),
    amount:typeof r.total==='number'&&isFinite(r.total)?Math.round(r.total*100)/100:'',desc:String(r.description||'').slice(0,200),cat:CATN[r.category]?r.category:'repairs',
    treat:TREATN[r.treatment]?r.treatment:'expense',prop:propById(r.property)||r.property==='general'?r.property:'',why:String(r.why||'').slice(0,300),confidence:['high','medium','low'].includes(r.confidence)?r.confidence:''}}
 function entryFromInbox(it){const g=it.guess||{},doc=g.isDoc&&NONEXP.includes(g.docKind);
@@ -3818,6 +3828,7 @@ function entryFromInbox(it){const g=it.guess||{},doc=g.isDoc&&NONEXP.includes(g.
   if(g.isEstimate)e.note=((e.note?e.note+' · ':'')+'From an estimate. Confirm the amount actually paid and the date.');
   if(it.assetId){e.assetId=it.assetId;e.assetType=it.assetType}return e}
 async function addFromInbox(id,quiet){const it=inboxItems().find(x=>x.id===id);if(!it)return false;const g=it.guess||{};
+  if(g.split&&quiet)return 'split';
   if(!g.prop){if(!quiet)toast('Pick which property first');return false}
   const e=entryFromInbox(it);if(e.kind==='expense'&&!(+e.amount)){if(!quiet){toast('No amount found — fill it in');editFromInbox(id)}return false}
   const d=e.kind==='expense'?dupOf(e):null;if(d&&quiet)return 'dup';
@@ -3833,15 +3844,16 @@ function editFromInbox(id){const it=inboxItems().find(x=>x.id===id);if(!it)retur
 $('#inbox').addEventListener('change',e=>{const s=e.target.closest('[data-iprop]');if(!s)return;const it=inboxItems().find(x=>x.id===s.dataset.iprop);if(!it||!s.value)return;
   const n=Object.assign({},it,{guess:Object.assign({},it.guess,{prop:s.value})});putInbox(n).catch(err)});
 $('#inbox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.iadd){b.disabled=true;try{if(await addFromInbox(b.dataset.iadd)===true)toast('Added to your log')}catch(x){err(x)}finally{b.disabled=false}}
+  if(b.dataset.isplit){b.disabled=true;try{await blFromInbox(b.dataset.isplit)}catch(x){err(x)}finally{if(b.isConnected)b.disabled=false}}
+  else if(b.dataset.iadd){b.disabled=true;try{if(await addFromInbox(b.dataset.iadd)===true)toast('Added to your log')}catch(x){err(x)}finally{b.disabled=false}}
   else if(b.dataset.iedit)editFromInbox(b.dataset.iedit);
   else if(b.dataset.iread){const it=inboxItems().find(x=>x.id===b.dataset.iread);if(it)readItem(it)}
   else if(b.dataset.irm){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to remove';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Remove'}},3500);return}
     const it=inboxItems().find(x=>x.id===b.dataset.irm);if(!it)return;
     try{if(it.assetId&&assets&&!S.entries.some(x=>x.assetId===it.assetId))await assets.delete(it.assetId).catch(()=>{});await delInbox(it.id);toast('Removed')}catch(x){err(x)}}});
 $('#addAll').addEventListener('click',async()=>{const b=$('#addAll');b.disabled=true;let n=0,skip=0;
-  let dups=0;for(const it of inboxItems().filter(x=>x.status==='ready')){try{const r=await addFromInbox(it.id,true);if(r===true)n++;else if(r==='dup')dups++;else skip++}catch(x){err(x);break}}
-  b.disabled=false;toast(`${n} added${dups?` · ${dups} left in the inbox as possible duplicates`:''}${skip?` · ${skip} need a property or amount`:''}`)});
+  let dups=0,sp=0;for(const it of inboxItems().filter(x=>x.status==='ready')){try{const r=await addFromInbox(it.id,true);if(r===true)n++;else if(r==='dup')dups++;else if(r==='split')sp++;else skip++}catch(x){err(x);break}}
+  b.disabled=false;toast(`${n} added${sp?` · ${sp} left to split by unit`:''}${dups?` · ${dups} left in the inbox as possible duplicates`:''}${skip?` · ${skip} need a property or amount`:''}`)});
 
 /* ---------- advisor ---------- */
 const CHIPS=['How did each property do last month?','Who still owes rent this month?','Which rental deductions might I be missing?','Draft a rent reminder in Spanish'];
@@ -5496,7 +5508,7 @@ const blSplits=b=>!!window.LrParts&&!!blKindOf(b)&&(S.profile.units||[]).filter(
 /* type a bill by unit, or fix one that's already logged */
 function blByUnit(id){const b=S.profile.bills.find(x=>x.id===id),ym=$('#blMonth').value||ymNow(),e=billEntry(b,ym),typed=$(`[data-blamt="${id}"]`),P=window.LrParts,parts=P.blank(b.prop),K={electric:'kWh',gas:'therms',water:'gallons'};(e&&e.parts||[]).forEach(x=>{const o=parts.find(y=>y.u===x.u);if(o){o.amt=N(o.amt)+N(x.amt);o.use=N(o.use)+N(x.use)||''}else parts.push({label:'',u:x.u,amt:x.amt,use:x.use||''})});
   const g={payee:b.vendor||'',kind:blKindOf(b),amount:e?((e.parts||[]).length&&Math.abs(e.parts.reduce((a,x)=>a+N(x.amt),0)-N(e.amount))<.02?'':N(e.amount)):typed&&typed.value!==''?N(typed.value):'',ym,prop:b.prop,bill:b.id,unit:'',day:N(b.day)||1,isBill:true,usageUnit:(e&&e.partsUnit)||K[blKindOf(b)]||'',ps:(e&&e.billStart)||'',pe:(e&&e.billEnd)||''};g.by={pid:b.prop,parts,left:'me',how:'',unit:g.usageUnit,total:()=>BLX.g.amount};
-  Object.assign(BLX,{file:null,type:'',g,g0:null,P:null,res:null,msg:'Type each unit’s dollars. Leave a unit blank if it isn’t on the bill. You can leave the total blank too.',st:'check',run:(BLX.run||0)+1});blSheet();$('#blSheet').hidden=false}
+  Object.assign(BLX,{keep:null,inbox:null,file:null,type:'',g,g0:null,P:null,res:null,msg:'Type each unit’s dollars. Leave a unit blank if it isn’t on the bill. You can leave the total blank too.',st:'check',run:(BLX.run||0)+1});blSheet();$('#blSheet').hidden=false}
 function renderBills(){ensure();{const a=$('#blAuto');if(a)a.innerHTML=window.LrParts&&LrParts.autoBox&&props().some(p=>(S.profile.units||[]).filter(u=>u.prop===p.id&&u.active!==false).length>1)?LrParts.autoBox():''}const ym=$('#blMonth').value||ymNow();if(!$('#blMonth').value)$('#blMonth').value=ym;
   const catO=s=>CATS.filter(c=>c[0]!=='improvement').map(c=>`<option value="${c[0]}"${c[0]===s?' selected':''}>${esc(c[1])}</option>`).join('');
   const was=new Set([...$('#blList').querySelectorAll('details[data-dk]')].filter(d=>d.open).map(d=>d.dataset.dk));let nLog=0,nTo=0,tot=0;
@@ -5577,54 +5589,75 @@ function blSheet(){const g=BLX.g||{},b=$('#blBody');if(window.LrParts)LrParts.bi
    <p class="small mut" style="margin:0 0 10px">${g.ai?'Read by Larenta AI. Fix anything that’s off, then log it.':esc(BLX.msg||'Fill in the details, then log it.')}</p>
    ${g.hold?`<p class="small hb-hold"><b>Not posted yet.</b> <span>${esc(g.hold)}</span></p>`:''}
    ${g.ai&&!g.isBill?'<p class="small warn">This doesn’t look like a bill. Check it before logging.</p>':''}
-   ${g.ai&&(g.addr||g.why)?`<div class="bl-why"><b>${g.matched?'Matched to '+esc(propName(g.prop))+(g.unit?' · '+esc((U.find(u=>u.id===g.unit)||{}).name||''):''):'No property matched. Pick one below.'}</b>${g.addr?`<span>Service address on the bill: ${esc(g.addr)}</span>`:''}${g.why?`<span>${esc(g.why)}</span>`:''}</div>`:''}
+   ${g.ai&&(g.addr||g.why)?`<div class="bl-why"><b>${g.matched?'Matched to '+esc(propName(g.prop))+(g.unit&&!g.by?' · '+esc((U.find(u=>u.id===g.unit)||{}).name||''):''):'No property matched. Pick one below.'}</b>${g.addr?`<span>Service address on the bill: ${esc(g.addr)}</span>`:''}${g.why?`<span>${esc(g.why)}</span>`:''}</div>`:''}
    <div class="grid2"><div><label for="blP">Payee</label><input id="blP" data-blg="payee" value="${esc(g.payee||'')}"></div><div><label for="blA">Amount $</label><input id="blA" data-blg="amount" type="number" inputmode="decimal" value="${esc(g.amount??'')}"></div>
     <div><label for="blM">Log under month</label><input id="blM" data-blg="ym" type="month" value="${esc(g.ym||ymNow())}"></div><div><label for="blPr">Property</label><select id="blPr" data-blg="prop">${g.prop?'':'<option value="">Which property?</option>'}${propOpts(g.prop)}</select></div>
     <div${g.by?' hidden':''}><label for="blU">Unit</label><select id="blU" data-blg="unit"><option value="">Whole building</option>${U.map(u=>`<option value="${esc(u.id)}"${u.id===g.unit?' selected':''}>${esc(u.name)}</option>`).join('')}</select></div>
-    <div><label for="blB">File under</label><select id="blB" data-blg="bill"><option value="">New bill: ${esc(kn)}</option>${B.map(x=>`<option value="${esc(x.id)}"${x.id===g.bill?' selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+    <div${g.entry?' hidden':''}><label for="blB">File under</label><select id="blB" data-blg="bill"><option value="">New bill: ${esc(kn)}</option>${B.map(x=>`<option value="${esc(x.id)}"${x.id===g.bill?' selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
     ${cur?'':`<div><label for="blK">Kind of bill</label><select id="blK" data-blg="kind">${BL_KINDS.map(k=>`<option value="${k[0]}"${k[0]===g.kind?' selected':''}>${esc(k[1])}</option>`).join('')}</select></div>`}</div>
    ${g.by?`<div style="margin-top:14px">${g.ai?`<b>This bill lists each unit</b><p class="small mut" style="margin:2px 0 0">Larenta keeps them separate. Check the numbers.</p>`:'<b>Each unit’s part</b>'}${LrParts.html(g.by)}</div>`:''}
    ${blCanSend(g)?`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:14px 0 0"><input type="checkbox" id="blSend" ${g.send===false?'':'checked'} style="width:20px;min-height:20px;margin-top:2px"><span class="small"><b>Also show it in the tenant app.</b> ${g.by?(BLX.P?'Each tenant sees their own section of the bill and nobody else’s.':'Each tenant only sees their own part.'):g.unit?'Only this unit’s tenant sees it.':'Each tenant sees an even share.'}</span></label>`:''}
-   ${blJoin(g,ex)?`<p class="small warn">${blJoin(g,ex)}</p>`:ex?`<p class="small warn">${esc(cur.name)} already has ${esc(money(N(ex.amount),2))} logged for ${esc(ymName(g.ym))}. Logging will update it and attach this bill.</p>`:dup?`<p class="small warn">Already in your books: ${esc(money(N(dup.amount),2))} on ${esc(new Date(dup.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}))}. Logging adds this bill to it, so it isn’t counted twice.</p>`:''}
+   ${blJoin(g,ex)?`<p class="small warn">${blJoin(g,ex)}</p>`:ex?`<p class="small warn">${esc(cur.name)} already has ${esc(money(N(ex.amount),2))} logged for ${esc(ymName(g.ym))}. Logging will update it and attach this bill.</p>`:dup?`<p class="small warn">Already in your books: ${esc(money(N(dup.amount),2))} on ${esc(new Date(dup.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}))}. ${N(g.amount)>0&&Math.abs(N(dup.amount)-N(g.amount))>=1?'Logging changes it to this bill’s amount.':'Logging adds this bill to it, so it isn’t counted twice.'}</p>`:''}
    <p class="rm-lock"><span>Nothing is saved until you tap Log it. The bill ${assets?'is kept with the entry so you can open it later.':'details will be saved; the file itself can’t be stored in this view.'}</span></p>
    <div class="actions"><button class="btn pri" type="button" id="blGo">Log it</button><button class="btn" type="button" data-blx>Cancel</button></div>`}
 const blUtil=g=>{const c=S.profile.bills.find(x=>x.id===g.bill),k=c?blKindOf(c):g.kind;return ['electric','gas','water','trash','internet'].includes(k)?k:''},blKindOf=c=>{const s=[c.name,c.vendor].join(' ').toLowerCase();return c.util||(/\bgas\b|heat|therm|propane/.test(s)?'gas':/electric|power|energy|edison|kwh/.test(s)?'electric':/water|sewer/.test(s)?'water':/trash|waste|garbage|refuse/.test(s)?'trash':/internet|wi-?fi|cable|broadband/.test(s)?'internet':'')};
-const blDup=g=>{try{const K=BL_KINDS.find(k=>k[0]===g.kind);return !g.bill&&g.prop&&g.prop!=='general'&&N(g.amount)>0&&K&&K[2]==='utilities'&&window.LrParts&&LrParts.inBooks?LrParts.inBooks(g.prop,{ym:g.ym||ymNow(),end:g.pe||'',amount:g.amount}):null}catch(e){return null}};
+const blDup=g=>{try{if(g.entry)return ent(g.entry)||null;const K=BL_KINDS.find(k=>k[0]===g.kind);return !g.bill&&g.prop&&g.prop!=='general'&&N(g.amount)>0&&K&&K[2]==='utilities'&&window.LrParts&&LrParts.inBooks?LrParts.inBooks(g.prop,{ym:g.ym||ymNow(),end:g.pe||'',amount:g.amount}):null}catch(e){return null}};
 const blCanSend=g=>{try{if(!g.prop||!blUtil(g))return false;if(g.by&&window.__hubHomes){const H=__hubHomes(g.prop);return g.by.parts.some(x=>H.includes(x.u))}const J=window.__hubJoined?window.__hubJoined(g.prop):[];return J.length>0&&(g.by?g.by.parts.some(x=>J.includes(x.u)):g.unit?J.includes(g.unit):true)}catch(e){return false}};
 /* one unit's own bill, in a month that already has another unit's: they add up instead of replacing each other */
 function blJoin(g,ex){if(g.by||!g.unit||!ex||!window.LrParts||!(N(g.amount)>0))return'';const J=LrParts.join(ex,g.unit,N(g.amount)),nm=u=>esc(LrParts.nameOf(g.prop,u));return J.adds?`This adds ${nm(g.unit)} next to ${J.had.map(nm).join(', ')}. ${esc(ymName(g.ym))} comes to ${esc(money(J.total,2))}.`:J.swaps?`This updates ${nm(g.unit)}. ${esc(ymName(g.ym))} comes to ${esc(money(J.total,2))}.`:''}
 document.addEventListener('change',e=>{if(e.target.id==='blSend'&&BLX.g)BLX.g.send=e.target.checked});
-$('#blFile').addEventListener('change',async ev=>{const f=(ev.target.files||[])[0];ev.target.value='';if(!f)return;const type=f.type||(/\.pdf$/i.test(f.name)?'application/pdf':''),run=BLX.run=(BLX.run||0)+1,pre=S.profile.bills.find(x=>x.id===BLX.preset);
-  if(!OKTYPES.includes(type)){toast('Use a photo or a PDF');return}
-  const base={payee:pre?pre.vendor||'':'',kind:'other',amount:'',ym:$('#blMonth').value||ymNow(),prop:pre&&pre.prop!=='general'?pre.prop:'',bill:pre?pre.id:'',unit:'',day:1,isBill:true};
-  Object.assign(BLX,{file:f,type,g:base,g0:null,P:null,res:null,msg:'',st:sample&&imgOK?'reading':'check'});if(!(sample&&imgOK))BLX.msg='AI reading is off right now. Fill in the details, then log it.';blSheet();$('#blSheet').hidden=false;if(BLX.st!=='reading')return;
-  try{const lim=await sample.limits().catch(()=>null),maxI=(lim&&lim.images&&lim.images.maxCount)||1,src=type==='application/pdf'?await pdfRead(f,Math.min(2,maxI)):{images:[f]};
-    const PG=src.text&&window.LrParts&&LrParts.pages?await LrParts.pages(f):null,r0=await blExtract(src,PG),g=blGuess(r0);g._m=r0._m;if(BLX.run!==run)return;BLX.P=PG;g.due=/^\d{4}-\d{2}-\d{2}$/.test(r0.dueDate||'')?r0.dueDate:'';BLX.g0=JSON.parse(JSON.stringify(g));if(pre){g.bill=pre.id;if(!g.prop&&pre.prop!=='general')g.prop=pre.prop}BLX.g=g;
+$('#blFile').addEventListener('change',ev=>{const f=(ev.target.files||[])[0];ev.target.value='';if(!f)return;const type=f.type||(/\.pdf$/i.test(f.name)?'application/pdf':'');
+  if(!OKTYPES.includes(type)){toast('Use a photo or a PDF');return}blOpen(f,type,{pre:S.profile.bills.find(x=>x.id===BLX.preset)})});
+/* keep: the file is already saved. inbox: it came from Add. entry: it's already in the Ledger. read: Larenta has read it. */
+async function blOpen(f,type,o){const run=BLX.run=(BLX.run||0)+1,pre=o.pre,en=o.entry,got=o.read;
+  const base={payee:pre?pre.vendor||'':'',kind:'other',amount:'',ym:$('#blMonth').value||ymNow(),prop:en?en.prop:pre&&pre.prop!=='general'?pre.prop:'',bill:pre?pre.id:'',unit:'',day:1,isBill:true};if(en)Object.assign(base,{entry:en.id,payee:en.vendor||'',amount:N(en.amount),ym:String(en.date).slice(0,7),kind:blKindOf({name:en.desc||'',vendor:en.vendor||''})||'other'});
+  Object.assign(BLX,{file:f,type,keep:o.keep||null,inbox:o.inbox||null,g:base,g0:null,P:null,res:null,msg:'',st:sample&&imgOK?'reading':'check'});if(!(sample&&imgOK))BLX.msg='AI reading is off right now. Fill in the details, then log it.';blSheet();$('#blSheet').hidden=false;if(BLX.st!=='reading')return;
+  try{const lim=await sample.limits().catch(()=>null),maxI=(lim&&lim.images&&lim.images.maxCount)||1,src=got?got.src:type==='application/pdf'?await pdfRead(f,Math.min(2,maxI)):{images:[f]};
+    const PG=got?got.PG:src.text&&window.LrParts&&LrParts.pages?await LrParts.pages(f):null,r0=got?got.r0:await blExtract(src,PG),g=blGuess(r0);g._m=r0._m;if(BLX.run!==run)return;BLX.P=PG;g.bd=/^\d{4}-\d{2}-\d{2}$/.test(r0.billDate||'')?r0.billDate:'';g.due=/^\d{4}-\d{2}-\d{2}$/.test(r0.dueDate||'')?r0.dueDate:'';BLX.g0=JSON.parse(JSON.stringify(g));if(pre){g.bill=pre.id;if(!g.prop&&pre.prop!=='general')g.prop=pre.prop}
+    if(en){g.entry=en.id;g.bill='';if(g.prop!==en.prop){g.prop=en.prop;g.matched=false;g.unit='';blParts(g)}if(!g.by&&!g.unit){BLX.msg='';Object.assign(BLX.g=g,{hold:'It doesn’t list each unit. Type each part, or cancel.'});blBlank(g);BLX.st='check';blSheet();return}}
+    BLX.g=g;
     if(g.by&&window.LrParts&&LrParts.hold){const c=S.profile.bills.find(x=>x.id===g.bill),why=await LrParts.hold({pid:g.prop,parts:g.by.parts,total:g.amount,util:blUtil(g),ym:g.ym,start:g.ps,end:g.pe,text:src.text||'',addr:g.addr,sure:PG?LrParts.proved(PG,r0.units,r0.amount):g.conf==='high',entry:c?billEntry(c,g.ym):blDup(g)});if(BLX.run!==run)return;g.clean=!why;
       if(LrParts.auto()){if(!why){BLX.st='posting';blSheet();await blCommit(null,true);return}g.hold=why}}}
   catch(x){if(BLX.run!==run)return;BLX.msg=x&&x.code==='rate_limited'?'Too many requests right now. Fill it in by hand, or try again in a minute.':'Larenta AI couldn’t read this one. Fill in the details, then log it.'}
-  BLX.st='check';if(!$('#blSheet').hidden)blSheet()});
+  if(en&&BLX.g===base)blBlank(base);BLX.st='check';if(!$('#blSheet').hidden)blSheet()}
+/* each unit's part, ready to type */
+function blBlank(g){const P=window.LrParts,K={electric:'kWh',gas:'therms',water:'gallons'};if(!P)return;g.by={pid:g.prop,parts:P.blank(g.prop),left:'me',how:'',unit:g.usageUnit||K[g.kind]||'',total:()=>BLX.g.amount};g.usageUnit=g.by.unit}
+/* a bill that shows two or more of a building's units, told from its text */
+function blSeen(t){if(!t||!window.LrParts)return'';const n=' '+blNorm(t)+' ';if(!/ (kwh|therms?|ccf|gallons|meter) /.test(n)||!/ (service address|billing period|meter (number|reading)|current reading|previous reading|usage) /.test(n))return'';
+  for(const p of props()){const a=blNorm(p.address).split(' ');if(a.length<2||!/^\d+$/.test(a[0])||!n.includes(' '+a[0]+' '+a[1]+' '))continue;const U=(S.profile.units||[]).filter(u=>u.prop===p.id&&u.active!==false).map(u=>LrParts.key(u.name)).filter(Boolean);
+    if(U.filter(k=>new RegExp(' (apt|apartment|unit|suite|ste) '+k+' ').test(n)).length>1)return p.id}return''}
+const blMany=pid=>(S.profile.units||[]).filter(u=>u.prop===pid&&u.active!==false).length>1,BLRD={};
+/* from Add: the file is saved already, so it goes straight to the by-unit check, or posts by itself */
+async function blFromInbox(id){const it=inboxItems().find(x=>x.id===id);if(!it)return;let f=BLOBS[id];try{if(!f&&it.assetId){f=await blobOf(it.assetId);BLOBS[id]=f}}catch(e){}if(!f){toast('That file didn’t open. Check your connection and try again.');return}
+  return blOpen(f,it.type||f.type,{inbox:it,keep:it.assetId?{id:it.assetId,type:it.assetType}:null,read:BLRD[id]})}
+/* from the Ledger: split an expense that's already there */
+async function blFromEntry(id){const e=ent(id);if(!e)return;if((e.parts||[]).length||!e.assetId||!sample||!imgOK||window.__demo){const P=window.LrParts,g={entry:e.id,payee:e.vendor||'',kind:blKindOf({name:e.desc||'',vendor:e.vendor||''})||'other',amount:N(e.amount),ym:String(e.date).slice(0,7),prop:e.prop,bill:'',unit:'',day:1,isBill:true,usageUnit:e.partsUnit||'',ps:e.billStart||'',pe:e.billEnd||''};
+    blBlank(g);(e.parts||[]).forEach(x=>{const o=g.by.parts.find(y=>y.u===x.u);if(o){o.amt=x.amt;o.use=x.use||''}else g.by.parts.push({label:'',u:x.u,amt:x.amt,use:x.use||''})});if((e.parts||[]).length)g.amount='';
+    Object.assign(BLX,{file:null,type:'',keep:null,inbox:null,g,g0:null,P:null,res:null,msg:'Type each unit’s dollars. Leave a unit blank if it isn’t on the bill.',st:'check',run:(BLX.run||0)+1});blSheet();$('#blSheet').hidden=false;return}
+  let f=null;try{f=await blobOf(e.assetId)}catch(x){}if(!f||!f.size){toast('That file didn’t open. Check your connection and try again.');return}
+  const type=e.assetType||f.type;return blOpen(f,type,{entry:e,keep:{id:e.assetId,type}})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lsplit]');if(!b||b.disabled)return;b.disabled=true;const t=b.textContent;b.textContent='Opening…';blFromEntry(b.dataset.lsplit).catch(err).finally(()=>{if(b.isConnected){b.disabled=false;b.textContent=t}})});
 $('#blSheet').addEventListener('input',e=>{const t=e.target;if(!t.dataset.blg||!BLX.g)return;BLX.g[t.dataset.blg]=t.type==='number'?(t.value===''?'':+t.value):t.value});
 $('#blSheet').addEventListener('change',e=>{const k=e.target.dataset.blg,g=BLX.g;if(!k||!g)return;if(k==='prop'){g.unit='';g.matched=false;const c=S.profile.bills.find(x=>x.id===g.bill);if(c&&c.prop!==g.prop&&c.prop!=='general')g.bill=''}
   if(k==='bill'){const c=S.profile.bills.find(x=>x.id===g.bill);if(c&&c.prop!=='general'&&c.prop!==g.prop){g.prop=c.prop;g.unit=''}}if(k==='prop'||(k==='bill'&&g.by&&g.by.pid!==g.prop))blParts(g);if(['prop','bill','ym','kind','unit'].includes(k))blSheet()});
 $('#blSheet').addEventListener('click',e=>{if(e.target.closest('[data-blx]')){BLX.run=(BLX.run||0)+1;$('#blSheet').hidden=true;return}const go=e.target.closest('#blGo');if(go)blCommit(go)});
-async function blCommit(go,auto){const g=BLX.g,undo=[];
+async function blCommit(go,auto){const g=BLX.g,undo=[],box=BLX.inbox,keep=BLX.keep;if(box)undo.push({fn:()=>putInbox(box)});
   if(g.by&&!(N(g.amount)>0)){const t=LrParts.sums(g.by).T;if(t>0)g.amount=t}
   if(!(N(g.amount)>0)){toast('Enter the bill amount');return}if(!/^\d{4}-\d{2}$/.test(g.ym||'')){toast('Pick the month');return}if(!g.prop&&!g.bill){toast('Pick the property');return}
   const BX2=g.by?LrParts.sums(g.by):null,sendIt=blCanSend(g)&&g.send!==false;if(BX2&&BX2.open){toast('Pick a unit for every line');return}if(BX2&&(!BX2.P.length||BX2.dry)){toast('Add each unit’s dollars first');return}
   if(go){go.disabled=true;go.textContent='Saving…'}
-  try{let as=null;if(assets&&BLX.file){try{const r=await assets.upload(BLX.file,{type:BLX.type});as={id:r.id,type:r.contentType}}catch(x){toast('Saving without the file ('+(x.code||'upload failed')+')')}}
+  try{let as=keep;if(!as&&assets&&BLX.file){try{const r=await assets.upload(BLX.file,{type:BLX.type});as={id:r.id,type:r.contentType}}catch(x){toast('Saving without the file ('+(x.code||'upload failed')+')')}}
     let b=S.profile.bills.find(x=>x.id===g.bill),made=false;const K=BL_KINDS.find(k=>k[0]===g.kind)||BL_KINDS[10],un=(S.profile.units||[]).find(u=>u.id===g.unit),dup=b?null:blDup(g);
     if(!b&&!dup){b={id:uid('b'),name:(g.kind==='other'&&g.payee?g.payee:K[1])+(g.prop?', '+propName(g.prop):''),vendor:g.payee||'',prop:g.prop||'general',scope:un?'rental':'common',cat:K[2],amount:'',pct:100,fixed:false,day:Math.min(28,Math.max(1,N(g.day)||1)),start:g.ym};S.profile.bills.push(b);made=true;const nid=b.id;undo.push({fn:()=>{S.profile.bills=S.profile.bills.filter(x=>x.id!==nid);saveProfile()}})}
     else if(b&&!b.vendor&&g.payee){b.vendor=g.payee;made=true}
     if(made)saveProfile();
-    const old=dup||billEntry(b,g.ym),d=dup?Object.assign({},dup,{amount:N(g.amount)}):Object.assign({},old||{},billDoc(b,g.ym,g.amount));undo.push({entry:d.id,was:old?Object.assign({},old):null});if(old&&old.created)d.created=old.created;if(g.payee)d.vendor=g.payee;if(un){d.forUnit=un.id;if(b)d.desc=b.name+', '+ymName(g.ym)+' · '+un.name}
+    const old=dup||billEntry(b,g.ym),d=dup?Object.assign({},dup,{amount:N(g.amount)}):Object.assign({},old||{},billDoc(b,g.ym,g.amount));undo.push({entry:d.id,was:old?Object.assign({},old):null});if(old&&old.created)d.created=old.created;if(!old&&g.bd&&g.bd.slice(0,7)===g.ym)d.date=g.bd;if(g.payee)d.vendor=g.payee;if(un){d.forUnit=un.id;if(b)d.desc=b.name+', '+ymName(g.ym)+' · '+un.name}
     d.note=(dup&&dup.note&&!/By unit:|Read from the uploaded/.test(dup.note)?dup.note+' · ':'')+(b&&N(b.pct||100)<100?`${money(N(g.amount),2)} bill × ${b.pct}% rental use. `:'')+(auto?'Read from the uploaded bill by Larenta AI. Every unit matched and it added up to the total.':g.ai?'Read from the uploaded bill by Larenta AI and checked by you.':BLX.file?'From the uploaded bill.':'Typed in by you.')+(g.addr?' Service address: '+g.addr+'.':'');
     if(as&&!(dup&&dup.assetId)){d.assetId=as.id;d.assetType=as.type}if(g.ps)d.billStart=g.ps;if(g.pe)d.billEnd=g.pe;
     if(BX2){delete d.forUnit;LrParts.put(d,g.prop,BX2.P,g.usageUnit,true,old);LrParts.save(g.by);saveProfile()}
     else if(un&&b&&window.LrParts&&K[2]==='utilities'&&N(b.pct||100)===100){const J=LrParts.join(old,un.id,N(g.amount));if(J.adds||J.swaps){d.amount=J.total;d.desc=b.name+', '+ymName(g.ym)}LrParts.put(d,g.prop,[{u:un.id,amt:N(g.amount),use:g.use||0}],g.usageUnit,false,J.adds||J.swaps?old:null)}
     else{if(old&&old.parts&&!un){delete d.parts;delete d.partsAll;delete d.partsUnit}if(g.use&&g.usageUnit&&K[2]==='utilities')d.note+=` Total use: ${Math.round(g.use).toLocaleString('en-US')} ${g.usageUnit}.`}
-    await putEntry(d);try{aiTrainNote('bill',BLX.g0,{payee:g.payee||'',kind:g.kind||'',amount:N(g.amount),ym:g.ym||'',prop:g.prop||'',unit:g.unit||''},as&&as.id,BLX.g0&&BLX.g0._m)}catch(x){}try{actLog(`Filed ${g.payee||(b||{}).name||'a'} bill (${money(N(d.amount),2)}) under ${propName(b?b.prop:g.prop)}${un?' · '+un.name:''}`,auto?'Read by Larenta AI · posted by itself':g.ai?'Read by Larenta AI · approved by you':'You')}catch(x){}
+    await putEntry(d);if(box){try{await delInbox(box.id)}catch(x){}}try{aiTrainNote('bill',BLX.g0,{payee:g.payee||'',kind:g.kind||'',amount:N(g.amount),ym:g.ym||'',prop:g.prop||'',unit:g.unit||''},as&&as.id,BLX.g0&&BLX.g0._m)}catch(x){}try{actLog(`Filed ${g.payee||(b||{}).name||'a'} bill (${money(N(d.amount),2)}) under ${propName(b?b.prop:g.prop)}${un?' · '+un.name:''}`,auto?'Read by Larenta AI · posted by itself':g.ai?'Read by Larenta AI · approved by you':'You')}catch(x){}
     if(!BX2)$('#blSheet').hidden=true;$('#blMonth').value=g.ym;renderBills();const dd=b&&$(`#blList details[data-dk="${b.id}"]`);if(dd){dd.open=true;dd.scrollIntoView({behavior:'smooth',block:'center'})}toast(old?'Bill updated and attached':'Bill logged');
     if(window.LrParts)LrParts.bind(null);
     if(BX2){BLX.st='posting';blSheet();const run=BLX.run;let z={n:0,undo:[],sec:0},bad=false;if(sendIt&&window.__hubSend)try{z=await window.__hubSend({pid:g.prop,util:blUtil(g),ym:g.ym,amount:N(g.amount),vendor:g.payee||'',usageUnit:g.usageUnit||'',start:g.ps||'',end:g.pe||'',parts:BX2.P.filter(x=>x.u!=='own'),how:g.by.how,pages:BLX.P,lines:g.by.parts})}catch(x){console.warn(x);bad=true}

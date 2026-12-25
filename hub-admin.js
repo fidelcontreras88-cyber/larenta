@@ -1220,7 +1220,7 @@ async function undoBill(R) {
   const pics = []; for (const z of (R.undo || []).slice().reverse()) {
     if (z.it) { const ph = z.it.data && z.it.data.sec && z.it.data.photo; if (z.was) { if (ph && ph !== z.was.photo) pics.push(ph); await setItem(z.it, { data: z.was }); } else { if (ph) pics.push(ph); await q(sb().from('hub_items').delete().eq('id', z.it.id)); HB.items = HB.items.filter(i => i.id !== z.it.id); } }
     else if (z.entry) { if (z.was) await LR().putEntry(z.was); else await LR().delEntry(z.entry); }
-    else if (z.fn) z.fn();
+    else if (z.fn) await z.fn();
   }
   if (pics.length) { try { await sb().storage.from('hub').remove(pics); } catch (e) {} } setTimeout(() => sync(), 1200);
 }
