@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6ysjR8t5M2xaPZ3Sp+BUGu1Q5jJbqUMyqNj/d7ZMX/Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V0hqjY1Gy9PpHf9E8RwSJ+BENilU+et4Ik326LAMr2A='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -2443,10 +2443,16 @@ function rerender() { const a = document.activeElement; if (a && /INPUT|TEXTAREA
 function vLoading() { return `<div class="page" style="padding-top:calc(24px + env(safe-area-inset-top))"><div class="row" style="justify-content:space-between"><div class="brand"><img src="icon-192.png" alt="">Larenta</div><div class="sk" style="width:120px;height:36px;border-radius:18px"></div></div><div class="sk" style="height:34px;width:60%;margin-top:30px"></div><div class="sk" style="height:18px;width:45%;margin-top:10px"></div><div class="sk" style="height:170px;margin-top:110px;border-radius:22px"></div><div class="sk" style="height:110px;margin-top:12px;border-radius:20px"></div></div>`; }
 /* the landlord sees when the app was last opened. Settings and the privacy page say so. */
 let openedAt = 0;
+/* people without a landlord on Larenta: only the day and time, as the privacy page says. */
+const opened = () => {
+  if (DEMO || VIEW || !H.user || !H.sb || document.hidden || !(H.none || OWN()) || Date.now() - (+store.get('open-at', 0) || 0) < 18e5) return;
+  store.set('open-at', Date.now());
+  Promise.resolve(H.sb.from('events').insert({ kind: 'open', src: 'tenant-app', user_id: H.user.id })).then(r => { if (r && r.error) store.set('open-at', 0); }).catch(() => store.set('open-at', 0));
+};
 const ping = () => { if (DEMO || VIEW || OWN() || !H.unit || H.none || H.closed || document.hidden || Date.now() - openedAt < 300000) return; openedAt = Date.now(); api.seen().catch(() => { openedAt = 0; }); };
-document.addEventListener('visibilitychange', ping);
+document.addEventListener('visibilitychange', () => { ping(); opened(); });
 function afterRender(k) {
-  ping();
+  ping(); opened();
   if (H.unit && !H.none && !OWN()) mailSeen(k, (location.hash.split('/')[1] || ''));
   const cv = $('#fx'); if (cv) requestAnimationFrame(() => fxStart(cv, lookNow()));
   if (k === 'messages') { store.set('seen-msg-' + H.unit.id, new Date().toISOString()); api.seen().catch(() => {}); const c = $('.chat'); if (c) scrollTo(0, document.body.scrollHeight); }
