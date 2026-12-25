@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-L2y4ntmfJFoZMhNjQk+kMSuiVmhAhnvrGj4nLY08dEY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jT9sNbcgXDjqyQTkNOWSyAyxaV7pwjYHh6gd3J71HUo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -1344,6 +1344,9 @@ function vRepairNew() {
 const say = (kind, x, only) => { const d = (x && x.data) || {}; if (window.LrFlip) return LrFlip.card(kind, x.id, d, only); return { offer: false, box: '', btn: '', w: (f, i) => { const v = f === 'ups' ? ((d.updates || [])[i] || {}).text : i == null ? d[f] : (d[f] || [])[i]; return v ? `<span data-nt>${esc(v)}</span>` : ''; } }; };
 
 /* ============ Messages ============ */
+/* two or more people can share a home. They share its messages too, so say so, and say who wrote what */
+const shared = () => H.mates.length > 1;
+const mateOf = e => { if (DEMO || !e || e.by_owner || !e.author || !H.user || e.author === H.user.id) return ''; const m = H.mates.find(x => x.user_id === e.author); return first((m && m.name) || '') || 'Your roommate'; };
 function vMsgs() {
   const ll = LL(), lld = U().landlord || {}, ph_ = (lld.phone || '').replace(/[^\d+]/g, ''), nm = first(myName()) || 'You';
   const evs = H.items.filter(i => ['message', 'paid', 'repair', 'renewal', 'plan', 'contact', 'receipt', 'offer', 'bill'].concat(isNote(i) ? 'note' : []).includes(i.kind) && (i.kind !== 'contact' || DEMO || !i.author || !H.user || i.author === H.user.id)).slice().sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -1352,24 +1355,26 @@ function vMsgs() {
     const d = new Date(e.created_at).toDateString();
     if (d !== day) { day = d; last = ''; body += `<div class="day">${d === new Date().toDateString() ? 'Today' : fDayY(e.created_at.slice(0, 10))}</div>`; }
     if (e.kind === 'message') {
-      const mine = !e.by_owner, who = mine ? 'me' : 'll', lab = who !== last; last = who;
+      const mine = !e.by_owner, mt = mateOf(e), who = mine ? 'me' + (mt ? e.author : '') : 'll', lab = who !== last; last = who;
       const S = mine ? null : say('item', e), bub = `<div class="msg ${mine ? 'me' : ''}" style="${mine ? '' : 'align-self:auto;max-width:100%'}"${S ? S.box : ''}>${S ? S.w('text') : `<span data-nt>${esc(e.data.text || '')}</span>`}${e.data.photo && img(e.data.photo) ? `<img src="${esc(img(e.data.photo))}" alt="" data-act="view" data-src="${esc(img(e.data.photo))}">` : ''}<span class="when">${clock(e.created_at)}</span>${S ? S.btn : ''}</div>`;
-      body += mine ? `${lab ? `<div class="who me">You</div>` : ''}${bub}`
+      body += mine ? `${lab ? `<div class="who me">${mt ? `<span data-nt>${esc(mt)}</span>` : 'You'}</div>` : ''}${bub}`
         : `${lab ? `<div class="who">${ll === 'your landlord' ? 'Your landlord' : esc(ll) + ' · landlord'}</div>` : ''}<div class="msgrow"><span style="width:30px;flex:none">${lab ? avatar(lld.name || ll, llPhoto(), 30, true) : ''}</span><div style="max-width:84%">${bub}</div></div>`;
     } else { last = ''; const go_ = e.kind === 'note'; body += `<${go_ ? `a href="#notice/${esc(e.id)}"` : 'div'} class="day" style="display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid ${go_ ? 'var(--gold)' : 'var(--line)'};padding:6px 12px;border-radius:14px;color:${go_ ? 'var(--gold)' : 'var(--mut)'}">${evLine(e)}</${go_ ? 'a' : 'div'}>`; }
   }
   const talk = ph_ ? `<div class="row" style="justify-content:center;gap:8px;margin-top:10px"><span class="t2" style="margin:0">Prefer to talk?</span><a class="btn xs soft" href="tel:${esc(ph_)}">${I('phone', 14)} Call</a><a class="btn xs soft" href="sms:${esc(ph_)}">${I('sms', 14)} Text</a></div>` : '';
   return `<div class="page" style="padding-bottom:calc(170px + env(safe-area-inset-bottom))">${back('#home', 'Home')}
     <div class="card kg" style="margin-top:4px"><div class="row"><span style="position:relative;display:flex;flex:none;padding:0 10px 8px 0">${avatar(lld.name || ll, llPhoto(), 50, true)}<span style="position:absolute;right:0;bottom:0;border-radius:50%;box-shadow:0 0 0 3px var(--card);display:flex">${avatar(myName(), myPhoto(), 28)}</span></span>
-      <div class="grow"><h1 class="h2" style="font-size:22px">You & ${esc(first(lld.name) || ll)}</h1><div class="sub" style="margin-top:2px">${I('lock', 14, 2)} Private · only you two see this</div></div>
+      <div class="grow"><h1 class="h2" style="font-size:22px">${shared() ? 'Your home' : 'You'} & ${esc(first(lld.name) || ll)}</h1><div class="sub" style="margin-top:2px">${I('lock', 14, 2)} ${shared() ? 'Everyone in your home sees this' : 'Private · only you two see this'}</div></div>
       ${ph_ ? `<a class="ibtn" href="tel:${esc(ph_)}" aria-label="Call ${esc(ll)}">${I('phone', 19)}</a><a class="ibtn" href="sms:${esc(ph_)}" aria-label="Text ${esc(ll)}">${I('sms', 19)}</a>` : ''}</div></div>
     <div class="chat" style="margin-top:14px">
-      <div class="card flat tight" style="text-align:center;font-size:13.5px;color:var(--mut)">${I('lock', 15, 2)} Messages here go only to <b style="color:var(--ink)">${esc(lld.name || ll)}</b>, your landlord. Your neighbors can’t see them.${talk}</div>
+      <div class="card flat tight" style="text-align:center;font-size:13.5px;color:var(--mut)">${I('lock', 15, 2)} Messages here go only to <b style="color:var(--ink)">${esc(lld.name || ll)}</b>, your landlord. Your neighbors can’t see them.${shared() ? `<div style="margin-top:6px"><span>The people you live with can. For something just between you and ${esc(ll)}, call or text.</span></div>` : ''}${talk}</div>
       ${body || `<div class="empty"><div class="t1">Say hello</div><div class="t2">Ask a question, send a photo, or give ${esc(ll)} a heads-up.</div></div>`}</div></div>
     <form class="composer${NOT_EN() ? ' hinted' : ''}" id="msgF">${NOT_EN() ? `<small class="hint">${I('globe', 14)} <span>Write in your language. ${esc(ll[0].toUpperCase() + ll.slice(1))} can turn it over to English.</span></small>` : ''}<label class="ibtn" aria-label="Add a photo">${I('camera', 20)}<input type="file" accept="image/*" id="msgShot" hidden></label><textarea class="in" id="msgIn" rows="1" placeholder="Message ${esc(ll)} privately…" aria-label="Message to ${esc(ll)}"></textarea><button class="ibtn send" type="submit" aria-label="Send to ${esc(ll)}">${I('send', 20, 2)}</button></form>${navHTML('home')}`;
 }
 function evLine(e) {
-  const d = e.data || {}, ll = LL();
+  const d = e.data || {}, ll = LL(), mt = mateOf(e);
+  if (mt && e.kind === 'paid') return `${I('check', 14, 2.4)} ${esc(mt)} said they paid ${money2(d.amount)} · ${e.status === 'confirmed' ? '<span class="em">confirmed</span>' : e.status === 'declined' ? '<span class="cor">not found yet</span>' : 'waiting'}`;
+  if (mt && e.kind === 'renewal') return `${I('cal', 14)} ${esc(mt)} answered: ${esc((ANS[d.answer] || '').replace('I’d like to ', '').replace('I’m ', ''))}`;
   if (e.kind === 'paid') return `${I('check', 14, 2.4)} You said you paid ${money2(d.amount)} · ${e.status === 'confirmed' ? '<span class="em">confirmed</span>' : e.status === 'declined' ? '<span class="cor">not found yet</span>' : 'waiting'}`;
   if (e.kind === 'receipt') return `${I('receipt', 14)} <a href="#receipt/${esc(e.id)}" class="gold">Receipt for ${money2(d.amount)}</a>`;
   if (e.kind === 'repair') return `${I('wrench', 14)} Repair: ${esc(d.cat || '')} · ${RLAB[e.status] || e.status}`;
@@ -2011,7 +2016,7 @@ function vSetup(arg) {
   if (SU.sent) return `<div class="page su"><div class="su-ok"><span class="su-ck">${I('check', 40, 3)}</span><h1 class="h1">${esc(first(d.name))}, you’re all set</h1><p class="mut">${esc(LLC)} has your details. You can change them any time in My home.</p></div>
     <a class="btn pri full" style="height:54px;margin-top:22px" href="#home">Go to my home</a><div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">
     ${getRow()}
-    <a href="#messages"><span class="ico s">${I('chat', 20)}</span><div class="grow"><div class="t1">Say hi to ${esc(ll)}</div><div class="t2">Private, only you two see it</div></div>${I('chev', 16, 2)}</a>
+    <a href="#messages"><span class="ico s">${I('chat', 20)}</span><div class="grow"><div class="t1">Say hi to ${esc(ll)}</div><div class="t2">${H.mates.length > 1 ? 'Everyone in your home sees it' : 'Private, only you two see it'}</div></div>${I('chev', 16, 2)}</a>
     <button data-act="photo"><span class="ico">${I('camera', 20)}</span><div class="grow"><div class="t1">Add a profile photo</div><div class="t2">So people know who’s who</div></div>${I('chev', 16, 2)}</button></div></div></div>`;
   const f = (key, label, o = {}) => `<div class="field"><label for="su-${key}">${label}</label>${o.area ? `<textarea class="in" id="su-${key}" data-su="${key}" maxlength="${o.max || 300}" placeholder="${o.p || ''}">${esc(d[key] || '')}</textarea>` : `<input class="in" id="su-${key}" data-su="${key}" maxlength="${o.max || 80}" value="${esc(d[key] || '')}" placeholder="${o.p || ''}" ${o.a || ''}>`}${o.n ? `<div class="note" style="margin-top:6px">${o.n}</div>` : ''}</div>`;
   const c = (key, label, L, o = {}) => `<div class="field" role="group" aria-label="${label}"><span class="lab">${label}</span><div class="chips">${L.map(([v, t]) => `<button type="button" class="chip xl" aria-pressed="${d[key] === v}" data-act="suPick" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>${o.n ? `<div class="note" style="margin-top:8px">${o.n}</div>` : ''}</div>`;
@@ -2850,7 +2855,7 @@ document.addEventListener('visibilitychange', checkIn);
 // Small buttons that used to carry their own code. The page's lock refuses code inside buttons.
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-again],[data-rm]'); if (!t) return; if (t.hasAttribute('data-rm')) t.parentElement.remove(); else location.reload(); });
 
-LG.keep(() => { const u = U(), d = oD(), l = u.landlord || {}; return [u.tenant, first(u.tenant), ...(l.name === 'Your landlord' ? [] : [l.name, first(l.name)]), myName(), first(myName()), u.unit, u.street, u.city, u.address, u.mailbox, P().name, P().street, d.tenant, d.ll_name, d.street, d.unit, d.city, ...(u.co || []), ...H.mates.map(m => m.name), ...H.board.map(b => b.author_name)]; });
+LG.keep(() => { const u = U(), d = oD(), l = u.landlord || {}; return [u.tenant, first(u.tenant), ...H.mates.flatMap(m => m.name ? [m.name, first(m.name)] : []), ...(l.name === 'Your landlord' ? [] : [l.name, first(l.name)]), myName(), first(myName()), u.unit, u.street, u.city, u.address, u.mailbox, P().name, P().street, d.tenant, d.ll_name, d.street, d.unit, d.city, ...(u.co || []), ...H.mates.map(m => m.name), ...H.board.map(b => b.author_name)]; });
 async function boot() {
   textZoom(); render(); await LG.start({ src: 'lang-tenant.js', list: ['en', 'es', 'zh', 'vi', 'tl'] }); if (MAILOFF) { H.ready = true; moDraw(); moGo({}); return; } render();
   if (VIEW) { await api.load(); H.ready = true; H.chat = []; render(); api.sign(allPaths()).then(() => render(true)).catch(() => {}); loadWeather().then(() => { applyTone(); rerender(); }).catch(() => {}); return; }
