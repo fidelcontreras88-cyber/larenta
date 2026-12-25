@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fu8gr+l1zkuQMtIRBV0PSKVJohZ0QqpU+iQfwCOGzzg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/w7Ivx9jfh64N3wzd/2tmYf6CRo3KPx7nmv1OBpSu8w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -438,6 +438,16 @@ const myName = () => {
   return (m && m.name) || U().tenant || (H.user && H.user.email ? H.user.email.split('@')[0] : '');
 };
 
+/* ============ emails about notices: on or off, and in which language ============ */
+async function mailLoad() {
+  try { const { data, error } = await H.sb.from('hub_mailset').select('notices,lang').eq('user_id', H.user.id).maybeSingle(); if (error) { H.mail = null; return; } H.mail = data || { notices: true, lang: '' }; if (H.mail.lang !== LG.cur) mailSave({}).catch(() => {}); } catch (e) { H.mail = null; }
+}
+async function mailSave(p) { const row = { user_id: H.user.id, notices: H.mail.notices, lang: LG.cur, ...p }, { error } = await H.sb.from('hub_mailset').upsert(row, { onConflict: 'user_id' }); if (error) throw error; H.mail = { notices: row.notices, lang: row.lang }; }
+/* the email's button opens /hub?n=<notice>. Remember it for a day, in case they have to sign in first */
+const UID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+if (!DEMO && !VIEW && UID.test(Q.get('n') || '')) { store.set('open-note', { id: Q.get('n'), at: Date.now() }); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+const noteWait = () => { const w = store.get('open-note', null); return w && Date.now() - w.at < 864e5 ? w.id : ''; };
+
 /* ============ data: Supabase (live) ============ */
 const live = {
   async session() { const { data } = await H.sb.auth.getSession(); return data.session; },
@@ -455,8 +465,8 @@ const live = {
     if (e2 && /archived/.test(e2.message || '')) ({ data: units, error: e2 } = await H.sb.from('hub_units').select('id,prop_id,snap,updated_at').in('id', mine.map(m => m.unit_id)));
     if (e2) throw e2;
     H.units = (units || []).sort((a, b) => (!!a.archived_at - !!b.archived_at) || String(b.updated_at).localeCompare(String(a.updated_at)));
-    if (wantOwn && O.homes.length) { oPick(want0.slice(4)); return; }
-    const want = want0;
+    if (wantOwn && O.homes.length && !noteWait()) { oPick(want0.slice(4)); return; }
+    let want = want0; const nid = noteWait(); if (nid) { try { const { data } = await H.sb.from('hub_items').select('unit_id').eq('id', nid).maybeSingle(); if (data) want = data.unit_id; } catch (e) {} }
     H.unit = H.units.find(u => u.id === want && !u.archived_at) || H.units[0];
     if (!H.unit) { H.none = true; return; }
     H.closed = !!H.unit.archived_at;
@@ -471,6 +481,7 @@ const live = {
     ]);
     H.prop = pr.data || null; H.items = it.data || []; H.board = bd.data || []; H.counts = ct.data || []; H.mine = rx.data || [];
     try { const { data, error } = await H.sb.from('hub_rated').select('on_day').order('on_day', { ascending: false }).limit(1); H.rate = error ? null : { last: data && data[0] ? data[0].on_day : '' }; } catch (e) { H.rate = null; }
+    await mailLoad();
     H.faces = {}; try { const { data } = await H.sb.rpc('hub_faces', { p: H.unit.prop_id }); (data || []).forEach(f => { H.faces[f.user_id] = f.photo; }); } catch (e) {}
   },
   removeFile(p) { if (p && !/^(demo|local):/.test(p)) H.sb.storage.from('hub').remove([p]).catch(() => {}); },
@@ -564,6 +575,7 @@ function demoSeed() {
   H.mates = [{ unit_id: 'demo-unit', user_id: 'demo-me', name: 'Jordan Lee' }];
   const rcpt = (k, a, m, d) => ({ id: 'r' + k, unit_id: 'demo-unit', kind: 'receipt', by_owner: true, status: 'open', created_at: iso(k * 30 + 22), data: { no: 'R-' + (2026120 - k), amount: a, method: m, date: d, month: ymAdd(ym, -k), tenant: 'Jordan Lee', unit: 'Unit 2', street: '402 Maple Ave', city: 'Springfield, IL 62704', landlord: 'Alex Morgan', balance: 0, rent: 1200 } });
   H.items = [
+    ...(Q.get('demo') === 'setup' ? [] : [{ id: 'su0', unit_id: 'demo-unit', kind: 'contact', by_owner: false, status: 'done', created_at: iso(210, 18), data: { setup: 1, lang: 'en', name: 'Jordan Lee', phone: '(217) 555-0177', reach: 'text', emName: 'Riley Lee', emRel: 'family', emPhone: '(217) 555-0199', petK: 'cat', pets: '1 cat, Biscuit', car: 'yes', carIs: 'Blue Honda Civic', plate: 'ABC 1234', enter: 'call', pay: 'venmo', insK: 'yes' } }]),
     { id: 'm3', unit_id: 'demo-unit', kind: 'message', by_owner: true, status: 'open', created_at: iso(0, 9), data: { text: 'Thanks for the heads-up about the hallway light. I’ll swap the bulb Saturday morning.' } },
     { id: 'm2', unit_id: 'demo-unit', kind: 'message', by_owner: false, status: 'read', created_at: iso(1, 19), data: { text: 'Hi Alex, the hallway light by the stairs keeps flickering.' } },
     { id: 'b1', unit_id: 'demo-unit', kind: 'bill', by_owner: true, status: 'open', created_at: iso(3, 12), data: { ym: ymAdd(ym, -1), type: 'Electric', util: 'electric', amount: 1280, share: 320, units: 4, usage: 1712, usageUnit: 'kWh', start: ymAdd(ym, -2) + '-14', end: ymAdd(ym, -1) + '-13', vendor: 'City Power & Light', photo: 'demo:bill', note: 'Electric ran high this month. Most of it was heating.' } },
@@ -600,7 +612,7 @@ const demo = {
   },
   async seenMany() {},
   async upload(blob) { const p = 'local:' + rid(); H.urls[p] = URL.createObjectURL(blob); return p; },
-  async sign() {}, async rename() {}, async seen() {}, async rate() { await new Promise(r => setTimeout(r, 400)); }, async leave() { throw new Error('demo'); },
+  async sign() {}, async rename(name) { const m = H.mates.find(x => x.user_id === H.user.id); if (m) m.name = name; }, async seen() {}, async rate() { await new Promise(r => setTimeout(r, 400)); }, async leave() { throw new Error('demo'); },
   async setPhoto(patch) { Object.assign(H.mates.find(x => x.user_id === 'demo-me') || {}, patch); },
   async ai() { throw new Error('demo'); }, listen() {},
 };
@@ -1195,8 +1207,8 @@ function vMe() {
   const row = (ic, k, v, c = '') => v ? `<div class="li"><span class="ico ${c}" style="width:38px;height:38px;border-radius:12px">${I(ic, 19)}</span><div class="grow"><div class="t2" style="margin:0">${k}</div><div class="t1" style="font-weight:600">${v}</div></div></div>` : '';
   const ins = s.insurance || {};
   let h = `<div class="page">${ph('My home', '', gear())}
-    <div class="card kg lift" style="margin-top:8px"><div class="row"><button data-act="photo" aria-label="Profile photo" style="position:relative;border:0;background:none;padding:0;display:flex">${avatar(myName(), myPhoto(), 60)}<span style="position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:12px;background:var(--gold);color:#0A1220;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)">${I('camera', 13, 2.2)}</span></button><div class="grow"><div class="t1" style="font-size:18px">${esc(myName())}</div><div class="t2">${esc([s.unit, s.street].filter(Boolean).join(' · '))}</div><div class="t2">${esc(s.city || '')}</div>${meRow().photo && meRow().show_photo === false ? `<div class="t2" style="color:var(--amb)">${I('eyeOff', 13)} Photo hidden from others</div>` : ''}</div><button class="btn xs" data-act="rename">Edit</button></div>
-    ${co.length || mates.length ? `<div class="divider"></div><div class="t2" style="margin:0">${I('users', 14)} Living with ${esc([...new Set(co.concat(mates.map(m => m.name)).filter(Boolean))].join(', '))}</div>` : ''}</div>
+    <div class="card kg lift" style="margin-top:8px"><div class="row"><button data-act="photo" aria-label="Profile photo" style="position:relative;border:0;background:none;padding:0;display:flex">${avatar(myName(), myPhoto(), 60)}<span style="position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:12px;background:var(--gold);color:#0A1220;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)">${I('camera', 13, 2.2)}</span></button><div class="grow"><div class="t1" style="font-size:18px">${esc(myName())}</div><div class="t2">${esc([s.unit, s.street].filter(Boolean).join(' · '))}</div><div class="t2">${esc(s.city || '')}</div>${meRow().photo && meRow().show_photo === false ? `<div class="t2" style="color:var(--amb)">${I('eyeOff', 13)} Photo hidden from others</div>` : ''}</div></div>
+    ${co.length || mates.length ? `<div class="divider"></div><div class="t2" style="margin:0">${I('users', 14)} Living with ${esc([...new Set(co.concat(mates.map(m => m.name)).filter(Boolean))].join(', '))}</div>` : ''}${VIEW ? '' : `<div class="divider"></div><a class="row" href="#details" style="min-height:44px"><span class="ico g">${I('user')}</span><div class="grow"><div class="t1">My details</div><div class="t2">Name, photo, phone, car, pets and more</div></div>${I('chev', 18, 2)}</a>`}</div>
     <div class="card" id="mail" style="margin-top:12px"><div class="row"><span class="ico g">${I('mailbox', 22)}</span><div class="grow"><div class="t2" style="margin:0">Mailbox</div><div class="t1" style="font-size:18px">${s.mailbox ? maskCode(s.mailbox, show) : 'Not on file yet'}</div></div>${s.mailbox && /\d{3,}/.test(s.mailbox) ? `<button class="btn sm soft" data-act="code" aria-pressed="${!!show}">${I(show ? 'eyeOff' : 'eye', 17)} ${show ? 'Hide' : 'Show'}</button>` : ''}</div>${s.keysMail ? `<div class="t2" style="margin-top:8px">Mailbox key: ${esc(s.keysMail)}</div>` : ''}</div>
     ${L.end ? `<a class="card tight row" href="#lease" style="margin-top:12px"><span class="ico s">${I('cal')}</span><div class="grow"><div class="t1">Lease</div><div class="t2">${L.start ? fShort(L.start) + ' – ' : 'Through '}${fDayY(L.end)}${L.days != null && L.days >= 0 ? ' · ' + L.days + ' days left' : ''}</div></div>${I('chev', 18, 2)}</a>` : ''}
     <div class="eyebrow">Your place</div><div class="card" style="padding:2px 16px"><div class="list">
@@ -1210,7 +1222,7 @@ function vMe() {
       ${ins.need ? row('shield', 'Renter’s insurance', ins.has ? 'On file ' + I('check', 14, 3) : 'Needed. Send ' + esc(ll) + ' a copy when you have it.', ins.has ? 'e' : 'a') : ''}
       ${s.emergency && (s.emergency.name || s.emergency.phone) ? row('phone', 'Your emergency contact', esc([s.emergency.name, s.emergency.phone].filter(Boolean).join(' · ')), 'c') : ''}
     </div></div>
-    ${setupRow()}${rateRow()}<button class="btn link" style="margin:10px 4px 0;font-size:14px" data-act="contact">Something else changed? Tell ${esc(ll)} ${I('chev', 14, 2.4)}</button>
+    ${rateRow()}<button class="btn link" style="margin:10px 4px 0;font-size:14px" data-act="contact">Something else changed? Tell ${esc(ll)} ${I('chev', 14, 2.4)}</button>
     <div class="eyebrow">Your landlord</div><div class="card"><div class="row">${avatar(lld.name || ll, llPhoto(), 46, true)}<div class="grow"><div class="t1">${esc(lld.name || ll)}</div><div class="t2">Landlord</div></div></div>
       <div class="btns" style="grid-template-columns:repeat(${(1 + !!lld.phone * 2 + !!lld.email) === 4 ? 2 : 1 + !!lld.phone * 2 + !!lld.email},minmax(0,1fr));margin-top:12px">${lld.phone ? `<a class="btn sm soft" href="tel:${esc(lld.phone.replace(/[^\d+]/g, ''))}">${I('phone', 16)} Call</a><a class="btn sm soft" href="sms:${esc(lld.phone.replace(/[^\d+]/g, ''))}">${I('sms', 16)} Text</a>` : ''}${lld.email ? `<a class="btn sm soft" href="mailto:${esc(lld.email)}">${I('mail', 16)} Email</a>` : ''}<a class="btn sm soft" href="#messages">${I('chat', 16)} Message</a></div></div>
     ${setRow()}${H.units.length + O.homes.length > 1 ? `<button class="card tight row" style="width:100%;text-align:left;margin-top:12px" data-act="switch"><span class="ico">${I('home2')}</span><div class="grow"><div class="t1">Switch home</div><div class="t2">${H.units.length + O.homes.length} homes</div></div>${I('chev', 18, 2)}</button>` : ''}
@@ -1979,12 +1991,12 @@ function suInit() {
 }
 const suEdit = () => !SU.sent && !!mySetup();
 /* when one thing is being changed, only that question shows */
-const SPART = { adults: ['home', 'Who lives with you?'], pets: ['home', 'Your pets'], car: ['home', 'Your car'], enter: ['care', 'When something needs fixing'], pay: ['care', 'How you pay rent'], ins: ['care', 'Renter’s insurance'] };
+const SPART = { name: ['you', 'Your name'], phone: ['you', 'Your phone'], adults: ['home', 'Who lives with you?'], pets: ['home', 'Your pets'], car: ['home', 'Your car'], enter: ['care', 'When something needs fixing'], pay: ['care', 'How you pay rent'], ins: ['care', 'Renter’s insurance'] };
 const suSteps = () => [...(SU.lang ? ['lang'] : []), 'you', 'em', 'home', 'care', 'check'];
 const suSave = () => { if (!DEMO && SU.d && !suEdit()) store.set(suKey(), SU.d); };
 const suPh = v => !String(v || '').trim() || String(v).replace(/\D/g, '').length >= 10;
 function vSetup(arg) {
-  suInit(); const S = suSteps(), PT = suEdit() ? SPART[arg] : null, k = PT ? PT[0] : S.includes(arg) ? arg : S[0], n = S.indexOf(k), d = SU.d, ll = LL(), LLC = ll[0].toUpperCase() + ll.slice(1), s = U(), ed0 = suEdit();
+  suInit(); const S = suSteps(), PT = suEdit() || arg === 'name' ? SPART[arg] : null, k = PT ? PT[0] : S.includes(arg) ? arg : S[0], n = S.indexOf(k), d = SU.d, ll = LL(), LLC = ll[0].toUpperCase() + ll.slice(1), s = U(), ed0 = suEdit() || !!PT;
   if (SU.sent) return `<div class="page su"><div class="su-ok"><span class="su-ck">${I('check', 40, 3)}</span><h1 class="h1">${esc(first(d.name))}, you’re all set</h1><p class="mut">${esc(LLC)} has your details. You can change them any time in My home.</p></div>
     <a class="btn pri full" style="height:54px;margin-top:22px" href="#home">Go to my home</a><div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">
     ${H.install ? `<button data-act="install"><span class="ico g">${I('down', 20)}</span><div class="grow"><div class="t1">Add to home screen</div><div class="t2">Open your home like an app</div></div>${I('chev', 16, 2)}</button>` : ''}
@@ -1994,7 +2006,7 @@ function vSetup(arg) {
   const c = (key, label, L, o = {}) => `<div class="field" role="group" aria-label="${label}"><span class="lab">${label}</span><div class="chips">${L.map(([v, t]) => `<button type="button" class="chip xl" aria-pressed="${d[key] === v}" data-act="suPick" data-k="${key}" data-v="${v}">${t}</button>`).join('')}</div>${o.n ? `<div class="note" style="margin-top:8px">${o.n}</div>` : ''}</div>`;
   const tel = 'type="tel" inputmode="tel" autocomplete="'; let t = '', sub = '', b = '';
   if (k === 'lang') { t = 'What language do you prefer?'; sub = 'You can change it any time in Settings.'; b = langList(); }
-  if (k === 'you') { t = 'How can ' + esc(ll) + ' reach you?'; sub = ed0 ? 'We’ll let ' + esc(ll) + ' know.' : s.mine && (s.mine.phone || s.mine.pay) ? esc(LLC) + ' already filled in some of this. Fix anything that’s wrong.' : 'About 2 minutes. You can skip anything you like.'; b = f('name', 'Your name', { req: 1, a: 'autocomplete="name"', p: 'First and last name' }) + f('phone', 'Your phone', { a: tel + 'tel"', p: '(217) 555-0142' }) + c('reach', 'Best way to reach you', SREACH); }
+  if (k === 'you') { t = 'How can ' + esc(ll) + ' reach you?'; sub = ed0 ? 'We’ll let ' + esc(ll) + ' know.' : s.mine && (s.mine.phone || s.mine.pay) ? esc(LLC) + ' already filled in some of this. Fix anything that’s wrong.' : 'About 2 minutes. You can skip anything you like.'; const Q_ = { name: f('name', 'Your name', { req: 1, a: 'autocomplete="name"', p: 'First and last name' }), phone: f('phone', 'Your phone', { a: tel + 'tel"', p: '(217) 555-0142' }) + c('reach', 'Best way to reach you', SREACH) }; b = PT ? Q_[arg] : Q_.name + Q_.phone; }
   if (k === 'em') { t = 'Who should ' + esc(ll) + ' call in an emergency?'; sub = 'Only if something happens at your home and nobody can reach you.'; b = f('emName', 'Their name', { p: 'Maria Lopez', a: 'autocomplete="off"' }) + f('emPhone', 'Their phone', { a: tel + 'off"', p: '(217) 555-0142' }) + c('emRel', 'Who are they to you?', SREL); }
   if (k === 'home') { t = 'Who and what is at home?'; sub = 'So ' + esc(ll) + ' knows who has a key and which car is yours.'; const Q_ = { adults: f('adults', 'Other adults who live with you', { p: 'Names, 18 and older', max: 160, n: (s.co || []).length ? 'Already on file: <span data-nt>' + esc(s.co.join(', ')) + '</span>' : '' }),
     pets: c('petK', 'Pets', SPET, { n: 'Service and assistance animals aren’t pets. You don’t need to list them here.' }) + (d.petK && d.petK !== 'none' ? f('pets', 'About your pets', { p: '1 cat, Luna', max: 120 }) : ''),
@@ -2007,21 +2019,21 @@ function vSetup(arg) {
     const mine = line('you', 'Your phone', [esc(d.phone || ''), d.reach ? tr(lbl(SREACH, d.reach)) : ''].filter(Boolean).join(' · ')) + line('em', 'Emergency contact', [esc(d.emName || ''), d.emRel ? tr(lbl(SREL, d.emRel)) : '', esc(d.emPhone || '')].filter(Boolean).join(' · ')) + line('home', 'Lives with you', esc(d.adults || '')) + line('home', 'Pets', d.petK ? [tr(lbl(SPET, d.petK)), d.petK === 'none' ? '' : esc(d.pets || '')].filter(Boolean).join(' · ') : '') + line('home', 'Car', d.car === 'yes' ? [d.carIs, d.plate].filter(Boolean).map(esc).join(' · ') || tr('Yes') : d.car ? tr('No') : '') + line('care', 'If something needs fixing and you’re out', d.enter ? tr(lbl(SENTER, d.enter)) : '') + line('care', 'Pays with', d.pay ? tr(lbl(SPAY, d.pay)) : '') + line('care', 'Renter’s insurance', d.insK ? [tr(d.insK === 'yes' ? 'Yes' : 'Not yet'), d.insK === 'yes' ? esc(d.insBy || '') : ''].filter(Boolean).join(' · ') : '');
     b = `<div class="card" style="padding:4px 16px;margin-top:14px">${has}</div><div class="chips" style="margin-top:12px">${[['yes', 'Looks right'], ['no', 'Something’s off']].map(([v, l]) => `<button type="button" class="chip xl" aria-pressed="${d.ok === v}" data-act="suPick" data-k="ok" data-v="${v}">${l}</button>`).join('')}</div>${d.ok === 'no' ? f('note', 'What’s off?', { req: 1, area: 1, max: 500, p: 'Like “My lease ends in June”' }) : ''}
       <div class="eyebrow" style="margin-top:22px">What you’re sending</div>${mine ? `<div class="card" style="padding:2px 16px">${mine}</div>` : '<div class="note">Just your name for now. You can add more later.</div>'}<div class="note" style="margin-top:12px">${I('lock', 14)} Only ${esc(ll)} gets this. Your neighbors don’t see it.</div>`; }
-  const last = k === 'check', ed = suEdit(); if (PT) { t = PT[1]; sub = 'We’ll let ' + esc(ll) + ' know.'; }
+  const last = k === 'check', ed = suEdit() || !!PT; if (PT) { t = PT[1]; sub = arg === 'name' ? esc(LLC) + ' sees it. Neighbors only see your first name on your posts.' : 'We’ll let ' + esc(ll) + ' know.'; }
   return `<div class="page su"><div class="su-top">${ed ? `<a class="back" href="#details">${I('chevL', 20, 2.2)}My details</a>` : n ? `<button class="back" type="button" data-act="suBack">${I('chevL', 20, 2.2)}Back</button>` : '<span></span>'}${ed ? '<span></span>' : '<button class="btn link" type="button" data-act="suLater">Finish later</button>'}</div>
     <div class="status"${ed ? ' hidden' : ''} role="progressbar" aria-valuemin="1" aria-valuemax="${S.length}" aria-valuenow="${n + 1}" aria-label="Set-up">${S.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>
-    <h1 class="h1 su-h">${t}</h1><p class="mut su-s">${sub}</p><form id="suF" data-k="${k}">${b}<div class="err" id="suErr" role="alert">${esc(SU.err)}</div>${k === 'lang' ? '' : `<div class="su-go"><button class="btn pri full" type="submit" style="height:54px">${ed ? 'Save and send to ' + esc(ll) : last ? `${I('send', 17, 2)} Send to ${esc(ll)}` : 'Continue'}</button></div>`}</form></div>`;
+    <h1 class="h1 su-h">${t}</h1><p class="mut su-s">${sub}</p><form id="suF" data-k="${k}" data-p="${PT ? arg : ''}">${b}<div class="err" id="suErr" role="alert">${esc(SU.err)}</div>${k === 'lang' ? '' : `<div class="su-go"><button class="btn pri full" type="submit" style="height:54px">${ed ? (suEdit() ? 'Save and send to ' + esc(ll) : 'Save') : last ? `${I('send', 17, 2)} Send to ${esc(ll)}` : 'Continue'}</button></div>`}</form></div>`;
 }
-/* the card on Home until it's done, and the row in My home */
+/* the card on Home until it's done */
 function setupCard() {
   if (VIEW || (DEMO && !SETDEMO) || OWN() || !H.unit || H.closed || mySetup() || store.get('setup-hide-' + H.unit.id, 0)) return '';
   return `<div class="card kg" style="margin-top:12px"><div class="row"><span class="ico g">${I('user')}</span><div class="grow"><div class="t1">Finish setting up</div><div class="t2">Tell ${esc(LL())} how to reach you. About 2 minutes.</div></div></div><div class="btns c2" style="margin-top:12px"><a class="btn pri sm" href="#setup">${store.get(suKey(), null) ? 'Keep going' : 'Start'}</a><button class="btn sm" data-act="suHide">Not now</button></div></div>`;
 }
-function setupRow() {
-  if (VIEW) return ''; const m = mySetup();
-  return `<a class="card tight row" href="${m ? '#details' : '#setup'}" style="margin-top:12px"><span class="ico g">${I('user')}</span><div class="grow"><div class="t1">My details</div><div class="t2">${m ? 'Sent ' + fDay(String(m.created_at).slice(0, 10)) + (m.status === 'done' ? ' · saved by ' + esc(LL()) : '') : 'Phone, car, pets, emergency contact and more'}</div></div>${I('chev', 18, 2)}</a>`;
-}
 async function suSend(btn, only) {
+  if (only && !mySetup()) {   // only the name, before set-up is finished
+    const v = String(SU.d.name || '').trim().slice(0, 60); busy(btn, true, 'Saving…');
+    try { if (v !== myName()) await api.rename(v); const me = H.mates.find(x => x.user_id === H.user.id); if (me) me.name = v; suSave(); toast(I('check', 18) + ' Saved'); go('#details'); } catch (e) { busy(btn, false); fail(e, $('#suErr')); } return;
+  }
   const d = { ...SU.d }, out = { setup: 1, lang: LG.cur }, old = only && mySetup();
   if (!d.petK || d.petK === 'none') delete d.pets; if (d.car !== 'yes') { delete d.carIs; delete d.plate; } if (d.insK !== 'yes') { delete d.insBy; delete d.insEnd; } if (d.ok !== 'no') delete d.note;
   ['name', 'phone', 'reach', 'emName', 'emRel', 'emPhone', 'adults', 'petK', 'pets', 'car', 'carIs', 'plate', 'enter', 'text', 'pay', 'payName', 'insK', 'insBy', 'insEnd', 'ok', 'note'].forEach(k => { const v = String(d[k] || '').trim(); if (v) out[k] = v; });
@@ -2069,7 +2081,22 @@ function vNotice(id) {
     <div class="btns" style="margin-top:16px">${nw ? '' : ok ? `<div class="pill e" style="justify-self:start">${I('check', 13, 3)} You read this</div>` : `<button class="btn pri" style="height:52px" data-act="noteRead" data-id="${esc(i.id)}">I’ve read this</button>`}<div class="btns c2"><a class="btn" href="#messages">${I('chat', 17)} Message</a><button class="btn" data-act="notePdf" data-id="${esc(i.id)}">${I('down', 17)} Save a copy</button></div></div>
     <p class="note" style="margin-top:14px">Reading it doesn’t mean you agree to it. What a landlord can change, and how much notice you get, depends on your lease, state and city. For free local help, call 211.</p></div>`;
 }
+/* the "stop these emails" link in an email. A button, because mail apps open links by themselves. */
+const MAILOFF = !DEMO && !VIEW && Q.get('mail') === 'off' && UID.test(Q.get('t') || '') ? Q.get('t') : '', MO = { on: null };
+function vMailOff() {
+  const off = MO.on === false;
+  return `<div class="page su"><div class="su-ok" style="padding-top:70px"><span class="su-ck" style="${off ? '' : 'background:var(--card);color:var(--gold)'}">${I(off ? 'check' : 'mail', 40, off ? 3 : 1.8)}</span><h1 class="h1">${off ? 'Emails are off' : MO.on ? 'Emails are on' : 'Stop these emails?'}</h1><p class="mut">${off ? 'You’ll still see every notice when you open Larenta.' : MO.on ? 'We’ll email you when your landlord sends a notice.' : 'We only email you when your landlord sends a notice, like a change to your rent.'}</p></div>
+    <div class="err" id="moErr" role="alert"></div><button class="btn ${off ? '' : 'pri '}full" style="height:54px;margin-top:22px" data-act="mailOff" data-v="${off ? 1 : 0}">${off ? 'Turn them back on' : MO.on ? 'Turn them off' : 'Stop the emails'}</button><a class="btn link" style="display:block;text-align:center;margin-top:14px" href="${location.pathname}">Open Larenta</a></div>`;
+}
 const NACT = {};
+Object.assign(NACT, {
+  async mailOff(el) {
+    const on = el.dataset.v === '1'; busy(el, true, 'Saving…');
+    try { const r = await fetch(SB_URL + '/functions/v1/hub-notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify({ code: MAILOFF, on }) }); if (!r.ok) throw new Error(r.status); MO.on = on; $('#app').innerHTML = vMailOff(); }
+    catch (e) { busy(el, false); $('#moErr').textContent = 'That didn’t work. You can also turn emails off in Settings.'; }
+  },
+  async mailSet(el) { const on = el.dataset.v === '1'; if (!H.mail || H.mail.notices === on) return; try { await mailSave({ notices: on }); $$('[data-act=mailSet]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === '1') === on))); toast(on ? 'We’ll email you about notices' : 'Emails are off'); } catch (e) { fail(e); } },
+});
 Object.assign(NACT, {
   noteOk(el) { const L = store.get('notes-ok', []) || []; if (!L.includes(el.dataset.id)) store.set('notes-ok', L.concat(el.dataset.id).slice(-60)); if (el.tagName !== 'A') go('#home'); else go(el.getAttribute('href')); },
   async noteRead(el) { busy(el, true); try { await api.addItem('message', { text: 'I read your notice about the rent.', ack: el.dataset.id }); toast(I('check', 18) + ' ' + esc(cap1(LL())) + ' can see you read it'); render(true); } catch (e) { busy(el, false); fail(e); } },
@@ -2081,15 +2108,19 @@ Object.assign(NACT, {
 
 /* ============ my details: change one thing at a time ============ */
 const telF = v => { const x = String(v || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return x.length === 10 ? `(${x.slice(0, 3)}) ${x.slice(3, 6)}-${x.slice(6)}` : v; };
+/* one page for everything about you: photo, name, sign-in email, then what only the landlord gets */
 function vDetails() {
-  const m = mySetup(); if (!m) { setTimeout(() => go('#setup'), 0); return vLoading(); }
-  if (SU.sent) { SU.sent = false; } SU.d = null; suInit(); const d = SU.d, ll = LL(), tr = x => esc(LG.T(x)), nm = x => `<bdi data-nt>${esc(x)}</bdi>`, J = a => a.filter(Boolean).join(' · ');
+  const m = mySetup(), ll = LL(), tr = x => esc(LG.T(x)), nm = x => `<bdi data-nt>${esc(x)}</bdi>`, J = a => a.filter(Boolean).join(' · '); if (m) { SU.sent = false; SU.d = null; } suInit(); const d = SU.d, me = meRow(), url = myPhoto();
   const row = (g, ic, t, v) => `<a href="#setup/${g}"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I(ic, 19)}</span><div class="grow"><div class="t2" style="margin:0">${t}</div><div class="t1" style="font-weight:600">${v || '<span style="color:var(--dim)">Not added yet</span>'}</div></div><span style="color:var(--gold);font-weight:650;font-size:14px">${v ? 'Change' : 'Add'}</span></a>`;
-  return `<div class="page">${back('#me', 'My home')}${ph('My details', 'Only ' + esc(ll) + ' gets this')}<div class="card" style="margin-top:12px;padding:2px 16px"><div class="list">
-    ${row('you', 'phone', 'Your phone', J([d.phone && nm(telF(d.phone)), d.reach && tr(lbl(SREACH, d.reach))]))}${row('em', 'heart', 'Emergency contact', J([d.emName && nm(d.emName), d.emPhone && nm(telF(d.emPhone))]))}
+  return `<div class="page">${back('#me', 'My home')}${ph('My details')}<div class="card kg lift" style="margin-top:12px;padding:2px 16px"><div class="list">
+    <button data-act="photo"><span style="display:flex">${avatar(myName(), url, 44)}</span><div class="grow"><div class="t2" style="margin:0">Your photo</div><div class="t1" style="font-weight:600">${url ? (me.show_photo === false ? 'Hidden from others' : 'Neighbors can see it') : '<span style="color:var(--dim)">Not added yet</span>'}</div></div><span style="color:var(--gold);font-weight:650;font-size:14px">${url ? 'Change' : 'Add'}</span></button>
+    ${row('name', 'user', 'Your name', nm(myName()))}${H.user && H.user.email ? `<div class="li"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('mail', 19)}</span><div class="grow"><div class="t2" style="margin:0">Your sign-in email</div><div class="t1" style="font-weight:600;overflow-wrap:anywhere">${nm(H.user.email)}</div></div></div>` : ''}</div></div>
+    ${m ? `<div class="eyebrow">Only ${esc(ll)} gets these</div><div class="card" style="padding:2px 16px"><div class="list">
+    ${row('phone', 'phone', 'Your phone', J([d.phone && nm(telF(d.phone)), d.reach && tr(lbl(SREACH, d.reach))]))}${row('em', 'heart', 'Emergency contact', J([d.emName && nm(d.emName), d.emPhone && nm(telF(d.emPhone))]))}
     ${row('car', 'car', 'Car', d.car === 'yes' ? J([d.carIs && nm(d.carIs), d.plate && nm(d.plate)]) || tr('Yes') : d.car ? tr('No') : '')}${row('pets', 'paw', 'Pets', d.petK ? J([tr(lbl(SPET, d.petK)), d.petK !== 'none' && d.pets && nm(d.pets)]) : '')}${row('adults', 'users', 'Lives with you', d.adults && nm(d.adults))}
     ${row('enter', 'wrench', 'If something needs fixing and you’re out', d.enter && tr(lbl(SENTER, d.enter)))}${row('ins', 'shield', 'Renter’s insurance', d.insK ? J([tr(d.insK === 'yes' ? 'Yes' : 'Not yet'), d.insK === 'yes' && d.insBy && nm(d.insBy), d.insK === 'yes' && d.insEnd && fDayY(d.insEnd)]) : '')}${row('pay', 'rent', 'Pays with', d.pay && tr(lbl(SPAY, d.pay)))}</div></div>
-    <p class="note" style="margin-top:12px">${m.status === 'done' ? esc(cap1(ll)) + ' saved your last update.' : 'Sent ' + fDay(String(m.created_at).slice(0, 10)) + '. ' + esc(cap1(ll)) + ' hasn’t saved it yet.'}</p>
+    <p class="note" style="margin-top:12px">${m.status === 'done' ? esc(cap1(ll)) + ' saved your last update.' : '<span>Sent ' + fDay(String(m.created_at).slice(0, 10)) + '</span> · <span>' + esc(cap1(ll)) + ' hasn’t saved it yet.</span>'}</p>`
+    : `<div class="card kg" style="margin-top:12px"><div class="row"><span class="ico g">${I('phone')}</span><div class="grow"><div class="t1">Finish setting up</div><div class="t2">Add your phone, emergency contact, car and pets. About 2 minutes.</div></div></div><a class="btn pri full" style="margin-top:14px" href="#setup">${store.get(suKey(), null) ? 'Keep going' : 'Start'}</a></div>`}
     <div class="eyebrow">From ${esc(ll)}</div><div class="card flat"><div class="t2" style="margin:0">Your rent, lease dates, deposit, keys, mailbox and parking spot come from ${esc(ll)}. Something wrong there?</div><button class="btn full" style="margin-top:12px" data-act="contact">Tell ${esc(ll)}</button></div></div>`;
 }
 
@@ -2325,7 +2356,7 @@ function afterRender(k) {
 addEventListener('hashchange', () => { closeSheet(); if (SU.sent && !/^#setup/.test(location.hash)) { SU.sent = false; SU.d = null; } if (RT.sent && location.hash !== '#rate') { RT.sent = false; RT.d = { home: 0, care: 0, good: [], better: [], note: '', anon: null }; } if (location.hash !== '#paid') { H.paidPre = null; H.paidShot = null; } if (location.hash !== '#lease') { H.renewEdit = false; H.renewPick = ''; } render(); });
 
 /* ============ view only: look around, send nothing ============ */
-const LOOK = new Set(['close', 'view', 'bill', 'repair', 'look', 'setLook', 'code', 'copy', 'pay', 'pdf', 'mail', 'paidFromSheet', 'chipPick', 'renew', 'renewPick', 'renewEdit', 'rpPick', 'rpUrgent', 'contact', 'plan', 'npost', 'rename', 'photo']);
+const LOOK = new Set(['close', 'view', 'bill', 'repair', 'look', 'setLook', 'code', 'copy', 'pay', 'pdf', 'mail', 'paidFromSheet', 'chipPick', 'renew', 'renewPick', 'renewEdit', 'rpPick', 'rpUrgent', 'contact', 'plan', 'npost', 'photo']);
 if (VIEW) {
   const stop = (e, say) => { e.preventDefault(); e.stopImmediatePropagation(); if (say) viewOnly(); };
   addEventListener('click', e => {
@@ -2379,22 +2410,22 @@ const ACT = {
   suPick(el) { const k = el.dataset.k, v = el.dataset.v; SU.d[k] = SU.d[k] === v ? '' : v; SU.err = ''; suSave(); render(true); const b = $(`.su [data-k="${k}"][data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); },
   suGo(el) { go('#setup/' + el.dataset.v); },
   suBack() { const S = suSteps(), n = S.indexOf($('#suF').dataset.k); SU.err = ''; go('#setup/' + S[Math.max(0, n - 1)]); },
-  suNext() { const S = suSteps(), k = $('#suF').dataset.k, n = S.indexOf(k), d = SU.d, bad = k === 'you' && !String(d.name || '').trim() ? ['Type your name first.', 'name'] : k === 'you' && !suPh(d.phone) ? ['That phone number looks short. Include the area code.', 'phone'] : k === 'em' && !suPh(d.emPhone) ? ['That phone number looks short. Include the area code.', 'emPhone'] : k === 'check' && d.ok === 'no' && !String(d.note || '').trim() ? ['Tell them what’s off, or tap Looks right.', 'note'] : null;
+  suNext() { const S = suSteps(), k = $('#suF').dataset.k, pt = $('#suF').dataset.p, n = S.indexOf(k), d = SU.d, bad = k === 'you' && !String(d.name || '').trim() ? ['Type your name first.', 'name'] : k === 'you' && pt !== 'name' && !suPh(d.phone) ? ['That phone number looks short. Include the area code.', 'phone'] : k === 'em' && !suPh(d.emPhone) ? ['That phone number looks short. Include the area code.', 'emPhone'] : k === 'check' && d.ok === 'no' && !String(d.note || '').trim() ? ['Tell them what’s off, or tap Looks right.', 'note'] : null;
     if (bad) { $('#suErr').textContent = bad[0]; const i = $('#su-' + bad[1]); if (i) i.focus(); return; }
-    if (suEdit()) return suSend($('#suF [type=submit]'), k); if (k === 'check') return suSend($('#suF [type=submit]')); go('#setup/' + S[n + 1]); },
+    if (suEdit() || pt === 'name') return suSend($('#suF [type=submit]'), k); if (k === 'check') return suSend($('#suF [type=submit]')); go('#setup/' + S[n + 1]); },
   suLater() { suSave(); toast('Saved. You can finish any time from Home.'); go('#home'); },
   suHide() { store.set('setup-hide-' + H.unit.id, 1); render(true); toast('It’s in My home whenever you want it.'); },
   settings() {
     const row = (act, ic, t, s2, c = '') => `<button data-act="${act}"><span class="ico ${c}" style="width:38px;height:38px;border-radius:12px">${I(ic, 19)}</span><div class="grow"><div class="t1">${t}</div>${s2 ? `<div class="t2">${s2}</div>` : ''}</div>${I('chev', 16, 2)}</button>`, z = store.get('text', 1);
     sheet(`<h2>Settings</h2>${LG.list.length > 1 ? `<div class="eyebrow">Language</div><div class="chips" data-nt>${LG.opts().map(([k, n]) => `<button class="chip" aria-pressed="${k === LG.cur}" data-act="lang" data-v="${k}" lang="${k}">${n}</button>`).join('')}</div>` : ''}
       <div class="eyebrow">Text size</div><div class="seg">${[[1, 'Normal'], [1.12, 'Large'], [1.25, 'Extra large']].map(([v, l]) => `<button type="button" aria-pressed="${v === z}" data-act="textSize" data-v="${v}">${l}</button>`).join('')}</div>
-      <div class="eyebrow">App look</div>${lookPicker()}<div class="note">Auto follows the weather at your home.</div>
-      <div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">${OWN() || H.none || !H.unit || H.closed ? '' : row('photo', 'camera', 'Profile photo', 'Add, change or hide it', 'g')}${H.install ? row('install', 'down', 'Add to home screen', 'Open your home like an app', 'g') : ''}
+      <div class="eyebrow">App look</div>${lookPicker()}<div class="note">Auto follows the weather at your home.</div>${H.mail && !OWN() && H.unit && !H.closed ? `<div class="eyebrow">Email me when there’s a notice</div><div class="seg">${[[1, 'On'], [0, 'Off']].map(([v, l]) => `<button type="button" aria-pressed="${!!v === H.mail.notices}" data-act="mailSet" data-v="${v}">${l}</button>`).join('')}</div><div class="note">When ${esc(LL())} sends one, we email ${`<bdi data-nt>${esc(H.user.email || '')}</bdi>`}. The email never says what’s in it.</div>` : ''}
+      <div class="card" style="margin-top:16px;padding:2px 16px"><div class="list">${OWN() || H.none || !H.unit || H.closed ? '' : `<a href="#details"><span class="ico g" style="width:38px;height:38px;border-radius:12px">${I('user', 19)}</span><div class="grow"><div class="t1">My details</div><div class="t2">Name, photo, phone, car, pets and more</div></div>${I('chev', 16, 2)}</a>`}${H.install ? row('install', 'down', 'Add to home screen', 'Open your home like an app', 'g') : ''}
         <a href="mailto:support@getlarenta.com"><span class="ico s" style="width:38px;height:38px;border-radius:12px">${I('mail', 19)}</span><div class="grow"><div class="t1">Get help</div><div class="t2" data-nt>support@getlarenta.com</div></div>${I('chev', 16, 2)}</a>
         ${DEMO ? `<a href="${OWN() ? '?own' : '?'}"><span class="ico" style="width:38px;height:38px;border-radius:12px">${I('logout', 19)}</span><div class="grow"><div class="t1">Leave the demo</div></div>${I('chev', 16, 2)}</a>` : row('signout', 'logout', 'Sign out', esc(H.user && H.user.email || '')) + row('signoutall', 'shield', 'Sign out everywhere', 'Lost a phone? This ends every device.', 'a')}</div></div>${DEMO || VIEW ? '' : `<button class="btn link" style="display:block;margin:14px auto 0;min-height:44px;color:var(--dim);font-size:14px" data-act="delAsk">Delete my account</button>`}
       <p class="note" style="text-align:center;margin-top:16px"><a href="/privacy" style="text-decoration:underline">Privacy</a> · <a href="/terms" style="text-decoration:underline">Terms</a></p>`);
   },
-  async lang(el) { const v = el.dataset.v; if (v === LG.cur) return; el.style.opacity = .6; if (await LG.set(v)) { render(true); ACT.settings(); } else { el.style.opacity = ''; toast('Couldn’t load that language. Check your connection and try again.'); } },
+  async lang(el) { const v = el.dataset.v; if (v === LG.cur) return; el.style.opacity = .6; if (await LG.set(v)) { if (H.mail) mailSave({}).catch(() => {}); render(true); ACT.settings(); } else { el.style.opacity = ''; toast('Couldn’t load that language. Check your connection and try again.'); } },
   textSize(el) { store.set('text', +el.dataset.v); textZoom(); $$('[data-act="textSize"]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); },
   look() {
     const w = H.wx;
@@ -2452,10 +2483,6 @@ const ACT = {
     const f = ($('#ctF [aria-pressed="true"]') || {}).dataset?.v || 'Other', v = $('#ctV').value.trim(); if (!v) { $('#ctErr').textContent = 'Type the new info first.'; return; }
     busy(el, true); try { await api.addItem('contact', { field: f, value: v }); closeSheet(); toast(I('check', 18) + ' Sent. Thanks for keeping it current.'); render(true); } catch (e) { busy(el, false); fail(e, $('#ctErr')); }
   },
-  rename() {
-    sheet(`<h2>Your name</h2><div class="field"><input class="in" id="rnV" value="${esc(myName())}" autocomplete="name"></div><button class="btn pri full" style="height:52px;margin-top:14px" data-act="renameSave">Save</button>`);
-  },
-  async renameSave() { const v = $('#rnV').value.trim().slice(0, 60); if (!v) return; try { await api.rename(v); const m = H.mates.find(x => x.user_id === H.user.id); if (m) m.name = v; closeSheet(); render(true); } catch (e) { fail(e); } },
   npost() {
     sheet(`<h2>Post to neighbors</h2><div class="t2">Everyone at ${esc(P().street || 'your building')} and ${esc(LL())} can see this.</div><div class="field"><textarea class="in" id="npT" maxlength="600" placeholder="Found something, need a hand, want to say thanks…"></textarea></div>
       <div class="field"><label class="drop" id="npDrop">${I('camera', 22)} Add a photo <span class="dim">(optional)</span><input type="file" accept="image/*" id="npShot" hidden></label><div class="shots" id="npShots"></div></div>
@@ -2646,6 +2673,7 @@ async function boot2() {
   H.chat = store.get('chat-' + (H.unit && H.unit.id), []);
   if (!H.none) clearJoin();
   H.ready = true; render(true);
+  if (noteWait()) { const id = noteWait(); store.set('open-note', null); if (H.items.some(i => i.id === id)) go('#notice/' + id); else toast('That notice isn’t on this account. Sign in with the email it was sent to.'); }
   if (H.none) return;
   if (OWN()) { store.set('own-start', 0); oAfter(); return; }
   if (store.get('own-start', 0)) store.set('own-start', 0);
@@ -2679,7 +2707,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 
 LG.keep(() => { const u = U(), d = oD(), l = u.landlord || {}; return [u.tenant, first(u.tenant), ...(l.name === 'Your landlord' ? [] : [l.name, first(l.name)]), myName(), first(myName()), u.unit, u.street, u.city, u.address, u.mailbox, P().name, P().street, d.tenant, d.ll_name, d.street, d.unit, d.city, ...(u.co || []), ...H.mates.map(m => m.name), ...H.board.map(b => b.author_name)]; });
 async function boot() {
-  textZoom(); render(); await LG.start({ src: 'lang-tenant.js', list: ['en', 'es', 'zh', 'vi', 'tl'] }); render();
+  textZoom(); render(); await LG.start({ src: 'lang-tenant.js', list: ['en', 'es', 'zh', 'vi', 'tl'] }); if (MAILOFF) { H.ready = true; $('#app').innerHTML = vMailOff(); return; } render();
   if (VIEW) { await api.load(); H.ready = true; H.chat = []; render(); api.sign(allPaths()).then(() => render(true)).catch(() => {}); loadWeather().then(() => { applyTone(); rerender(); }).catch(() => {}); return; }
   if (DEMO) { if (Q.get('demo') === 'own') { oSeed(); oPick('dh1'); H.user = { id: 'demo-me', email: 'jordan@example.com' }; } else await api.load(); H.ready = true; H.chat = []; if (SETDEMO && !location.hash) location.hash = '#setup'; render(); loadWeather().then(() => { applyTone(); render(true); }); return; }
   if (!window.supabase) { H.ready = true; $('#app').innerHTML = `<div class="page"><div class="empty" style="padding-top:120px"><div class="t1">Couldn’t reach Larenta</div><div class="t2">Check your connection and try again.</div><button class="btn pri" style="margin-top:16px" data-again>Try again</button></div></div>`; return; }
