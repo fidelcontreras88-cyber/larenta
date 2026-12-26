@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jT9sNbcgXDjqyQTkNOWSyAyxaV7pwjYHh6gd3J71HUo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4wLMFYzxt788f06QIxgL+6x76FMVpag8B9zEVTDYLUY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -2818,7 +2818,16 @@ async function afterSignIn() {
   if (JOIN) { try { await api.join(JOIN, (H.auth && H.auth.name) || store.get('pending-name', '') || ''); clearJoin(); SU.auto = true; } catch (x) { H.joinErr = joinErr(x); } }
   H.ready = false; render(); await boot2();
 }
+/* A new renter account notes once which site or post sent it, so we know what's working. Only for accounts made in the last two days. */
+const noteSource = () => {
+  if (DEMO || VIEW || !H.user || !H.sb || store.get('src-done', '') === H.user.id || Date.now() - Date.parse(H.user.created_at || 0) > 1728e5) return;
+  let src = '';
+  try { src = sessionStorage.getItem('lr-src') || Q.get('utm_source') || ''; } catch (e) {}
+  src = src.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 30) || 'direct';
+  Promise.resolve(H.sb.from('hub_sources').insert({ src, how: JOIN ? 'invite' : 'own' })).then(r => { if (!r || !r.error || r.error.code === '23505') store.set('src-done', H.user.id); }).catch(() => {});
+};
 async function boot2() {
+  noteSource();
   try { await api.load(); } catch (e) { console.warn(e); H.ready = true; $('#app').innerHTML = `<div class="page"><div class="empty" style="padding-top:120px"><div class="ico c">${I('alert', 26)}</div><div class="t1">Couldn’t load your home</div><div class="t2">Check your connection and try again.</div><button class="btn pri" style="margin-top:16px" data-again>Try again</button></div></div>`; return; }
   H.chat = store.get('chat-' + (H.unit && H.unit.id), []);
   if (!H.none) clearJoin();
