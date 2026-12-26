@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A3PqEcA8YJ/+zWPh17GD5kN3OXF7r+07D8QmEj2g9os=' 'sha256-noZzXlJnKgwco7svCxiLCs/+vj90JAkMGpczR57HIiM=' 'sha256-d7Bx82djRA8xmJ1UxHJuzYmrjqHTU2JUygOpkvNoUOs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A3PqEcA8YJ/+zWPh17GD5kN3OXF7r+07D8QmEj2g9os=' 'sha256-noZzXlJnKgwco7svCxiLCs/+vj90JAkMGpczR57HIiM=' 'sha256-k4A8YIuyoczqfuxZsvnLMXHdYypINQwUwnl/05F68wM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta: The all-in-one app for self-managing landlords</title>
@@ -1397,6 +1397,7 @@ details.ed summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;a
   <div class="card plhero" id="plHeroCard" hidden><div id="plPic" hidden></div><div class="plhb" id="plHeroBody"></div></div>
   <div class="card" id="plFormCard"><div id="plForm"></div><div class="pllive" id="plLive" hidden aria-live="polite"></div></div>
   <div class="card out" id="plOutCard" hidden><div id="plOut"></div></div>
+  <div class="card" id="plAgent" hidden></div>
   <div class="card" id="plSaved" hidden></div>
   <div class="actions"><button class="btn" type="button" id="plReset">Start over</button></div>
 </section>
@@ -1795,6 +1796,7 @@ html.d3 .rbar{box-shadow:inset 0 2px 3px var(--ins)}
 #plHeroCard,#plLk{scroll-margin-top:84px}
 .pllive{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;margin:18px -6px -6px;padding:8px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.14);display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
 .pllive[hidden]{display:none}.pllive b{font-size:18px;font-variant-numeric:tabular-nums;background:none!important}
+.plcct{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:4px 0 0}.plcct b{font-size:24px;font-variant-numeric:tabular-nums}.plagn{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px}.plagr{border-top:1px solid var(--line);padding:12px 0;margin-top:8px}.plagk{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:15px}
 .pltip{border-top:1px solid var(--line);padding:10px 0 2px;margin-top:8px}.pltip b{display:block;font-size:15px}.pltip p{margin:4px 0 0;font-size:14.5px;line-height:1.45}
 #plOutCard .plmet{grid-template-columns:repeat(2,minmax(0,1fr))}
 #gInApp{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#e7f0fe;color:#123a7a;line-height:1.45}
@@ -6093,19 +6095,28 @@ $('#pkCopy').addEventListener('click',()=>copy($('#packet').innerText,'Packet co
 /* ---------- routing hooks ---------- */
 /* ---------- Play landlord (now includes the old Deal analyzer): try a rental before you buy, and save the deals you like ---------- */
 const pmt=(L,r,n)=>r?L*r/(1-Math.pow(1+r,-n)):L/n;
-const PL0={price:'',units:2,rentT:'',rentU:'',util:150,down:20,rateP:7.5,years:30,taxP:1.2,insP:0.5,repairs:8,vac:5,mgmt:0,closeP:3,rehab:0,land:20,grow:3,rentGrow:3,view:'T'};
+const PL0={price:'',units:2,rentT:'',rentU:'',util:150,down:20,rateP:7.5,years:30,taxP:1.2,insP:0.5,repairs:8,vac:5,mgmt:0,closeP:3,rehab:0,land:20,grow:3,rentGrow:3,view:'T',closeM:'items',st:'',cTitle:'',cLend:'',cInsp:'',cPrep:'',cAgent:'',cCredit:'',cFrom:''};
+/* Closing costs, line by line. State averages: title, settlement, recording and transfer taxes as a share of the price (LodeStar 2025 purchase data, published by Bankrate, Nov 2026). Lender fees: The Mortgage Reports, Nov 13 2026, $1,105 plus 0.37 points. A typed number always wins over an estimate. */
+const PL_CC={AL:.9,AK:.72,AZ:.73,AR:.87,CA:.75,CO:.5,CT:.87,DE:3.06,DC:2.24,FL:1.76,GA:1.25,HI:.65,ID:.64,IL:1.41,IN:.69,IA:.56,KS:.81,KY:.9,LA:1.17,ME:.86,MD:2.02,MA:.78,MI:1.09,MN:.83,MS:.96,MO:.58,MT:.67,NE:.71,NV:.81,NH:1.29,NJ:.87,NM:.82,NY:2.32,NC:.58,ND:.68,OH:1.06,OK:1.09,OR:.66,PA:2.33,RI:.67,SC:.68,SD:.39,TN:1.2,TX:.93,UT:.72,VT:2.34,VA:1.39,WA:.86,WV:1.16,WI:.78,WY:.65};
+const PL_CK=['cTitle','cLend','cInsp','cPrep','cAgent','cCredit'];
+const plStOf=a=>{const s=String(a||'').replace(/,?\s*(USA|United States)\s*$/i,''),m=[...s.matchAll(/[,\s]([A-Za-z]{2})[\s,]+\d{5}(?:-\d{4})?\s*$/g)].pop()||s.match(/,\s*([A-Za-z]{2})\s*$/),c=m?m[1].toUpperCase():'';return PL_CC[c]?c:''};
+const plSt=d=>PL_CC[d.st]?d.st:'';
+function plClose(d){const price=N(d.price),loan=price*(1-N(d.down)/100);if(d.closeM!=='items'){const t=price*N(d.closeP)/100;return{pct:1,total:t,basis:t}}
+  const est={cTitle:Math.round(price*(PL_CC[plSt(d)]||1.06)/100),cLend:loan>0?Math.round(1105+loan*.0037):0,cInsp:price?900:0,cPrep:Math.round(price*N(d.insP)/100+price*N(d.taxP)/400),cAgent:0,cCredit:0},own=k=>d[k]!==''&&d[k]!=null,v=k=>own(k)?N(d[k]):est[k];
+  const total=v('cTitle')+v('cLend')+v('cInsp')+v('cPrep')+v('cAgent')-v('cCredit');
+  return{est,v,own:PL_CK.filter(own).length,total:Math.max(0,total),basis:v('cTitle')+v('cInsp')+v('cAgent')-v('cCredit')}}
 let PLAY=Object.assign({},PL0),PLK={addr:'',used:'',step:'idle',err:'',res:null,tok:0,mkt:0,big:0,pic:'st',noSt:'',saved:-1},GKEY=null,plRaf=0;
 const plTaxRate=()=>{const st=S.profile.settings||{};return((+st.fedRate||22)+(stHasTax()?(+st.wiRate||0):0))/100};
 function playCalc(d,inc){const price=N(d.price),u=Math.max(1,Math.min(4,N(d.units)||1)),rentU=N(inc?d.rentU:d.rentT);if(!price||!rentU)return null;
   const gross=rentU*u*12,col=gross*(1-N(d.vac)/100),taxes=price*N(d.taxP)/100,ins=price*N(d.insP)/100,rep=gross*N(d.repairs)/100,mg=col*N(d.mgmt)/100,util=inc?N(d.util)*u*12:0;
   const loan=price*(1-N(d.down)/100),r=N(d.rateP)/1200,n=(N(d.years)||30)*12,pm=pmt(loan,r,n);let bal=loan,int=0;for(let i=0;i<12;i++){const ii=bal*r;int+=ii;bal-=pm-ii}
-  const prin=loan-bal,opex=taxes+ins+rep+mg+util,noi=col-opex,cfY=noi-pm*12,cash=price*N(d.down)/100+price*N(d.closeP)/100+N(d.rehab);
-  const basis=price*(1+N(d.closeP)/100)*(1-N(d.land)/100)+N(d.rehab),dep=basis/27.5*11.5/12,wo=int+opex+dep,taxable=col-wo,rate=plTaxRate(),taxSave=-taxable*rate,grow=price*N(d.grow)/100;
+  const prin=loan-bal,opex=taxes+ins+rep+mg+util,noi=col-opex,cfY=noi-pm*12,cash=price*N(d.down)/100+plClose(d).total+N(d.rehab);
+  const basis=(price+plClose(d).basis)*(1-N(d.land)/100)+N(d.rehab),dep=basis/27.5*11.5/12,wo=int+opex+dep,taxable=col-wo,rate=plTaxRate(),taxSave=-taxable*rate,grow=price*N(d.grow)/100;
   return{u,col,taxes,ins,rep,mg,util,opex,noi,pm,cfY,cash,loan,prin,dep,int,wo,taxable,taxSave,grow,rate,eq:prin+grow,total:cfY+prin+grow+taxSave,coc:cash?cfY/cash:0,cap:noi/price,dscr:pm?noi/(pm*12):0,gross,rent:rentU,price,inc:!!inc}}
 /* year by year: rent and costs grow with rent growth, value grows with value growth, the mortgage stays fixed */
 function playProj(d,inc,Y){const price=N(d.price),u=Math.max(1,Math.min(4,N(d.units)||1)),rent=N(inc?d.rentU:d.rentT);if(!price||!rent)return null;
   const g=N(d.grow)/100,rg=N(d.rentGrow)/100,loan=price*(1-N(d.down)/100),r=N(d.rateP)/1200,n=(N(d.years)||30)*12,pm=pmt(loan,r,n);
-  const basis=price*(1+N(d.closeP)/100)*(1-N(d.land)/100)+N(d.rehab),full=basis/27.5,rate=plTaxRate(),cash=price*N(d.down)/100+price*N(d.closeP)/100+N(d.rehab);
+  const basis=(price+plClose(d).basis)*(1-N(d.land)/100)+N(d.rehab),full=basis/27.5,rate=plTaxRate(),cash=price*N(d.down)/100+plClose(d).total+N(d.rehab);
   let bal=loan,dsum=0,cr=0,cc=0,ct=0;const rows=[{y:0,value:price,bal:loan,eq:price-loan,rent:0,cf:0,tax:0}];
   for(let y=1;y<=Y;y++){const f=Math.pow(1+rg,y-1),gross=rent*u*12*f,col=gross*(1-N(d.vac)/100),tx=price*N(d.taxP)/100*f,ins=price*N(d.insP)/100*f,rep=gross*N(d.repairs)/100,mg=col*N(d.mgmt)/100,ut=inc?N(d.util)*u*12*f:0;
     let int=0,paid=0;for(let i=0;i<12;i++){if(bal<=.005)break;const ii=bal*r,pp=Math.min(bal,pm-ii);int+=ii;bal-=pp;paid+=ii+pp}
@@ -6125,7 +6136,7 @@ const plSeen=u=>{const n=lkNorm(u);return!!n&&((PLK.res&&PLK.res.sources)||[]).s
 const plMkt=()=>{const m=plNum(plV('rentPerUnit')),lo=plNum(plV('rentLow')),hi=plNum(plV('rentHigh'));return m>=200?m:lo>=200&&hi>=lo?(lo+hi)/2:0};
 function plCount(){try{const j=JSON.parse(localStorage.getItem('lr-pl-lk')||'{}');return j.d===today()?+j.n||0:0}catch(e){return 0}}
 function plBump(){try{localStorage.setItem('lr-pl-lk',JSON.stringify({d:today(),n:plCount()+1}))}catch(e){}}
-function plApply(){const P=PLAY,price=[plNum(plV('value')),plNum(plV('listPrice')),plNum(plV('lastSalePrice'))].find(v=>v>=10000&&v<=2e7);if(price)P.price=Math.round(price);
+function plApply(){const P=PLAY;PL_CK.forEach(k=>{P[k]=''});P.cFrom='';P.closeM='items';P.st=plStOf(plV&&PLK.res&&PLK.res.matched)||plStOf(PLK.addr)||'';const price=[plNum(plV('value')),plNum(plV('listPrice')),plNum(plV('lastSalePrice'))].find(v=>v>=10000&&v<=2e7);if(price)P.price=Math.round(price);
   const u=Math.round(plNum(plV('units')));PLK.big=u>4?u:0;if(u>=1)P.units=Math.min(4,u);
   const rent=plMkt();if(rent>=200&&rent<=20000){P.rentT=Math.round(rent/5)*5;P.rentU=Math.round((rent+N(P.util))/25)*25}
   const tax=plNum(plV('propertyTax'));if(tax>0&&N(P.price)>0){const pct=tax/N(P.price)*100;if(pct>.05&&pct<6)P.taxP=Math.round(pct*100)/100}
@@ -6232,7 +6243,7 @@ function plMathHtml(X,J,P){const d=PLAY,T=playCalc(d,false),I=playCalc(d,true),c
   const head=cols.length>1?`<tr><td></td>${cols.map(c=>`<td class="small mut" style="text-align:right">${esc(c[0])}</td>`).join('')}</tr>`:'';
   return`<h3 style="margin:0 0 8px">The numbers</h3>${cmp}
    <div class="plmet">${J.met.map(x=>`<div><span class="small mut">${esc(x[0])}</span><b>${x[1]}</b></div>`).join('')}</div>
-   <p class="small mut" style="margin:10px 0 0">To buy it: <b>${m(N(d.price)*N(d.down)/100)}</b> down (${esc(String(N(d.down)))}%) + about <b>${m(N(d.price)*N(d.closeP)/100)}</b> closing${N(d.rehab)?` + <b>${m(N(d.rehab))}</b> rehab`:''} = <b>${m(X.cash)}</b> cash, and a <b>${m(X.loan)}</b> loan at ${esc(String(N(d.rateP)))}% (${m(X.pm)} a month).</p>
+   <p class="small mut" style="margin:10px 0 0">To buy it: <b>${m(N(d.price)*N(d.down)/100)}</b> down (${esc(String(N(d.down)))}%) + about <b>${m(plClose(d).total)}</b> closing${N(d.rehab)?` + <b>${m(N(d.rehab))}</b> rehab`:''} = <b>${m(X.cash)}</b> cash, and a <b>${m(X.loan)}</b> loan at ${esc(String(N(d.rateP)))}% (${m(X.pm)} a month).</p>
    ${J.tips.length?`<h3 style="margin:18px 0 0">Ideas to make it work</h3>${J.tips.slice(0,5).map(t=>`<div class="pltip"><b>${esc(t[0])}</b><p>${t[1]}</p></div>`).join('')}`:''}
    <details class="pldet"><summary>Month by month</summary>
    <table class="eqtab pltab">${head}
@@ -6280,14 +6291,47 @@ function plFormHtml(){const d=PLAY,R=PLK.res,inc=plInc(),rk=inc?'rentU':'rentT',
    ${inc?plSlider('util','Utilities you pay per unit',0,600,5,'$','A month. Ask the utility company for the real average.'):''}
    ${plSlider('down','Down payment',0,50,0.5,'%','Rental loans usually need 15 to 25% down.')}
    ${plSlider('rateP','Interest rate',2,12,0.125,'%',PLK.mkt?`Average today: ${esc(String(PLK.mkt))}%. Rentals usually run about half a point higher.`:'')}
-   <details class="ed" style="margin-top:10px"><summary>More settings</summary><div class="grid2">${f('taxP','Property tax (% of price a year)','1.2')}${f('insP','Insurance (% of price a year)','0.5')}${f('repairs','Repairs (% of rent)','8')}${f('vac','Empty units (% of rent)','5')}${f('mgmt','Property manager (% of rent)','0')}${f('closeP','Closing costs (% of price)','3')}${f('rehab','Rehab budget ($)','0')}${f('land','Land share (%)','20')}${f('grow','Value growth (% a year)','3')}${f('rentGrow','Rent growth (% a year)','3')}${f('years','Loan years','30')}</div></details>`}
+   <details class="ed" style="margin-top:10px"><summary>More settings</summary><div class="grid2">${f('taxP','Property tax (% of price a year)','1.2')}${f('insP','Insurance (% of price a year)','0.5')}${f('repairs','Repairs (% of rent)','8')}${f('vac','Empty units (% of rent)','5')}${f('mgmt','Property manager (% of rent)','0')}${f('rehab','Rehab budget ($)','0')}${f('land','Land share (%)','20')}${f('grow','Value growth (% a year)','3')}${f('rentGrow','Rent growth (% a year)','3')}${f('years','Loan years','30')}</div></details>
+   <div class="plcc">${plCloseHtml()}</div>`}
+/* ---- closing costs in the form, and the link an agent fills in ---- */
+const PL_CL={cTitle:['Title, settlement, recording and transfer tax','The state average. Your title company can quote the real one.'],cLend:['Lender fees and points','Rental loans often cost more than this average. Ask for a Loan Estimate.'],cInsp:['Inspection and appraisal','Our round figure for both.'],cPrep:['Insurance and property tax paid up front','One year of insurance and 3 months of property tax.'],cAgent:['Your agent’s fee, if you pay it','Often the seller covers it. Check your agreement with your agent.'],cCredit:['Seller credit','Money the seller gives you toward closing. It lowers your cost.']};
+function plCloseHtml(){const d=PLAY,c=plClose(d),it=!c.pct;
+  return`<h3 style="margin:22px 0 0">Closing costs</h3><div class="plcct"><b id="plCcTot"></b><span class="small mut" id="plCcTag"></span></div>
+   ${it?`<label for="plStSel">State</label><select id="plStSel"><option value="">U.S. average</option>${STS50().map(([k,n])=>`<option value="${k}"${plSt(d)===k?' selected':''}>${esc(n)}</option>`).join('')}</select>
+   <details class="ed" style="margin-top:10px"><summary>See and change each cost</summary>${PL_CK.map(k=>`<label for="pl-${k}">${PL_CL[k][0]}</label><input id="pl-${k}" data-pl="${k}" type="number" inputmode="decimal" min="0" value="${esc(d[k]??'')}"><div class="small mut">${PL_CL[k][1]}</div>`).join('')}<p class="small mut" style="margin:12px 0 0">Gray numbers are our estimates. Type over any of them. State averages are LodeStar’s 2025 figures, published by Bankrate. They include some costs a seller may pay.</p></details>`
+   :`<label for="pl-closeP">Closing costs (% of price)</label><input id="pl-closeP" data-pl="closeP" type="number" inputmode="decimal" value="${esc(d.closeP??'')}" placeholder="3">`}
+   <div class="actions" style="margin-top:12px"><button class="btn pri" type="button" id="plAskAg">Ask my agent for real numbers</button><button class="btn" type="button" id="plCcMode">${it?'Use one percentage':'Break it down'}</button></div><div id="plAgNew"></div>`}
+const STS50=()=>Object.keys(PL_CC).map(k=>[k,STN[k]||k]).sort((a,b)=>a[1].localeCompare(b[1]));
+function plCloseLive(){const t=document.getElementById('plCcTot'),g=document.getElementById('plCcTag');if(!t)return;const d=PLAY,c=plClose(d);t.textContent=N(d.price)?money(c.total):'—';
+  g.textContent=!N(d.price)?'Enter a price first.':c.pct?'One flat percentage.':d.cFrom?`Uses numbers from ${d.cFrom}.`:c.own?`${c.own} of 6 are your numbers. The rest are estimates.`:'An estimate until you get real quotes.';
+  if(!c.pct)PL_CK.forEach(k=>{const i=document.getElementById('pl-'+k);if(i)i.placeholder=String(c.est[k])})}
+const PLG={rows:null,busy:false,neu:''};
+const plAgUrl=c=>'https://getlarenta.com/agent?c='+c,plAgMsg=r=>`Can you check the numbers on ${(r.pub&&r.pub.address)||'this property'} for me? No account needed: ${plAgUrl(r.code)}`;
+async function plAgLoad(){if(window.__demo||PLG.busy||!window.__sb||typeof window.__sb.from!=='function')return;PLG.busy=true;try{const{data,error}=await window.__sb.from('agent_asks').select('code,created_at,expires_at,pub,deal,opened_at,answer,answered_at').order('created_at',{ascending:false}).limit(20);PLG.rows=error?[]:data||[]}catch(e){PLG.rows=[]}PLG.busy=false;plAgDraw()}
+async function plAgAsk(b){if(window.__demo){window.__demoNudge&&window.__demoNudge();return}const d=PLAY,inc=plInc(),addr=(PLK.used||PLK.addr||'').trim();if(!N(d.price)){toast('Enter a price first');return}if(!addr){toast('Type the address at the top first');return}
+  b.disabled=true;try{const pub={address:addr.slice(0,160),price:Math.round(N(d.price)),units:N(d.units)||1,rent:Math.round(N(inc?d.rentU:d.rentT))||'',utilities:inc?'included':'tenant'};const{data,error}=await window.__sb.rpc('larenta_agent_ask',{p_pub:pub,p_deal:d});if(error||!data)throw error||new Error('x');
+    PLG.neu=data;PLG.rows=[{code:data,created_at:new Date().toISOString(),pub,deal:Object.assign({},d)}].concat(PLG.rows||[]);plAgDraw()}
+  catch(e){toast(/too_many/.test((e&&e.message)||'')?'That’s 20 links today. Try again tomorrow.':'Couldn’t make the link. Check your connection and try again.')}if(b.isConnected)b.disabled=false}
+const plAgBtns=r=>`<div class="actions" style="margin-top:8px">${navigator.share?`<button class="btn pri sm" type="button" data-agsh="${r.code}">Send it</button>`:`<a class="btn pri sm" href="sms:?&body=${encodeURIComponent(plAgMsg(r))}">Text it</a>`}<button class="btn sm" type="button" data-agcp="${r.code}">Copy the link</button></div>`;
+function plAgDraw(){const n=document.getElementById('plAgNew'),nr=PLG.neu&&(PLG.rows||[]).find(r=>r.code===PLG.neu);if(n)n.innerHTML=nr?`<div class="plagn"><b>Your link is ready</b><p class="small mut" style="margin:4px 0 0">Your agent sees the address, price, units and rent. They don’t see your down payment or loan. The link works for 60 days.</p>${plAgBtns(nr)}</div>`:'';
+  const B=document.getElementById('plAgent');if(!B)return;const L=PLG.rows||[];B.hidden=!L.length;if(!L.length)return;const dt=v=>new Date(v).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  B.innerHTML=`<h3 style="margin:0 0 4px">From your agent</h3>${L.map(r=>{const a=r.answer,p=r.pub||{},tel=a&&String(a.phone||'').replace(/[^\d+]/g,''),ml=a&&/^[^\s@<>"']+@[^\s@<>"']+$/.test(a.email||'')?a.email:'',cc=a?['title','lend','insp','prep','agent'].reduce((t,k)=>t+N(a[k]),0)-N(a.credit):0,old=r.expires_at&&new Date(r.expires_at)<new Date();
+    const f=a?[['Offer they’d make',a.offer],['Rent per unit',a.rent],['Property tax a year',a.tax],['Insurance a year',a.ins],['Closing costs they gave',cc]].filter(x=>N(x[1])):[];
+    return`<div class="plagr"><b>${esc(p.address||'Property')}</b><div class="small mut">${a?`Answered ${esc(dt(r.answered_at))}${a.name?' by '+esc(a.name)+(a.company?', '+esc(a.company):''):''}`:old?'This link ended':r.opened_at?`Opened ${esc(dt(r.opened_at))}, no answer yet`:`Made ${esc(dt(r.created_at))}, not opened yet`}</div>${f.map(x=>`<div class="plagk"><span>${x[0]}</span><b>${esc(money(N(x[1])))}</b></div>`).join('')}${a&&a.note?`<p style="margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere">“${esc(a.note)}”</p>`:''}
+     ${a?`<div class="actions" style="margin-top:8px"><button class="btn pri sm" type="button" data-aguse="${r.code}">Use these numbers</button>${tel.length>=7?`<a class="btn sm" href="tel:${tel}">Call</a>`:''}${ml?`<a class="btn sm" href="mailto:${esc(ml)}">Email</a>`:''}<button class="btn sm" type="button" data-agdel="${r.code}">Delete</button></div>`:`${old?'':plAgBtns(r)}<div class="actions" style="margin-top:6px"><button class="btn sm" type="button" data-agdel="${r.code}">Delete</button></div>`}</div>`}).join('')}`}
+function plAgUse(c){const r=(PLG.rows||[]).find(x=>x.code===c);if(!r||!r.answer)return;const a=r.answer,p=r.pub||{},same=(PLK.used||PLK.addr||'').trim()===p.address,d=Object.assign({},PL0,r.deal||{}),has=k=>a[k]!=null;
+  if(N(a.offer))d.price=N(a.offer);if(N(a.rent))d[d.view==='I'?'rentU':'rentT']=N(a.rent);if(N(a.tax)&&N(d.price))d.taxP=Math.round(N(a.tax)/N(d.price)*1e6)/1e4;if(N(a.ins)&&N(d.price))d.insP=Math.round(N(a.ins)/N(d.price)*1e6)/1e4;
+  const M={title:'cTitle',lend:'cLend',insp:'cInsp',prep:'cPrep',agent:'cAgent',credit:'cCredit'};if(Object.keys(M).some(has)){d.closeM='items';Object.keys(M).forEach(k=>{if(has(k))d[M[k]]=N(a[k])})}d.cFrom=String(a.name||'your agent').slice(0,60);
+  PLAY=d;if(!same){PLK.res=null;PLK.big=0;PLK.mkt=0;PLK.err='';PLK.addr=PLK.used=p.address||'';PLK.saved=(S.profile.deals||[]).findIndex(x=>x.name===p.address)}
+  $('#plForm').innerHTML='';const b=document.getElementById('plLk');if(b)b.dataset.st='';renderPlay();toast('Your agent’s numbers are in');const h=document.getElementById('plHeroCard');if(h&&!h.hidden)h.scrollIntoView({block:'start',behavior:'smooth'})}
+
 
 /* ---- saved deals (old Deal analyzer deals open here too) ---- */
 function plFromOld(x){const price=N(x.price),rent=N(x.rent),util=N(x.util)+N(x.other),pc=(a,dg)=>price&&N(a)?Math.round(N(a)/price*Math.pow(10,dg+2))/Math.pow(10,dg):null;
-  const d=Object.assign({},PL0,{price:price||'',units:1,down:x.down!=null&&x.down!==''?N(x.down):20,rateP:N(x.rateP)||7.5,years:N(x.years)||30,vac:x.vac!=null&&x.vac!==''?N(x.vac):5,repairs:x.repairs!=null&&x.repairs!==''?N(x.repairs):8,mgmt:N(x.mgmt),rehab:N(x.rehab),land:x.land!=null&&x.land!==''?N(x.land):20});
+  const d=Object.assign({},PL0,{closeM:'pct',price:price||'',units:1,down:x.down!=null&&x.down!==''?N(x.down):20,rateP:N(x.rateP)||7.5,years:N(x.years)||30,vac:x.vac!=null&&x.vac!==''?N(x.vac):5,repairs:x.repairs!=null&&x.repairs!==''?N(x.repairs):8,mgmt:N(x.mgmt),rehab:N(x.rehab),land:x.land!=null&&x.land!==''?N(x.land):20});
   const cp=pc(x.closing,1),tp=pc(x.taxes,2),ip=pc(x.ins,2);if(cp!=null)d.closeP=cp;if(tp!=null)d.taxP=tp;if(ip!=null)d.insP=ip;
   if(util>0){d.view='I';d.util=util;d.rentU=rent||''}else{d.view='T';d.rentT=rent||''}return d}
-const plDealOf=x=>x&&x.v===2?Object.assign({},PL0,x.d):plFromOld(x||{});
+const plDealOf=x=>x&&x.v===2?Object.assign({},PL0,{closeM:'pct'},x.d):plFromOld(x||{});
 const plLooksAddr=s=>/\d/.test(s||'')&&/,/.test(s||'');
 function plSavedHtml(){const D=(S.profile.deals||[]);if(!D.length)return'';
   return`<h3 style="margin:0 0 4px">Saved deals</h3>${D.map((x,i)=>{const d=plDealOf(x),k=playCalc(d,d.view==='I'),dt=x.saved&&isD(x.saved)?new Date(x.saved+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
@@ -6301,21 +6345,22 @@ function plOpen(i){const x=(S.profile.deals||[])[i];if(!x)return;PLAY=plDealOf(x
   if(PLK.res){const u=Math.round(plNum(plV('units')));PLK.big=u>4?u:0}
   $('#plForm').innerHTML='';const b=document.getElementById('plLk');if(b)b.dataset.st='';renderPlay();const h=document.getElementById('plHeroCard');(h&&!h.hidden?h:document.getElementById('v-play')).scrollIntoView({block:'start'})}
 function plAsk(){const X=plCur();if(!X){toast('Enter a price and rent first');return}const d=PLAY,a=PLK.used||PLK.addr.trim()||'a rental',pc=v=>(v*100).toFixed(1)+'%';
-  const q=`I'm thinking about buying ${a}. Is it a good deal for me, and what should I check before I make an offer? Price ${money(N(d.price))}, ${X.u} unit${X.u>1?'s':''}, rent ${money(X.rent)} a unit (${X.inc?`utilities included; I'd pay about ${money(N(d.util))} a unit`:'tenant pays utilities'}), ${N(d.down)}% down at ${N(d.rateP)}% for ${N(d.years)||30} years, property tax ${N(d.taxP)}% a year, insurance ${N(d.insP)}%, repairs ${N(d.repairs)}% of rent, vacancy ${N(d.vac)}%${N(d.mgmt)?`, property manager ${N(d.mgmt)}%`:''}${N(d.rehab)?`, rehab budget ${money(N(d.rehab))}`:''}. Larenta's math: cash flow ${money(X.cfY/12)} a month, cash needed ${money(X.cash)}, cap rate ${pc(X.cap)}, cash-on-cash ${pc(X.coc)}, debt coverage ${X.dscr.toFixed(2)}, year-1 depreciation ${money(X.dep)}, year-1 tax ${X.taxSave>=0?'savings':'owed'} about ${money(Math.abs(X.taxSave))}.`;
+  const q=`I'm thinking about buying ${a}. Is it a good deal for me, and what should I check before I make an offer? Price ${money(N(d.price))}, ${X.u} unit${X.u>1?'s':''}, rent ${money(X.rent)} a unit (${X.inc?`utilities included; I'd pay about ${money(N(d.util))} a unit`:'tenant pays utilities'}), ${N(d.down)}% down at ${N(d.rateP)}% for ${N(d.years)||30} years, property tax ${N(d.taxP)}% a year, insurance ${N(d.insP)}%, repairs ${N(d.repairs)}% of rent, vacancy ${N(d.vac)}%${N(d.mgmt)?`, property manager ${N(d.mgmt)}%`:''}${N(d.rehab)?`, rehab budget ${money(N(d.rehab))}`:''}, closing costs about ${money(plClose(d).total)}${d.cFrom?' (some from my agent)':' (estimated)'}. Larenta's math: cash flow ${money(X.cfY/12)} a month, cash needed ${money(X.cash)}, cap rate ${pc(X.cap)}, cash-on-cash ${pc(X.coc)}, debt coverage ${X.dscr.toFixed(2)}, year-1 depreciation ${money(X.dep)}, year-1 tax ${X.taxSave>=0?'savings':'owed'} about ${money(Math.abs(X.taxSave))}.`;
   location.hash='advisor';$('#ask').value=q;askAdvisor()}
 
 /* ---- draw ---- */
 function plOutputs(){const X=plCur(),P=X?playProj(PLAY,X.inc,Math.max(10,Math.min(30,N(PLAY.years)||30))):null,J=X&&P?plJudge(X,P,PLAY):null;
-  const hc=$('#plHeroCard'),show=!!(X||PLK.used);hc.hidden=!show;if(show)plSet($('#plHeroBody'),plHeroHtml(X,J));plRenderPic();
+  plCloseLive();const hc=$('#plHeroCard'),show=!!(X||PLK.used);hc.hidden=!show;if(show)plSet($('#plHeroBody'),plHeroHtml(X,J));plRenderPic();
   const live=$('#plLive');if(J){live.hidden=false;live.innerHTML=`<span class="plpill plp-${J.cls}">${esc(J.title)}</span><b class="${J.cfm<0?'neg':'pos'}">${esc(plSign(J.cfm))}/mo</b>`}else{live.hidden=true;live.innerHTML=''}
   const o=$('#plOutCard');o.hidden=!J;if(J)plSet($('#plOut'),plMathHtml(X,J,P));
   const sv=$('#plSaved'),sh=plSavedHtml();sv.hidden=!sh;if(sh)sv.innerHTML=sh}
 function plQueue(){if(plRaf)return;plRaf=requestAnimationFrame(()=>{plRaf=0;plOutputs()})}
-function renderPlay(){ensure();plRenderLk();if(GKEY===null)plKey();
-  if(!$('#plForm').contains(document.activeElement))plSet($('#plForm'),plFormHtml());plOutputs()}
-$('#v-play').addEventListener('input',e=>{const t=e.target;if(t.id==='pl-addr'){PLK.addr=t.value;return}const k=t.dataset.pl;if(!k)return;PLAY[k]=t.value===''?'':+t.value;
+function renderPlay(){ensure();plRenderLk();if(GKEY===null)plKey();if(PLG.rows===null)plAgLoad();
+  if(!$('#plForm').contains(document.activeElement))plSet($('#plForm'),plFormHtml());plOutputs();plAgDraw()}
+$('#v-play').addEventListener('input',e=>{const t=e.target;if(t.id==='pl-addr'){PLK.addr=t.value;return}const k=t.dataset.pl;if(!k)return;PLAY[k]=t.value===''?'':+t.value;if(PL_CK.includes(k))PLAY.cFrom='';
   $$('#plForm [data-pl="'+k+'"]').forEach(x=>{if(x!==t&&x.value!==t.value&&t.value!=='')x.value=t.value;if(x.type==='range')x.style.setProperty('--p',((+x.value-+x.min)/(+x.max-+x.min)*100).toFixed(1)+'%')});plQueue()});
-$('#v-play').addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pl&&e.target.type==='range')e.target.blur()});
+$('#v-play').addEventListener('change',e=>{if(e.target.id==='plStSel'){PLAY.st=e.target.value;plOutputs();return}if(e.target.dataset&&e.target.dataset.pl&&e.target.type==='range')e.target.blur()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PLG.rows!==null&&location.hash==='#play')plAgLoad()});
 $('#v-play').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pl-addr'){e.preventDefault();const b=document.getElementById('sg-pl-addr');if(b)b.hidden=true;plLookup()}});
 $('#v-play').addEventListener('click',e=>{const u=e.target.closest('[data-plu]');if(u){PLAY.units=+u.dataset.plu;$('#plForm').innerHTML='';renderPlay();return}
   if(e.target.closest('#plGo')){plLookup();return}
@@ -6324,6 +6369,11 @@ $('#v-play').addEventListener('click',e=>{const u=e.target.closest('[data-plu]')
     if(I&&!N(d.rentU)&&N(d.rentT))d.rentU=Math.round((N(d.rentT)+N(d.util))/25)*25;if(!I&&!N(d.rentT)&&N(d.rentU))d.rentT=Math.max(0,Math.round((N(d.rentU)-N(d.util))/5)*5)||'';
     d.view=I?'I':'T';const y=scrollY;$('#plForm').innerHTML='';renderPlay();scrollTo(0,y);return}
   const pp=e.target.closest('[data-plpic]');if(pp){PLK.pic=pp.dataset.plpic;plRenderPic();return}
+  {const b=e.target.closest('#plAskAg');if(b){plAgAsk(b);return}}
+  if(e.target.closest('#plCcMode')){const y=scrollY;PLAY.closeM=PLAY.closeM==='items'?'pct':'items';if(PLAY.closeM==='items'&&!PLAY.st)PLAY.st=plStOf(PLK.used||PLK.addr);$('#plForm').innerHTML='';renderPlay();scrollTo(0,y);return}
+  {const g=e.target.closest('[data-agsh],[data-agcp],[data-aguse],[data-agdel]');if(g){const D=g.dataset,r=(PLG.rows||[]).find(x=>x.code===(D.agsh||D.agcp||D.aguse||D.agdel));if(!r)return;
+    if(D.agsh){navigator.share({text:plAgMsg(r)}).catch(()=>{});return}if(D.agcp){copy(plAgMsg(r),'Copied. Paste it into a text to your agent.');return}if(D.aguse){plAgUse(r.code);return}
+    confirmTap(g,'Tap again',async()=>{try{const{error}=await window.__sb.from('agent_asks').delete().eq('code',r.code);if(error)throw error;PLG.rows=PLG.rows.filter(x=>x!==r);if(PLG.neu===r.code)PLG.neu='';plAgDraw()}catch(x){toast('Couldn’t delete it. Try again.')}});return}}
   if(e.target.closest('#plSave')){plSave();return}
   if(e.target.closest('#plAsk')){plAsk();return}
   const op=e.target.closest('[data-plopen]');if(op){plOpen(+op.dataset.plopen);return}
