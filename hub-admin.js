@@ -728,7 +728,8 @@ const CSS = `.hb-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))
 .hb-ht{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);margin-top:8px;font-size:14px}.hb-ht+.hb-ht{margin-top:0}.hb-ht b,.hb-ht span{display:block}.hb-ht span{color:var(--mut);font-size:13px}.hb-ht>div:last-child{text-align:right}.hb-tb{width:100%;border-collapse:collapse;margin-top:8px}.hb-tb th,.hb-tb td{text-align:left;padding:7px 8px 7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .hb-uw{flex-wrap:wrap;row-gap:0}.hb-br2{flex:0 0 100%;height:0}.hb-u .hb-see{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:-4px 0 -6px -8px;padding:4px 8px;white-space:nowrap;border:0;border-radius:9px;background:none;color:var(--acc);font:600 13.5px "Instrument Sans",system-ui,sans-serif;cursor:pointer}.hb-u .hb-see:hover{background:var(--acc2)}
 .hb-vw{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#070D18}.hb-vb{display:flex;align-items:center;gap:11px;padding:calc(9px + env(safe-area-inset-top)) 14px 9px;background:var(--card);color:var(--ink);border-bottom:2px solid var(--acc)}.hb-vb>div{flex:1;min-width:0}.hb-vb b,.hb-vb div span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-vb b{font-size:16px;line-height:1.3}.hb-vb div span{font-size:13px;color:var(--mut)}.hb-vi{flex:none;color:var(--acc);display:grid}.hb-vw iframe{flex:1;width:100%;border:0;background:#0A1220}
-@media(min-width:700px){.hb-vw{align-items:center;background:rgba(4,8,16,.86)}.hb-vb{width:100%}.hb-vw iframe{width:430px;margin:18px 0;border-radius:28px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 80px rgba(0,0,0,.5)}}
+.hb-vp{display:flex;gap:8px;overflow-x:auto;padding:9px 14px;background:var(--card);border-bottom:1px solid var(--line)}.hb-vp button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 16px 0 9px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);font:600 15.5px/1 inherit;font-family:inherit}.hb-vp button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+@media(min-width:700px){.hb-vp{width:100%;justify-content:center}.hb-vp button{flex:none}.hb-vw{align-items:center;background:rgba(4,8,16,.86)}.hb-vb{width:100%}.hb-vw iframe{width:430px;margin:18px 0;border-radius:28px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 80px rgba(0,0,0,.5)}}
 #v-hub a.btn:not(.pri){color:var(--ink)}#v-hub .btn>svg{vertical-align:-3px}#v-hub .hb-ck,#v-hub label input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:22px!important;height:22px!important;min-height:0!important;flex:none;margin:1px 0 0;padding:0;accent-color:var(--acc)}
 .hb-iv{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:13px;background:var(--acc2)}.hb-iv svg{flex:none;margin-top:1px;color:var(--acc)}.hb-iv>div>b,.hb-iv>div>span{display:block}.hb-iv>div>b{font-size:15px;line-height:1.35}.hb-iv>div>span{font-size:14px;line-height:1.45;margin-top:2px}.hb-iv.opened{background:color-mix(in srgb,var(--ok) 13%,transparent)}.hb-iv.opened svg{color:var(--ok)}.hb-iv.sent{background:var(--bg)}
 .hb-cx{display:block;min-height:44px;margin:4px 0 -4px -4px;padding:6px 4px;border:0;background:none;color:var(--acc);font:600 14.5px "Instrument Sans",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -980,27 +981,46 @@ function offerForm(i) {
    A photo the tenant hides stays hidden, and their questions to Ask Larenta live only on their phone, so they never show here. */
 const HV = { el: null, unit: null };
 const shown = m => m.photo && m.show_photo !== false ? m.photo : null;
-function viewData(u) {
-  const hu = hubUnit(u), p = propById(u.prop) || {}, hp = hubProp(p), M = hu ? HB.members.filter(m => m.unit_id === hu.id) : [], faces = {};
+// everyone who lives there: the people who joined, then the ones in the tenant file who haven't yet
+function livesIn(u) {
+  const hu = hubUnit(u), L = hu ? HB.members.filter(m => m.unit_id === hu.id).slice().sort((a, b) => String(a.joined_at || '').localeCompare(String(b.joined_at || ''))).map(m => ({ id: m.user_id, name: m.name || '', email: m.email || '', m })) : [];
+  [{ name: u.tenant, email: u.email }].concat(Array.isArray(u.co) ? u.co : []).forEach((c, i) => {
+    const n = String((c && c.name) || '').trim(), em = nrm(c && c.email); if (!n) return;
+    if (L.some(x => (em && nrm(x.email) === em) || samePerson(x.name, n))) return;
+    if (!i && L.length === 1 && !(u.co || []).some(k => samePerson(k && k.name, L[0].name))) return;   // one person joined under a nickname: still the tenant
+    L.push({ id: i ? 'view-' + i : 'view-tenant', name: n, email: String((c && c.email) || '') });
+  });
+  return L;
+}
+function viewData(u, who) {
+  const hu = hubUnit(u), p = propById(u.prop) || {}, hp = hubProp(p), M = hu ? HB.members.filter(m => m.unit_id === hu.id) : [], faces = {}, all = livesIn(u), me_ = all.find(x => x.id === who) || all[0] || { id: 'view-tenant', name: u.tenant || '', email: u.email || '' };
   if (hp) HB.members.forEach(m => { const x = HB.units.find(z => z.id === m.unit_id && !z.archived_at); if (x && x.prop_id === hp.id && shown(m)) faces[m.user_id] = m.photo; });
   const board = hp ? HB.board.filter(b => b.prop_id === hp.id) : [], id = hu ? hu.id : 'view-' + u.id;
   return {
-    user: { id: M[0] ? M[0].user_id : 'view-tenant', email: (M[0] && M[0].email) || u.email || '' }, seen: M[0] && M[0].seen_at,
-    mates: M.length ? M.map(m => Object.assign({}, m, { photo: shown(m), show_photo: true })) : [{ unit_id: id, user_id: 'view-tenant', name: u.tenant || '', email: u.email || '' }],
+    user: { id: me_.id, email: me_.email || '' }, seen: me_.m && me_.m.seen_at,
+    mates: M.map(m => Object.assign({}, m, { photo: shown(m), show_photo: true })).concat(me_.m ? [] : (all.length ? all.filter(x => !x.m) : [me_]).map(x => ({ unit_id: id, user_id: x.id, name: x.name, email: x.email }))),
     unit: { id, prop_id: hp ? hp.id : 'view-prop', snap: hu && hu.snap && hu.snap.v ? hu.snap : unitSnap(u), updated_at: (hu && hu.updated_at) || new Date().toISOString(), archived_at: null },
     prop: { id: hp ? hp.id : 'view-prop', snap: hp && hp.snap && hp.snap.street ? hp.snap : propSnap(p), board_on: hp ? hp.board_on : boardOn(p) },
-    items: hu ? HB.items.filter(i => i.unit_id === hu.id) : [], board, counts: board.flatMap(b => (HB.counts[b.id] || []).map(c => Object.assign({ board_id: b.id }, c))), faces, urls: HB.urls,
+    items: hu ? HB.items.filter(i => i.unit_id === hu.id && (i.kind !== 'contact' || i.author === me_.id)) : [], board, counts: board.flatMap(b => (HB.counts[b.id] || []).map(c => Object.assign({ board_id: b.id }, c))), faces, urls: HB.urls,
   };
 }
 async function openView(u, btn) {
   if (HV.el || HV.wait) return; if (swapOf(u, hubUnit(u))) { HB.tab = 'inbox'; render(); scrollTo(0, 0); return; } HV.wait = true; if (btn) btn.style.opacity = '.5'; try { await load(); if (hubUnit(u)) await ensureUnit(u); } catch (e) {} HV.wait = false; if (btn) btn.style.opacity = '';   // the same update the tenant gets
-  const nm = first(u.tenant) || 'your tenant', hu = hubUnit(u), joined = hu && HB.members.some(m => m.unit_id === hu.id); HV.unit = u; HV.back = btn && btn.dataset.u;
-  window.__hubView = { data: () => viewData(u), sb, close: () => closeView(), sign: async P => { const o = {}; try { const { data } = await sb().storage.from('hub').createSignedUrls(P, 3600); (data || []).forEach(d => { if (d.signedUrl) o[d.path] = d.signedUrl; }); } catch (e) {} return o; } };
-  const el = document.createElement('div'); el.className = 'hb-vw'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'What ' + nm + ' sees');
-  el.innerHTML = `<div class="hb-vb"><span class="hb-vi">${SVG(IC.eye, 19)}</span><div><b>What ${esc(nm)} sees</b><span>${esc(u.name || 'Unit')} · ${joined ? 'view only, nothing is sent' : 'preview, not joined yet'}</span></div><button class="btn sm" type="button">Close</button></div><iframe title="${esc(nm)}’s tenant app, view only" src="${/\.html$/.test(location.pathname) ? 'hub.html' : 'hub'}?view"></iframe>`;
-  el.querySelector('button').addEventListener('click', () => closeView());
+  const L = livesIn(u), page = (/\.html$/.test(location.pathname) ? 'hub.html' : 'hub') + '?view'; let now = L[0] || { id: 'view-tenant', name: u.tenant || '' }; HV.unit = u; HV.back = btn && btn.dataset.u;
+  const call = x => first(x.name) || first(u.tenant) || 'your tenant', twins = x => L.filter(y => nrm(first(y.name)) === nrm(first(x.name))).length > 1;
+  window.__hubView = { data: () => viewData(u, now.id), sb, close: () => closeView(), sign: async P => { const o = {}; try { const { data } = await sb().storage.from('hub').createSignedUrls(P, 3600); (data || []).forEach(d => { if (d.signedUrl) o[d.path] = d.signedUrl; }); } catch (e) {} return o; } };
+  const el = document.createElement('div'); el.className = 'hb-vw'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = `<div class="hb-vb"><span class="hb-vi">${SVG(IC.eye, 19)}</span><div data-vt></div><button class="btn sm" type="button">Close</button></div>${L.length > 1 ? `<div class="hb-vp" role="group">${L.map(x => `<button type="button" data-vw="${esc(x.id)}">${face(x.m || { name: x.name }, 28)}<span data-nt>${esc(twins(x) ? x.name : call(x))}</span></button>`).join('')}</div>` : ''}`;
+  const paint = () => {
+    const nm = call(now); el.setAttribute('aria-label', 'What ' + nm + ' sees'); $('[data-vt]', el).innerHTML = `<b>What ${esc(nm)} sees</b><span>${esc(u.name || 'Unit')} · ${now.m ? 'view only, nothing is sent' : 'preview, not joined yet'}</span>`;
+    $$('[data-vw]', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vw === now.id)));
+    const old = $('iframe', el); let at = ''; try { at = old ? old.contentWindow.location.hash : ''; } catch (e) {}   // stay on the same page, so the two are easy to compare
+    const f = document.createElement('iframe'); f.title = nm + '’s tenant app, view only'; f.src = page + (/^#[a-z]+$/.test(at) ? at : ''); if (old) old.remove(); el.appendChild(f);
+  };
+  el.addEventListener('click', e => { const b = e.target.closest('[data-vw]'); if (!b || b.dataset.vw === now.id) return; now = L.find(x => x.id === b.dataset.vw) || now; paint(); });
+  paint(); el.querySelector('.hb-vb button').addEventListener('click', () => closeView());
   try { history.pushState({ hubView: 1 }, '', location.href); } catch (e) {}
-  document.body.appendChild(el); document.documentElement.style.overflow = 'hidden'; HV.el = el; el.querySelector('button').focus();
+  document.body.appendChild(el); document.documentElement.style.overflow = 'hidden'; HV.el = el; el.querySelector('.hb-vb button').focus();
 }
 function closeView(gone) {
   const el = HV.el; if (!el) return; HV.el = null; el.remove(); document.documentElement.style.overflow = ''; window.__hubView = null;
