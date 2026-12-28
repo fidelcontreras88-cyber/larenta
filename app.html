@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A3PqEcA8YJ/+zWPh17GD5kN3OXF7r+07D8QmEj2g9os=' 'sha256-noZzXlJnKgwco7svCxiLCs/+vj90JAkMGpczR57HIiM=' 'sha256-k4A8YIuyoczqfuxZsvnLMXHdYypINQwUwnl/05F68wM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-A3PqEcA8YJ/+zWPh17GD5kN3OXF7r+07D8QmEj2g9os=' 'sha256-noZzXlJnKgwco7svCxiLCs/+vj90JAkMGpczR57HIiM=' 'sha256-BINQBearU4Bp9/RPy/4O+4JIooJr8mgKbPULltJDaGY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta: The all-in-one app for self-managing landlords</title>
@@ -511,6 +511,32 @@ select{max-width:100%;text-overflow:ellipsis;padding-right:34px}option{white-spa
 .drop{display:block;border:2px dashed var(--acc);border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer;margin-top:10px}
 .drop b{font-size:18px;display:block}
 .drop input{display:none}
+.upk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
+.upk button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:112px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.upk button svg{color:var(--acc);margin-bottom:5px}.upk button b{font-size:17px;line-height:1.2}.upk button small{font-size:13px;line-height:1.35;color:var(--mut)}
+.upk button.hot{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.upk button:active{transform:translateY(1px)}
+.drop.sm{border:0;padding:12px 2px 0;margin:0;text-align:left}.drop.sm b{display:inline-block;font-size:14.5px;font-weight:600;color:var(--acc);min-height:30px}
+.utg{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;margin-top:4px}.utg>div:first-child{grid-column:1/-1}.utg label{margin:8px 0 0;font-size:13px}.utg select{margin-top:3px;width:100%}
+.utn{margin:10px 0 0;padding:9px 11px;border-radius:12px;font-size:14px;line-height:1.4;background:color-mix(in srgb,var(--acc) 10%,transparent)}.utn.bad{background:color-mix(in srgb,#ff6a4d 16%,transparent)}
+.utn label{display:flex;gap:9px;align-items:flex-start;font-weight:500;margin:6px 0 0;font-size:14px}.utn input{flex:none;width:20px;height:20px;min-height:20px;margin:0}
+.uts{display:flex;gap:9px;align-items:center;font-weight:500;font-size:14px;margin:10px 0 0}.uts input{flex:none;width:20px;height:20px;min-height:20px;margin:0}
+.utr{border-top:1px solid var(--line)}.utr>summary{list-style:none;cursor:pointer;padding:12px 0;display:block}.utr>summary::-webkit-details-marker{display:none}
+.utr .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}.utr .hd b{font-size:16px}.utr .hd span{font-size:13px;color:var(--mut);text-align:right}
+.utm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}.utm i{font-style:normal;display:grid;place-items:center;height:30px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid var(--line);color:var(--mut)}
+.utm i.y{background:var(--ok);border-color:var(--ok);color:#fff}.utm i.h{border:2px solid var(--acc);color:var(--ink)}.utm i.f{opacity:.35;border-style:dashed}
+[data-theme=hub] .utm i.y{background:#5EE6B0;border-color:#5EE6B0;color:#07251c}
+.utk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:13px;color:var(--mut)}.utk span{display:inline-flex;gap:6px;align-items:center}.utk i{width:14px;height:14px;border-radius:5px;border:1px solid var(--line);display:inline-block}.utk i.y{background:var(--ok);border-color:var(--ok)}[data-theme=hub] .utk i.y{background:#5EE6B0;border-color:#5EE6B0}.utk i.h{border:2px solid var(--acc)}
+.utl{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}.utl>div{min-width:0}.utl .small{display:block}.utl .btn,.utl a.btn{flex:none}
+.cln{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}.cln input,.uts input,.utn input{accent-color:var(--acc)}#blAuto .hb-au{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:12px 0 0}#blAuto .hb-au input{flex:none;width:22px;height:22px;min-height:22px;margin:1px 0 0;accent-color:var(--acc)}
+.cln>input{width:24px;height:24px;min-height:24px;margin:1px 0 0}
+.cln .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.cln .t label{flex:1;min-width:0}.cln .t b{font-size:16px;line-height:1.3}.cln .t span{font-weight:700;white-space:nowrap}
+.cln details summary{padding:8px 0 4px;cursor:pointer;font-weight:600;font-size:14px;color:var(--acc)}
+.clr{display:flex;gap:11px;align-items:center;padding:8px 0;border-top:1px solid var(--line);margin:0;font-weight:400;font-size:14.5px}.clr input{flex:none;width:20px;height:20px;min-height:20px;margin:0}.clr .d{flex:1;min-width:0}.clr .d b{display:block}
+.clgo{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5;margin-top:16px}.clgo .btn{width:100%;min-height:54px;font-size:17px;white-space:normal}
+.clbig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.clbig>div{border:1px solid var(--line);border-radius:14px;padding:12px}.clbig b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.utbr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:24px}.utbr h3{margin:0;border:0}
+.lgln{display:inline-block;margin:0 0 14px;font-weight:600;font-size:14.5px;color:var(--acc);text-decoration:none;min-height:30px}
+#auList .pill,#auList .card>div>.pill{flex:none;white-space:nowrap}#auList .card>div:first-child>div{min-width:0}
 .prev{display:flex;gap:12px;align-items:center;margin-top:12px}
 .prev img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .ai{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--acc2);margin-top:10px;display:none}
@@ -530,14 +556,19 @@ select{max-width:100%;text-overflow:ellipsis;padding-right:34px}option{white-spa
 .inhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:18px}
 </style>
 <section class="view" id="v-add">
-  <h2 style="margin-top:18px">Upload receipts &amp; documents</h2>
-  <p class="small mut" style="margin:6px 0 0">Every file is saved the moment you pick it. Larenta reads it, then you tap <b>Add to log</b>. Files stay attached to the entry for good.</p>
-  <label class="drop" id="dropZone">
+  <h2 style="margin-top:18px">What are you adding?</h2>
+  <p class="small mut" style="margin:6px 0 0">Pick one, then choose photos or PDFs. Several at once is fine. Larenta reads each one, and you check it before it’s saved to your books.</p>
+  <div class="upk" role="group" aria-label="What are you adding?">
+    <button type="button" class="hot" data-upk="util"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><b>Utility bill</b><small>Electric, gas, water, trash, internet</small></button>
+    <button type="button" data-upk="rcpt"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><b>Receipt or invoice</b><small>Stores, repairs, contractors</small></button>
+    <button type="button" data-upk="tax"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><b>Tax paper</b><small>1098, property tax, closing papers</small></button>
+    <button type="button" data-upk="bank"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg><b>Bank statement</b><small>Bring in a whole month at once</small></button>
+  </div>
+  <label class="drop sm" id="dropZone">
     <input type="file" id="file" accept="image/*,application/pdf" multiple>
-    <b>Take a photo or choose files</b>
-    <span class="small mut">Receipts, invoices, utility bills, 1098s, tax bills, closing statements. Photos or PDFs, several at once.</span>
+    <b>Not sure? Choose any file ›</b>
   </label>
-  <a class="ibhint" href="#import">Got a bank statement? Import it all at once ›</a>
+  <input type="file" id="utFile" accept="image/*,application/pdf" multiple hidden>
   <div class="say" id="sayBox"><button type="button" class="saybtn" id="sayGo" aria-pressed="false"><span class="mic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span><b id="sayH">Say it</b><small id="sayEx">“Paid Menards $85 for a faucet”</small></span></button>
     <div class="saytype"><input id="sayTxt" placeholder="Or type it the way you’d say it" aria-label="Describe the payment in your own words" enterkeyhint="go"><button class="btn sm" type="button" id="sayFill">Fill it in</button></div>
     <p class="saymsg" id="sayMsg" role="status"></p></div>
@@ -604,7 +635,8 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 </style>
 <section class="view" id="v-ledger">
   <h2 style="margin-top:18px">Ledger</h2>
-  <div class="bl-top" style="margin-bottom:16px"><button class="btn pri" type="button" id="lgUp">Upload a bill or receipt</button></div>
+  <div class="bl-top" style="margin-bottom:6px"><button class="btn pri" type="button" id="lgUt">Add utility bills</button><button class="btn" type="button" id="lgUp">Add a receipt</button></div>
+  <a class="lgln" href="#clean">Clean up my ledger ›</a>
   <div id="lSum"></div>
   <div id="lOv"></div>
   <div class="filters lgf">
@@ -1337,7 +1369,9 @@ details.ed summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;a
   <a class="back" href="#tools">‹ Tools</a>
   <h2>Monthly bills</h2>
   <p class="small mut">Upload a bill and Larenta AI reads it, matches the address to your property, and files it after you check it. Same-every-month bills log themselves on their due day.</p>
-  <div class="bl-top"><button class="btn pri" type="button" id="blUp">Upload a bill</button><button class="btn" type="button" id="blAdd">Add a bill</button><input type="file" id="blFile" accept="image/*,application/pdf" hidden></div><div id="blAuto"></div>
+  <div class="bl-top"><button class="btn pri" type="button" id="utMany">Add utility bills</button><button class="btn" type="button" id="blUp" hidden>Upload a bill</button><input type="file" id="blFile" accept="image/*,application/pdf" hidden></div><div id="blAuto"></div>
+  <div id="utGrid"></div>
+  <div class="utbr"><h3>Bills that repeat</h3><button class="btn sm" type="button" id="blAdd">Add a bill</button></div>
   <div class="grid2"><div><label for="blMonth">Month</label><input id="blMonth" type="month"></div><div></div></div>
   <div id="blSum"></div>
   <div id="blList"></div>
@@ -1410,6 +1444,12 @@ details.ed summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;a
   <div class="card out" id="pdOut"></div>
 </section>
 
+<section class="view" id="v-clean">
+  <a class="back" href="#ledger">‹ Ledger</a>
+  <h2>Clean up my ledger</h2>
+  <p class="small mut">Keep what has a receipt. Set the rest aside, so it stops counting in your books and taxes. Nothing is deleted, and you can put it back any time.</p>
+  <div id="clBody"></div>
+</section>
 <section class="view" id="v-audit">
   <a class="back" href="#tools">‹ Tools</a>
   <h2>Check my books</h2>
@@ -2514,7 +2554,7 @@ const TEMPLATE={properties:[
 
 const S={profile:structuredClone(TEMPLATE),entries:[],turns:[],year:NOW_YEAR,mode:'connecting',kind:'expense',editId:null,pendingFile:null,pendingAsset:null};
 let db=null, assets=null, sample=null, imgOK=false;
-const TOOLV=['audit','tools','yearend','trips','hours','rent','bills','project','tenants','repair','play','paydown','packet','f1098','strategies','import','savings','auto','finder','crew','coach','watch','help','crewhq','hub'];
+const TOOLV=['clean','audit','tools','yearend','trips','hours','rent','bills','project','tenants','repair','play','paydown','packet','f1098','strategies','import','savings','auto','finder','crew','coach','watch','help','crewhq','hub'];
 S.hours=[];S.files=[];S.all=[];S.leads=[];
 
 /* ---------- money math ---------- */
@@ -2565,10 +2605,11 @@ addEventListener('pagehide',()=>{if(profPending)saveProfileNow().catch(()=>{})})
 let profPending=0;window.__setFreeProp=v=>{S.profile.freeProp=v;saveProfile()};
 function saveProfile(){clearTimeout(profT);profPending++;profT=setTimeout(()=>{const body=structuredClone(S.profile);
   saveChain=saveChain.then(()=>db?db.doc('books/profile').set(body):saveLocal()).catch(err).finally(()=>{profPending=0})},700)}
-const saveLocal=()=>{try{localStorage.setItem('ttl-local',JSON.stringify({profile:S.profile,entries:S.entries,turns:S.turns,past:S.past||[],inbox:S.inbox,hours:S.hours,files:S.files,leads:S.leads||[]}))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem('ttl-local',JSON.stringify({profile:S.profile,entries:S.all,turns:S.turns,past:S.past||[],inbox:S.inbox,hours:S.hours,files:S.files,leads:S.leads||[]}))}catch(e){}};
 function err(e){console.warn(e);if(e&&e.code==='plan')return;if(e&&e.code==='quota_exceeded')toast('Storage is full — delete old entries');else if(e&&e.code)toast('Could not save ('+e.code+')')}
-async function putEntry(e){if(!(window.__propLocked&&window.__propLocked(e.prop)))impactStart(yOf(e.date),e);if(db){await db.collection('books/main/entries').doc(e.id).set(e)}else{const i=S.entries.findIndex(x=>x.id===e.id);if(i>=0)S.entries[i]=e;else S.entries.push(e);saveLocal();renderAll()}}
-async function delEntry(id){{const x=S.entries.find(z=>z.id===id);if(x)impactStart(yOf(x.date),x,true)}if(/^bill-/.test(id)&&S.profile.billSkip&&!S.profile.billSkip.includes(id)){S.profile.billSkip.push(id);saveProfile()}if(db)await db.collection('books/main/entries').doc(id).delete();else{S.entries=S.entries.filter(x=>x.id!==id);saveLocal();renderAll()}}
+async function putEntry(e){if(!(window.__propLocked&&window.__propLocked(e.prop)))impactStart(yOf(e.date),e);if(db){await db.collection('books/main/entries').doc(e.id).set(e)}else{const i=S.all.findIndex(x=>x.id===e.id);if(i>=0)S.all[i]=e;else S.all.push(e);S.entries=S.all.filter(x=>!x.superseded);saveLocal();renderAll()}}
+async function putEntries(L){if(!L.length)return;if(db)await db.collection('books/main/entries').setMany(L);else for(const e of L)await putEntry(e)}
+async function delEntry(id){{const x=S.entries.find(z=>z.id===id);if(x)impactStart(yOf(x.date),x,true)}if(/^bill-/.test(id)&&S.profile.billSkip&&!S.profile.billSkip.includes(id)){S.profile.billSkip.push(id);saveProfile()}if(db)await db.collection('books/main/entries').doc(id).delete();else{S.all=S.all.filter(x=>x.id!==id);S.entries=S.all.filter(x=>!x.superseded);saveLocal();renderAll()}}
 function setMode(m,msg){S.mode=m;$('#sync').textContent=m==='cloud'?(window.__demo?'Demo':'Synced'):m==='local'?'This device':'Connecting…';const b=$('#banner');b.style.display=msg?'block':'none';b.textContent=msg||''}
 
 /* ---------- rendering ---------- */
@@ -3289,7 +3330,7 @@ const MODES={
   all:{n:'Classic',d:'Every tool, the original layout',ic:'grid',nav:[['ledger','Ledger','ledger'],['property','Homes','homes']],q:['rent','bills','trips','hours'],home:['rent','props','money','inbox','quick','you'],tools:null,na:[],hi:'At a glance'},
   landlord:{n:'Landlord',d:'Your money: rent in, bills out, cash flow',ic:'key',nav:[['rent','Rent','dollar'],['property','Homes','homes']],q:['tenants','bills','add','yearend'],home:['rent','flow','plist','quick','you'],tools:['rent','bills','coach','savings','finder','yearend','add','paydown','tenants','hub','auto'],na:['rent','bills','spike'],hi:'Your money'},
   pm:{n:'Property manager',d:'The day-to-day: what’s due, every unit, repairs',ic:'wrench',nav:[['tenants','Tenants','people'],['bills','Bills','bolt']],q:['rent','project','trips','hours'],home:['week','units','quick','you'],tools:['tenants','hub','finder','bills','crew','watch','project','repair','trips','hours','rent','auto'],na:['lease','setup','rent','bills'],hi:'This week'},
-  taxes:{n:'Taxes',d:'Deductions, receipts and your CPA packet',ic:'receipt',nav:[['ledger','Ledger','ledger'],['audit','Check','check']],q:['add','import','packet','yearend'],home:['car','money','inbox','quick','you'],tools:['yearend','savings','watch','audit','import','packet','f1098','repair','hours','trips','strategies'],na:['big','dup','audit','rcpt','imp','setup','bills'],hi:'Your taxes'},
+  taxes:{n:'Taxes',d:'Deductions, receipts and your CPA packet',ic:'receipt',nav:[['ledger','Ledger','ledger'],['audit','Check','check']],q:['add','import','packet','yearend'],home:['car','money','inbox','quick','you'],tools:['yearend','savings','watch','audit','clean','bills','import','packet','f1098','repair','hours','trips','strategies'],na:['big','dup','audit','rcpt','imp','setup','bills'],hi:'Your taxes'},
   portfolio:{n:'Portfolio',d:'Equity, cash flow, what-ifs and Play',ic:'chart',nav:[['property','Homes','homes'],['paydown','What-ifs','bulb']],q:['play','project','rent','tenants'],tools:['paydown','play','savings','finder','crew','project','rent','tenants','hub'],home:['props','money','quick','you'],na:[],hi:'Your empire'}};
 const MD_ORDER=['landlord','pm','taxes','portfolio'];
 const mdSvg=(k,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MD_I[k]}</svg>`;
@@ -3797,6 +3838,10 @@ document.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if
   const ed=ev.target.closest('[data-edit]');if(ed){startEdit(ed.dataset.edit);return}
   const dl=ev.target.closest('[data-del]');if(dl){if(dl.dataset.sure){delEntry(dl.dataset.del).then(()=>toast('Deleted')).catch(err)}else{dl.dataset.sure='1';dl.textContent='Tap again to delete';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.sure;dl.textContent='Delete'}},3500)}}});
 $('#lgUp').addEventListener('click',()=>$('#snapBtn').click());
+const utPick=pre=>{UTP.pre=pre||null;if(location.hash!=='#add'){location.hash='add';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-add'))}$('#utFile').click()},UTP={pre:null};
+$('#lgUt').addEventListener('click',()=>utPick());
+document.addEventListener('click',e=>{const b=e.target.closest('[data-upk]');if(b){const k=b.dataset.upk;if(k==='util')utPick();else if(k==='bank')location.hash='import';else $('#file').click();return}
+  const u=e.target.closest('[data-utup]');if(u){const[prop,kind,ym]=u.dataset.utup.split('|');utPick({prop,kind,ym})}});
 $('#snapBtn').addEventListener('click',()=>{location.hash='add';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-add'));$('#file').click()});
 $('#year').addEventListener('change',e=>{S.year=+e.target.value;renderAll()});
 ['#q','#qProp','#qKind'].forEach(s=>$(s).addEventListener('input',renderLedger));
@@ -3844,7 +3889,7 @@ $('#entryForm').addEventListener('submit',async ev=>{ev.preventDefault();const k
   if(k==='mileage'){e.miles=+$('#fMiles').value||0;if(!e.miles){toast('Enter the miles');return}}
   else if(k!=='doc'&&!(+e.amount)){toast('Enter the amount');return}
   if(k==='expense'){e.scope=$('#fScope').value;e.cat=$('#fCat').value;e.treat=$('#fTreat').value;const pj=$('#fProject').value;if(pj){e.project=pj;const rd=S.profile.projects&&S.profile.projects[pj]&&S.profile.projects[pj].ready;if(rd&&['b27','p5','l15'].includes(e.treat)&&rd>e.date)e.inService=rd}}
-  {const old0=S.editId&&ent(S.editId);if(old0){for(const kk of ['unit','bill','superseded','forUnit','parts','partsAll','partsUnit','billStart','billEnd'])if(old0[kk]&&e[kk]==null)e[kk]=old0[kk];if(old0.inService&&!e.inService&&!e.project)e.inService=old0.inService}}
+  {const old0=S.editId&&ent(S.editId);if(old0){for(const kk of ['unit','bill','util','superseded','forUnit','parts','partsAll','partsUnit','billStart','billEnd'])if(old0[kk]&&e[kk]==null)e[kk]=old0[kk];if(old0.inService&&!e.inService&&!e.project)e.inService=old0.inService}}
   if(k==='doc')e.docKind=$('#fDocKind').value;
   const old=S.editId&&S.entries.find(x=>x.id===S.editId);if(old&&old.created)e.created=old.created;
   let dupHit=null;if(!S.editId&&k!=='doc'){dupHit=dupOf(e);const sig=dupHit?dupHit.id+'|'+e.date+'|'+(e.amount??e.miles)+'|'+e.vendor+'|'+e.prop:'';
@@ -3881,7 +3926,7 @@ const inboxItems=()=>{const m=new Map();S.inbox.forEach(x=>m.set(x.id,x));Object
 function renderInbox(){const L=inboxItems();$('#inTitle').textContent=L.length?`Inbox · ${L.length} waiting`:'Inbox';
   $('#addAll').hidden=L.filter(x=>x.status==='ready'&&x.guess&&+x.guess.amount).length<2;
   const po=p=>props().map(x=>`<option value="${esc(x.id)}"${x.id===p?' selected':''}>${esc(x.name)}</option>`).join('')+`<option value="general"${p==='general'?' selected':''}>All properties / business-wide</option>`;
-  $('#inbox').innerHTML=L.length?L.map(it=>{const g=it.guess||{},url=PREV[it.id]||(it.assetId&&String(it.assetType).startsWith('image/')?'/_blob/'+it.assetId:'');
+  $('#inbox').innerHTML=L.length?L.map(it=>{if(it.util&&it.status==='ready'&&it.guess&&it.guess.util)return utCard(it,po);const g=it.guess||{},url=PREV[it.id]||(it.assetId&&String(it.assetType).startsWith('image/')?'/_blob/'+it.assetId:'');
     const th=url?`<img class="th" src="${esc(url)}" alt="">`:`<div class="th">${String(it.type).includes('pdf')?'PDF':'FILE'}</div>`;
     const st={saving:'Saving file…',reading:'Larenta is reading it…',ready:(g.confidence?g.confidence+' confidence · ':'')+'check, then add',failed:it.err||'Couldn’t read it — fill it in by hand',manual:'Saved. Fill in the details by hand'}[it.status]||'';
     const busy=it.status==='saving'||it.status==='reading';
@@ -3897,10 +3942,13 @@ function renderInbox(){const L=inboxItems();$('#inTitle').textContent=L.length?`
      ${busy?'':`<div class="actions">${g.split&&it.status==='ready'?`<button class="btn sm pri" type="button" data-isplit="${esc(it.id)}">Split by unit</button>`:''}${it.status==='ready'?`<button class="btn sm${dup||g.split?'':' pri'}" type="button" data-iadd="${esc(it.id)}">${dup?'Add anyway':'Add to log'}</button>`:''}<button class="btn sm" type="button" data-iedit="${esc(it.id)}">${it.status==='ready'?'Edit first':'Fill in'}</button>${it.status!=='ready'&&(BLOBS[it.id]||it.assetId)&&sample&&imgOK?`<button class="btn sm" type="button" data-iread="${esc(it.id)}">Read again</button>`:''}<button class="btn sm" type="button" data-irm="${esc(it.id)}">Remove</button></div>`}
     </div></div>`}).join(''):'<p class="small mut">Nothing waiting. Uploads land here until you add them to your log.</p>'}
 /* pick files → save → read */
-$('#file').addEventListener('change',async ev=>{const files=[...(ev.target.files||[])];ev.target.value='';if(!files.length)return;
+$('#file').addEventListener('change',ev=>{const files=[...(ev.target.files||[])];ev.target.value='';return takeFiles(files)});
+$('#utFile').addEventListener('change',ev=>{const files=[...(ev.target.files||[])],pre=UTP.pre;ev.target.value='';UTP.pre=null;return takeFiles(files,{util:true,pre})});
+$('#utMany').addEventListener('click',()=>utPick());
+async function takeFiles(files,o={}){if(!files.length)return;
   const queue=[];
   for(const f of files){const type=f.type||(/\.pdf$/i.test(f.name)?'application/pdf':'');
-    const it={id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name.slice(0,120),type,status:'saving',created:Date.now()};
+    const it={id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name.slice(0,120),type,status:'saving',created:Date.now()};if(o.util){it.util=true;if(o.pre)it.pre=o.pre}
     BLOBS[it.id]=f;if(type.startsWith('image/'))PREV[it.id]=URL.createObjectURL(f);S.pending[it.id]=it;renderInbox();
     if(!assets)it.saveErr='file storage is off in this view';else if(!OKTYPES.includes(type))it.saveErr='use JPG, PNG or PDF';
     else{try{const r=await assets.upload(f,{type});it.assetId=r.id;it.assetType=r.contentType}catch(x){it.saveErr=x.code||'upload failed'}}
@@ -3908,10 +3956,10 @@ $('#file').addEventListener('change',async ev=>{const files=[...(ev.target.files
     it.status=canRead?'reading':'manual';
     try{await putInbox(it)}catch(x){err(x)}
     if(canRead)queue.push(it)}
-  toast(files.length>1?files.length+' files saved to your inbox':'Saved to your inbox');
+  toast(files.length>1?files.length+' files saved to your inbox':'Saved to your inbox');if(o.util)setTimeout(()=>{const h=$('#inTitle');if(h&&h.closest('.view.on'))h.scrollIntoView({behavior:'smooth',block:'start'})},60);
   for(const it of queue)await readItem(it);
   const sp=queue.map(q=>inboxItems().find(x=>x.id===q.id)).filter(x=>x&&x.status==='ready'&&x.guess&&x.guess.split),busy=!$('#blSheet').hidden;
-  if(sp.length===1&&!busy&&(location.hash==='#add'||LrParts.auto()))await blFromInbox(sp[0].id);else if(sp.length)toast(sp.length===1?'That bill lists each unit. Tap Split by unit.':sp.length+' bills list each unit. Tap Split by unit on each one.')});
+  if(sp.length===1&&!busy&&(location.hash==='#add'||LrParts.auto()))await blFromInbox(sp[0].id);else if(sp.length)toast(sp.length===1?'That bill lists each unit. Tap Split by unit.':sp.length+' bills list each unit. Tap Split by unit on each one.')}
 const blobOf=async id=>assets&&assets.get?assets.get(id):(await fetch('/_blob/'+id)).blob();
 async function readItem(it){
   it=Object.assign({},inboxItems().find(x=>x.id===it.id)||it,{status:'reading'});S.pending[it.id]=it;renderInbox();
@@ -3919,9 +3967,10 @@ async function readItem(it){
     if(!blob)throw{code:'nofile'};
     const lim=await sample.limits().catch(()=>null),maxI=(lim&&lim.images&&lim.images.maxCount)||1;
     const src=String(it.type).includes('pdf')||blob.type==='application/pdf'?await pdfRead(blob,Math.min(3,maxI)):{images:[blob]};
-    const bp=blSeen(src.text);if(bp){const PG=await LrParts.pages(blob),r0=await blExtract(src,PG),g=blGuess(r0);
-      if(g.by&&N(g.amount)>0){BLRD[it.id]={src,PG,r0};it.guess={_m:r0._m,split:true,isEstimate:false,isDoc:false,docKind:'',date:/^\d{4}-\d{2}-\d{2}$/.test(r0.billDate||'')?r0.billDate:'',vendor:g.payee,amount:g.amount,desc:(BL_KINDS.find(k=>k[0]===g.kind)||BL_KINDS[10])[1]+' bill',cat:'utilities',treat:'expense',prop:g.prop||bp,why:'',confidence:g.conf}}else it.guess=null}else it.guess=null;
-    if(!it.guess)it.guess=await extract(src);it.g0=JSON.parse(JSON.stringify(it.guess));it.status='ready';delete it.err}
+    if(it.util){const PG=src.text&&window.LrParts&&LrParts.pages?await LrParts.pages(blob):null,r0=await blExtract(src,PG);BLRD[it.id]={src,PG,r0};it.guess=utGuess(r0,it.pre)}
+    else{const bp=blSeen(src.text);if(bp){const PG=await LrParts.pages(blob),r0=await blExtract(src,PG),g=blGuess(r0);
+      if(g.by&&N(g.amount)>0){BLRD[it.id]={src,PG,r0};it.guess={_m:r0._m,split:true,isEstimate:false,isDoc:false,docKind:'',date:/^\d{4}-\d{2}-\d{2}$/.test(r0.billDate||'')?r0.billDate:'',vendor:g.payee,amount:g.amount,desc:(BL_KINDS.find(k=>k[0]===g.kind)||BL_KINDS[10])[1]+' bill',cat:'utilities',treat:'expense',prop:g.prop||bp,why:'',confidence:g.conf}}else it.guess=null}else it.guess=null}
+    if(!it.guess)it.guess=await extract(src);if(it.guess.util&&!it.guess.split)it.util=true;it.g0=JSON.parse(JSON.stringify(it.guess));it.status='ready';delete it.err}
   catch(x){it.status='failed';it.err=x&&x.code==='rate_limited'?'Too many requests — tap Read again in a minute':x&&x.code==='not_granted'?'AI reading is off — fill it in by hand':x&&x.code==='image_rejected'?'This image couldn’t be read — fill it in by hand':x&&x.code==='pdf_lib'?'The PDF reader didn’t load — check your connection and tap Read again':'Couldn’t read it ('+((x&&x.code)||'error')+') — tap Read again or fill it in';
     if(x&&['not_granted','sampling_disabled','images_unavailable'].includes(x.code))imgOK=false}
   try{await putInbox(it)}catch(x){err(x)}}
@@ -3941,24 +3990,25 @@ Reply with ONLY one JSON object:
  "treatment": one of ["expense","dm","b27","p5","l15"] (expense = repair/supply/routine/interest/tax; dm = de minimis item ≤ $2,500 that would otherwise be capitalized; b27 = building improvement; p5 = appliance/carpet/furniture; l15 = fence/driveway/landscaping),
  "property": one of ${JSON.stringify(props().map(p=>p.id).concat(['general']))} or null (only if an address on the document matches),
  "why": "one short sentence on the tax treatment",
+ "utility": "electric" | "gas" | "water" | "trash" | "internet" or null (only for a utility bill, or a payment to a utility company),
  "listsUnits": boolean (true only for a utility bill, like electric, gas or water, that shows separate charges or usage for two or more apartments, units or meters),
  "confidence": "high" | "medium" | "low"}`;
   const r=await aiJSONx(prompt,src.images,x=>!x||x.confidence==='low'||(!x.isTaxDoc&&!(typeof x.total==='number'&&x.total>0)));if(!r||typeof r!=='object')throw{code:'invalid_json'};
   return{_m:AIM.last,split:r.listsUnits===true&&r.category==='utilities'&&!r.isEstimate&&!r.isTaxDoc&&!!window.LrParts&&(propById(r.property)?blMany(r.property):props().some(p=>blMany(p.id))),isEstimate:!!r.isEstimate,isDoc:!!r.isTaxDoc,docKind:DOCKINDS.includes(r.docKind)?r.docKind:'',date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:'',vendor:String(r.vendor||'').slice(0,120),
-   amount:typeof r.total==='number'&&isFinite(r.total)?Math.round(r.total*100)/100:'',desc:String(r.description||'').slice(0,200),cat:CATN[r.category]?r.category:'repairs',
+   amount:typeof r.total==='number'&&isFinite(r.total)?Math.round(r.total*100)/100:'',desc:String(r.description||'').slice(0,200),cat:CATN[r.category]?r.category:'repairs',...(r.category==='utilities'&&!r.isEstimate&&!r.isTaxDoc&&UT_K.includes(r.utility)?{util:true,kind:r.utility,ym:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date.slice(0,7):'',isBill:true}:{}),
    treat:TREATN[r.treatment]?r.treatment:'expense',prop:propById(r.property)||r.property==='general'?r.property:'',why:String(r.why||'').slice(0,300),confidence:['high','medium','low'].includes(r.confidence)?r.confidence:''}}
 function entryFromInbox(it){const g=it.guess||{},doc=g.isDoc&&NONEXP.includes(g.docKind);
   const e={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),kind:doc?'doc':'expense',date:g.date||today(),prop:g.prop||'general',vendor:g.vendor||it.name||'',desc:g.desc||'',note:'',created:Date.now(),amount:g.amount===''||g.amount==null?'':+g.amount};
   if(doc)e.docKind=g.docKind;else{e.scope='common';e.cat=g.cat||'repairs';e.treat=g.treat||'expense';if(g.docKind)e.note=g.docKind}
   if(g.isEstimate)e.note=((e.note?e.note+' · ':'')+'From an estimate. Confirm the amount actually paid and the date.');
   if(it.assetId){e.assetId=it.assetId;e.assetType=it.assetType}return e}
-async function addFromInbox(id,quiet){const it=inboxItems().find(x=>x.id===id);if(!it)return false;const g=it.guess||{};
+async function addFromInbox(id,quiet){const it=inboxItems().find(x=>x.id===id);if(!it)return false;const g=it.guess||{};if(it.util&&g.util)return utFile(id,quiet);
   if(g.split&&quiet)return 'split';
   if(!g.prop){if(!quiet)toast('Pick which property first');return false}
   const e=entryFromInbox(it);if(e.kind==='expense'&&!(+e.amount)){if(!quiet){toast('No amount found — fill it in');editFromInbox(id)}return false}
   const d=e.kind==='expense'?dupOf(e):null;if(d&&quiet)return 'dup';
   await putEntry(e);try{aiTrainNote('receipt',it.g0,aiPickE(e),it.assetId,it.g0&&it.g0._m)}catch(x){}if(d)keepBoth(e,d);await delInbox(id);return true}
-function editFromInbox(id){const it=inboxItems().find(x=>x.id===id);if(!it)return;const e=entryFromInbox(it);
+function editFromInbox(id){const it=inboxItems().find(x=>x.id===id);if(!it)return;if(it.util&&it.guess&&it.guess.util&&BLRD[id]){blFromInbox(id).catch(err);return}const e=entryFromInbox(it);
   S.kind=e.kind;resetForm();S.fromInbox=id;
   $('#fDate').value=e.date;$('#fAmt').value=e.amount;$('#fVendor').value=e.vendor;$('#fProp').value=e.prop;$('#fScope').value='common';
   if(e.cat)$('#fCat').value=e.cat;if(e.treat)$('#fTreat').value=e.treat;if(e.docKind)$('#fDocKind').value=e.docKind;$('#fDesc').value=e.desc;$('#fNote').value=e.note||'';
@@ -3970,12 +4020,12 @@ $('#inbox').addEventListener('change',e=>{const s=e.target.closest('[data-iprop]
   const n=Object.assign({},it,{guess:Object.assign({},it.guess,{prop:s.value})});putInbox(n).catch(err)});
 $('#inbox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.isplit){b.disabled=true;try{await blFromInbox(b.dataset.isplit)}catch(x){err(x)}finally{if(b.isConnected)b.disabled=false}}
-  else if(b.dataset.iadd){b.disabled=true;try{if(await addFromInbox(b.dataset.iadd)===true)toast('Added to your log')}catch(x){err(x)}finally{b.disabled=false}}
+  else if(b.dataset.iadd){b.disabled=true;try{{const r=await addFromInbox(b.dataset.iadd);if(r===true)toast('Added to your log')}}catch(x){err(x)}finally{b.disabled=false}}
   else if(b.dataset.iedit)editFromInbox(b.dataset.iedit);
   else if(b.dataset.iread){const it=inboxItems().find(x=>x.id===b.dataset.iread);if(it)readItem(it)}
   else if(b.dataset.irm){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to remove';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Remove'}},3500);return}
     const it=inboxItems().find(x=>x.id===b.dataset.irm);if(!it)return;
-    try{if(it.assetId&&assets&&!S.entries.some(x=>x.assetId===it.assetId))await assets.delete(it.assetId).catch(()=>{});await delInbox(it.id);toast('Removed')}catch(x){err(x)}}});
+    try{if(it.assetId&&assets&&!S.all.some(x=>x.assetId===it.assetId))await assets.delete(it.assetId).catch(()=>{});await delInbox(it.id);toast('Removed')}catch(x){err(x)}}});
 $('#addAll').addEventListener('click',async()=>{const b=$('#addAll');b.disabled=true;let n=0,skip=0;
   let dups=0,sp=0;for(const it of inboxItems().filter(x=>x.status==='ready')){try{const r=await addFromInbox(it.id,true);if(r===true)n++;else if(r==='dup')dups++;else if(r==='split')sp++;else skip++}catch(x){err(x);break}}
   b.disabled=false;toast(`${n} added${sp?` · ${sp} left to split by unit`:''}${dups?` · ${dups} left in the inbox as possible duplicates`:''}${skip?` · ${skip} need a property or amount`:''}`)});
@@ -4962,7 +5012,7 @@ function renderHub(){ensure();const al=alerts();const T=totals();
   const GR=[];const G=(t,L)=>{GR.push([t,L]);return''};
   $('#toolHub').innerHTML=
    G('Saves money',[['yearend','Year-end checklist','What to pay or do by Dec 31',new Date().getMonth()===11&&yeLeft?yeLeft+' left to do':''],['trips','Mileage tracker','Tap a route, build your log',Math.round(T.miles)+' mi this year'],['hours','Hours log','Track toward 250 hours',hrs?hrs.toFixed(1)+' of 250 hrs':''],['repair','Repair or improvement?','Check a job before you start',''],['coach','Cash flow coach','Why it’s up or down, and what to do',(()=>{try{const n=props().filter(p=>{const c=cashFlow(p);return c.hasRent&&c.cf<0}).length;return n?n+' below zero':''}catch(e){return''}})()],['watch','Tax and law watch','New rules, federal and your state',(()=>{const n=wtNew().length;return n?n+' new':''})()],['savings','Savings finder','Money Larenta found in your books',(()=>{try{const L=svFind(),y=svYear(L);return y?'About '+money(y)+' found':L.length?L.length+' to check':''}catch(e){return''}})()]])
-  +G('Check your work',[['audit','Check my books','Duplicates, errors and an audit report',(()=>{const n=auditFind().filter(x=>x.sev!=='info').length;return n?n+' to look at':'All clear'})()]])
+  +G('Check your work',[['audit','Check my books','Duplicates, errors and an audit report',(()=>{const n=auditFind().filter(x=>x.sev!=='info').length;return n?n+' to look at':'All clear'})()],['clean','Clean up my ledger','Keep receipts, set the rest aside',(()=>{const n=asideL().length;return n?n+' set aside':''})()]])
   +G('Saves time',[['import','Import from your bank','Upload a statement, sorted for you',(()=>{const I=ibState(),n=I.step==='review'?I.rows.filter(r=>r.st==='add'||r.st==='check').length:0;return n?n+' waiting to add':''})()],['rent','Rent tracker','Who paid, who hasn’t',al.rent.length?al.rent.length+' missing':''],['bills','Monthly bills','Bills that log themselves',al.bills.length?al.bills.length+' to log':''],['packet','CPA packet','Print or save as PDF',''],['f1098','Form 1098 reader','Swap estimates for real interest',''],['auto','Automations','Weekly report, reminders, calendar',autoGet('weekly')?'Weekly report on':'']])
   +G('Plans ahead',[['play','Play landlord','Try a rental before you buy. Save the deals you like',(S.profile.deals||[]).length?(S.profile.deals||[]).length+' saved':''],['project',(S.profile.projects.apt4&&S.profile.projects.apt4.name)||'Rehab project','Budget, tasks, tax treatment',pjSpent?money(pjSpent)+' spent':''],['paydown','Pay down or invest?','Extra principal vs. investing',''],['tenants','Tenant files','Leases, deposits, photos, notes',''],['hub','Tenant hub','Your tenants’ app: rent, repairs, bulletin',window.__hubN?window.__hubN+' need you':''],['finder','Tenant finder','Listing, 30-day plan, interested renters',(()=>{try{const n=fdCands().length,l=(S.leads||[]).filter(x=>x.status==='new').length;return l?l+' new renter'+(l>1?'s':''):n?n+' to fill':''}catch(e){return''}})()],['crew','AI crew','Six helpers working on your books',(()=>{try{const R=crewTasks(),n=CREW.filter(c=>R[c.id].length).length;return n?n+' of '+CREW.length+' working':'All caught up'}catch(e){return''}})()]])
   +G('Learn',[['strategies','Tax-saving playbook','Strategies and reading list','']])
@@ -5011,7 +5061,7 @@ function auditFind(){ensure();const Y=S.year,out=[],E=S.entries.filter(e=>yOf(e.
     const C=U.filter(e=>e!==q&&e.prop===q.prop&&ct(e)<=ct(q)&&normV(e.vendor)!==normV(q.vendor)&&dayNum(q.date)-dayNum(e.date)>=0&&dayNum(q.date)-dayNum(e.date)<=75).slice(0,14);let hit=C.filter(e=>ct(e)===ct(q)).slice(0,1);
     if(!hit.length)for(let i=0;i<C.length&&!hit.length;i++)for(let j=i+1;j<C.length&&!hit.length;j++){if(ct(C[i])+ct(C[j])===ct(q))hit=[C[i],C[j]]}
     const k=hit.length&&dupKey(q,hit[0]);if(!k||okd.has(k)||looksDup(q,hit[0]))continue;
-    add('high',propName(q.prop),'A bill and its payment are both logged',`${money(N(q.amount),2)} to ${q.vendor||'a utility'} on ${q.date} is exactly the ${hit.length>1?'total of 2 bills':'bill'} you logged before it. Delete the payment and keep the ${hit.length>1?'bills':'bill'}.`,{ok:k,entries:[q.id,...hit.map(e=>e.id)]})}}
+    add('high',propName(q.prop),'A bill and its payment are both logged',`${money(N(q.amount),2)} to ${q.vendor||'a utility'} on ${q.date} is exactly the ${hit.length>1?'total of 2 bills':'bill'} you logged before it. Keep the ${hit.length>1?'bills':'bill'} and set the payment aside.`,{ok:k,pay:q.id,entries:[q.id,...hit.map(e=>e.id)]})}}
   for(const e of E.filter(e=>e.kind==='mileage'&&N(e.miles)>=300))add('mid','Mileage','One entry covers many trips',`${Math.round(N(e.miles)).toLocaleString()} miles on ${e.date}. The IRS wants a line for each trip${Y===2026?', and the rate changed on July 1, 2026 (72.5¢ before, 76¢ after). At least split it into miles before and after that date':''}.`,{entries:[e.id]});
   const big=E.filter(e=>e.kind==='expense'&&!['b27','p5','l15'].includes(e.treat)&&N(e.amount)>10000);for(const e of big)add('mid','Ledger','Very large expense deducted in one year',`${money(N(e.amount))} · ${e.vendor||''}. If it’s an improvement it should be depreciated, not deducted.`,{entries:[e.id]});
   const fut=E.filter(e=>String(e.date)>today());if(fut.length)add('mid','Ledger',`${fut.length} entr${fut.length>1?'ies are':'y is'} dated in the future`,'Cash basis counts things when they’re paid. Fix the dates.',{entries:fut.map(e=>e.id)});
@@ -5028,9 +5078,9 @@ let AUU=null;
 function renderAudit(){syncSince();const F=auditFind(),c={high:0,mid:0,info:0,pk:0};F.forEach(x=>x.act.pk?c.pk++:c[x.sev]++);
   $('#auSum').innerHTML=`<div class="card out" style="padding:16px"><div class="small mut">${S.year} audit report · ${esc(today())}</div><div class="big2" style="font-size:30px">${c.high+c.mid?esc(c.high+c.mid)+' to fix':c.pk?esc(c.pk)+' open item'+(c.pk===1?'':'s'):'Looks clean'}</div><div class="small"><span class="pill bad">${c.high} likely errors</span> <span class="pill mid">${c.mid} to check</span>${c.pk?` <span class="pill pk">${c.pk} open item${c.pk===1?'':'s'}</span>`:''} <span class="pill">${c.info} tip${c.info===1?'':'s'}</span></div><p class="small mut" style="margin:8px 0 0">Fix the red ones first; they change your tax numbers the most.${c.pk?' Open items also show in your CPA packet, so clear them before you send it.':''}</p></div>`;
   const lab={high:'Likely error',mid:'Check this',info:'Tip'},cls={high:'bad',mid:'mid',info:''};
-  $('#auList').innerHTML=(AUU?`<div class="card" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px"><p class="small" style="margin:0">Removed ${AUU.kept.length} estimate${AUU.kept.length>1?'s':''}. That bill no longer logs itself.</p><button class="btn sm" type="button" data-auundo>Undo</button></div>`:'')+(F.length?F.map((x,i)=>{const a=x.act,E=(a.entries||a.dup||[]).map(id=>S.entries.find(e=>e.id===id)).filter(Boolean);
+  $('#auList').innerHTML=(c.high+c.mid>1?`<div class="card" style="margin-top:10px"><b>Want to do it all at once?</b><p class="small mut" style="margin:4px 0 0">Keep everything with a receipt and set the rest aside in one go. You can undo it.</p><div class="actions" style="margin-top:10px"><button class="btn sm" type="button" data-go="clean">Clean up my ledger</button></div></div>`:'')+(AUU?`<div class="card" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px"><p class="small" style="margin:0">Removed ${AUU.kept.length} estimate${AUU.kept.length>1?'s':''}. That bill no longer logs itself.</p><button class="btn sm" type="button" data-auundo>Undo</button></div>`:'')+(F.length?F.map((x,i)=>{const a=x.act,E=(a.entries||a.dup||[]).map(id=>S.entries.find(e=>e.id===id)).filter(Boolean);
     return`<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div class="small mut">${esc(x.area)}</div><h3 style="margin:2px 0 4px">${esc(x.t)}</h3></div><span class="pill ${x.act.pk?'pk':cls[x.sev]}">${x.act.pk?'Open item':lab[x.sev]}</span></div><p class="small" style="margin:0">${esc(x.d)}</p>
-     <div class="actions" style="margin-top:10px">${a.prop?`<button class="btn sm pri" type="button" data-aufix="${esc(a.prop)}">Fix in Homes</button>`:''}${a.rent?`<button class="btn sm pri" type="button" data-sredit="${esc(a.rent)}">Add rent details</button>`:''}${a.estint?`<button class="btn sm pri" type="button" data-estint="${esc(a.estint)}">Add the estimate</button>`:''}${a.insvc?`<button class="btn sm pri" type="button" data-insvc="${esc(a.insvc)}">Use ${esc(a.insvc.split('|')[1].slice(0,7))}</button><button class="btn sm" type="button" data-aufix="${esc(a.insvc.split('|')[0])}">Fix in Homes</button>`:''}${a.dup?`<button class="btn sm" type="button" data-aukeep="${esc(a.dup.join('|'))}">Not a duplicate</button>`:''}${a.est?`<button class="btn sm pri" type="button" data-auest="${esc(a.est)}">Remove the estimates</button>`:''}${a.ok?`<button class="btn sm" type="button" data-auok="${esc(a.ok)}">Keep them all</button>`:''}</div>
+     <div class="actions" style="margin-top:10px">${a.prop?`<button class="btn sm pri" type="button" data-aufix="${esc(a.prop)}">Fix in Homes</button>`:''}${a.rent?`<button class="btn sm pri" type="button" data-sredit="${esc(a.rent)}">Add rent details</button>`:''}${a.estint?`<button class="btn sm pri" type="button" data-estint="${esc(a.estint)}">Add the estimate</button>`:''}${a.insvc?`<button class="btn sm pri" type="button" data-insvc="${esc(a.insvc)}">Use ${esc(a.insvc.split('|')[1].slice(0,7))}</button><button class="btn sm" type="button" data-aufix="${esc(a.insvc.split('|')[0])}">Fix in Homes</button>`:''}${a.dup?`<button class="btn sm" type="button" data-aukeep="${esc(a.dup.join('|'))}">Not a duplicate</button>`:''}${a.est?`<button class="btn sm pri" type="button" data-auest="${esc(a.est)}">Remove the estimates</button>`:''}${a.pay?`<button class="btn sm pri" type="button" data-aupay="${esc(a.pay)}">Set the payment aside</button>`:''}${a.ok?`<button class="btn sm" type="button" data-auok="${esc(a.ok)}">Keep them all</button>`:''}</div>
      ${E.length?`<details class="ed"${a.dup?' open':''}><summary>${a.dup?'Compare the two':'Show '+E.length+' entr'+(E.length>1?'ies':'y')}</summary>${E.map(rowHtml).join('')}</details>`:''}</div>`}).join(''):'<p class="mut" style="margin-top:12px">Nothing found. Nice work.</p>');renderAuOk()}
 document.addEventListener('click',e=>{const f=e.target.closest('[data-aufix]');if(f){const id=f.dataset.aufix;location.hash='property';setTimeout(()=>{const c=document.getElementById('pc-'+id);if(c){let t=c;c.querySelectorAll('details.ed').forEach(d=>{if(/Purchase|compra|购买/.test(d.querySelector('summary').textContent)){d.open=true;t=d}});t.scrollIntoView({behavior:'smooth',block:'start'})}},350);return}
   const k=e.target.closest('[data-aukeep]');if(k){const[a,b]=k.dataset.aukeep.split('|').map(id=>S.entries.find(x=>x.id===id));if(a&&b){keepBoth(a,b);renderAudit();toast('Marked as not a duplicate · undo it at the bottom')}return}
@@ -5039,6 +5089,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-aufix]');i
     confirmTap(eb,`Tap again to remove ${G.length}`,async()=>{eb.disabled=true;S.quiet=true;const kept=G.map(x=>structuredClone(x)),ids=kept.map(x=>x.id),fx=!!b.fixed;let done=0;
       try{b.fixed=false;S.profile.billSkip=[...new Set([...(S.profile.billSkip||[]),...ids])];await saveProfileNow();for(const x of ids){await delEntry(x);done++}toast(`Removed ${done} · the real bills stay`)}catch(x){err(x)}
       finally{if(done)AUU={kept:kept.slice(0,done),id,fx};setTimeout(()=>{S.quiet=false},1500);renderAudit();renderAlerts()}});return}
+  const pb=e.target.closest('[data-aupay]');if(pb){const x=S.entries.find(y=>y.id===pb.dataset.aupay);if(!x)return;confirmTap(pb,'Tap again to set it aside',async()=>{pb.disabled=true;try{await clAside([x]);toast('Set aside. It’s in Clean up my ledger if you need it.')}catch(z){err(z)}renderAudit();renderAlerts()});return}
   const kb=e.target.closest('[data-auok]');if(kb){keepBoth(kb.dataset.auok);renderAudit();renderAlerts();toast('Kept. “Recheck all duplicates” brings it back');return}
   if(e.target.closest('[data-auundo]')){const x=AUU;AUU=null;if(!x)return;(async()=>{S.quiet=true;const ids=new Set(x.kept.map(y=>y.id));try{const w=S.profile.bills.find(y=>y.id===x.id);if(w)w.fixed=x.fx;for(const y of x.kept)await putEntry(y);S.profile.billSkip=(S.profile.billSkip||[]).filter(y=>!ids.has(y));await saveProfileNow();toast('Put back')}catch(z){err(z)}finally{setTimeout(()=>{S.quiet=false},1500);renderAudit();renderAlerts()}})();return}
   const u=e.target.closest('[data-dupundo]');if(u){S.profile.dupOk=(S.profile.dupOk||[]).filter(x=>x!==u.dataset.dupundo);saveProfile();renderAudit();renderDups();toast('Back on the list to check');return}
@@ -5047,6 +5098,105 @@ function renderAuOk(){const el=$('#auOk');if(!el)return;const L=(S.profile.dupOk
   el.innerHTML=`<div class="card" style="margin-top:14px"><h3>Duplicates you said were OK${L.length?` (${L.length})`:''}</h3><p class="small mut" style="margin:4px 0 8px">${L.length?'Tapped one by mistake? Undo it, or recheck them all.':'None yet. If you dismissed one by mistake, it will show here so you can undo it.'}</p>
    ${L.map(x=>`<div class="erow"><div class="d"><b>${esc(x.a.vendor||x.a.desc||'Entry')}</b><div class="small mut">${esc(x.a.kind==='mileage'?N(x.a.miles)+' mi':money(N(x.a.amount)))} · ${esc(x.a.date)} and ${esc(x.b.date)} · ${esc(propName(x.a.prop))}</div></div><div class="a"><button class="btn sm" type="button" data-dupundo="${esc(x.k)}">Undo</button></div></div>`).join('')}
    <div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" data-duprecheck>Recheck all duplicates</button></div></div>`}
+/* ---------- receipts: does this entry have its own, or does one picture cover many months? ---------- */
+const UT_K=['electric','gas','water','trash','internet'],UT_N={electric:'Electric',gas:'Gas / heat',water:'Water / sewer',trash:'Trash',internet:'Internet'};
+let RCM=null,RCA=null;
+function rcMonths(){if(RCA===S.entries&&RCM&&RCM.n===S.entries.length)return RCM.m;const m={};for(const e of S.entries)if(e.assetId&&e.cat==='utilities')(m[e.assetId]=m[e.assetId]||new Set()).add(String(e.date).slice(0,7));RCA=S.entries;RCM={m,n:S.entries.length};return m}
+const rcShared=e=>!!e.assetId&&e.cat==='utilities'&&((rcMonths()[e.assetId]||new Set()).size>1),ownRc=e=>!!e.assetId&&!rcShared(e);
+/* which utility an entry is for. The words on it first, then what the same payee was for elsewhere at that home. */
+function utK(e){const k=blKindE(e);if(k)return UT_K.includes(k)?k:'';const v=normV(e.vendor);if(v.length<4||/^(utility|utilities)$/.test(v))return'';const K=new Set();for(const x of S.entries){if(x===e||x.cat!=='utilities'||x.prop!==e.prop)continue;const y=normV(x.vendor);if(y.length>3&&(y===v||y.startsWith(v+' ')||v.startsWith(y+' '))){const q=blKindE(x);if(UT_K.includes(q))K.add(q)}}return K.size===1?[...K][0]:''}
+/* where an uploaded bill belongs: an entry that's already there, or a new line */
+function utPlan(g){const A=N(g.amount),ym=g.ym||'';if(!g.prop||g.prop==='general'||!UT_K.includes(g.kind)||!(A>0)||!/^\d{4}-\d{2}$/.test(ym))return{};
+  const D=g.date&&g.date.slice(0,7)===ym?g.date:ym+'-15',C=S.entries.filter(e=>e.kind==='expense'&&e.cat==='utilities'&&e.prop===g.prop&&e.scope!=='owner'&&!e.forUnit&&N(e.amount)>0).map(e=>({e,k:utK(e),dd:Math.abs(dayNum(e.date)-dayNum(D)),da:Math.abs(N(e.amount)-A),same:String(e.date).slice(0,7)===ym,own:ownRc(e),est:blIsEst(e)})).filter(x=>x.k===g.kind||(!x.k&&x.da<.02&&x.dd<=45));
+  const dup=C.filter(x=>x.own&&x.da<.02&&(x.dd<=6||x.same)).sort((a,b)=>a.dd-b.dd)[0];if(dup)return{dup:dup.e};
+  const hit=C.filter(x=>!x.own&&!/ x 12\b|x 12\)/.test(x.e.desc||'')&&((x.da<.02&&x.dd<=25)||x.same||(x.dd<=12&&!x.est))).sort((a,b)=>(a.dd+(a.same?0:10)+(a.da<1?0:6)+(a.est?20:0))-(b.dd+(b.same?0:10)+(b.da<1?0:6)+(b.est?20:0)))[0];
+  if(!hit){const two=C.filter(x=>x.own&&x.same)[0];return two?{two:two.e}:{}}const B=N(hit.e.amount),fee=B>A&&B-A<=Math.max(2,A*.045),mode=hit.est?'est':hit.da<.02?'same':fee?'fee':(hit.e.parts||[]).length?'books':'diff';return{hit:hit.e,mode}}
+function utGuess(r0,pre){const g=blGuess(r0),K=BL_KINDS.find(k=>k[0]===g.kind)||BL_KINDS[10],dt=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'',bd=dt(r0.billDate),any=bd||dt(r0.dueDate);let kind=g.kind,prop=g.prop,ym=any?g.ym:'';
+  if(pre){if(!prop)prop=pre.prop;if(kind==='other')kind=pre.kind;if(!ym)ym=pre.ym}
+  const k2=BL_KINDS.find(k=>k[0]===kind)||K;return{_m:r0._m,util:true,split:!!g.by,sheet:!g.by&&!!g.unit,unit:g.unit,kind,cat:k2[2],treat:'expense',isBill:g.isBill,vendor:g.payee,amount:g.amount,date:bd&&bd.slice(0,7)===ym?bd:'',ym,prop,ps:g.ps,pe:g.pe,use:g.use,usageUnit:g.usageUnit,addr:g.addr,desc:k2[1]+' bill',confidence:g.conf,why:'',isEstimate:false,isDoc:false,docKind:'',moved:!!(pre&&pre.prop&&g.matched&&g.prop!==pre.prop)}}
+const utMon=ym=>{const d=new Date(ym+'-15T12:00');return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',year:'numeric'})},utDay=d=>{const t=new Date(d+'T12:00');return isNaN(t)?'':t.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const utSend=g=>{try{return UT_K.includes(g.kind)&&g.ym>=ymAdd(ymNow(),-1)&&blCanSend({prop:g.prop,kind:g.kind,bill:'',unit:''})}catch(e){return false}};
+function utCard(it,po){const g=it.guess,url=PREV[it.id]||(it.assetId&&String(it.assetType).startsWith('image/')?'/_blob/'+it.assetId:''),th=url?`<img class="th" src="${esc(url)}" alt="">`:`<div class="th">${String(it.type).includes('pdf')?'PDF':'FILE'}</div>`,id=esc(it.id),P=utPlan(g),big=g.split||g.sheet;
+  const M=[];for(let m=ymNow(),i=0;i<26;i++,m=ymAdd(m,-1))M.push(m);if(g.ym&&!M.includes(g.ym))M.unshift(g.ym);const amt=N(g.amount),em=P.hit?money(N(P.hit.amount),2):'',ed=P.hit?utDay(P.hit.date):'';
+  let n='';if(g.isBill===false)n+='<div class="utn bad">This doesn’t look like a bill. Check it before you file it.</div>';
+  if(g.moved)n+='<div class="utn">The address on this bill is for a different property than the one you tapped, so it’s going there.</div>';
+  if(!big){if(P.dup)n+=`<div class="utn bad">You already have this bill: ${esc(money(N(P.dup.amount),2))} on ${esc(utDay(P.dup.date))}, with its own receipt. Remove this copy, or put it in place of the old one.</div>`;
+    else if(P.hit){const w=it.use||(P.mode==='fee'||P.mode==='books'?'books':'bill');
+      n+=P.mode==='same'?`<div class="utn">Goes with the ${esc(em)} already in your books for ${esc(ed)}. It won’t be counted twice.</div>`:P.mode==='est'?`<div class="utn">Takes the place of Larenta’s ${esc(em)} estimate for ${esc(utMon(g.ym))}.</div>`
+       :`<div class="utn">Your books already have ${esc(em)} for ${esc(ed)}. Which amount did you pay?<label><input type="radio" name="use-${id}" data-iu="use" data-id="${id}" value="bill"${w==='bill'?' checked':''}><span>${esc(money(amt,2))}, from this bill</span></label><label><input type="radio" name="use-${id}" data-iu="use" data-id="${id}" value="books"${w==='books'?' checked':''}><span>${esc(em)}, from your books</span></label></div>`}
+    else if(P.two)n+=`<div class="utn bad">${esc(utMon(g.ym))} already has a ${esc(money(N(P.two.amount),2))} bill for this. File this one only if it’s a second bill.</div>`;
+    else if(g.prop&&g.ym&&amt)n+=`<div class="utn">New in your books for ${esc(utMon(g.ym))}.</div>`}
+  const send=!big&&utSend(g);
+  return`<div class="ibox">${th}<div><b data-nt>${esc(g.vendor||it.name||'Upload')}</b><div class="st">${g.confidence==='low'?'Hard to read. Check every number.':'Check it, then file it'}</div>
+   <div class="amt">${amt?esc(money(amt,2)):'No amount found'}</div>
+   <div class="utg"><div><label for="iup-${id}">Property</label><select id="iup-${id}" data-iu="prop" data-id="${id}">${g.prop?'':'<option value="">Which property?</option>'}${po(g.prop)}</select></div>
+    <div><label for="iuk-${id}">Utility</label><select id="iuk-${id}" data-iu="kind" data-id="${id}">${BL_KINDS.map(k=>`<option value="${k[0]}"${k[0]===g.kind?' selected':''}>${esc(k[1])}</option>`).join('')}</select></div>
+    <div><label for="ium-${id}">Month</label><select id="ium-${id}" data-iu="ym" data-id="${id}">${g.ym?'':'<option value="">Which month?</option>'}${M.map(m=>`<option value="${m}"${m===g.ym?' selected':''}>${esc(utMon(m))}</option>`).join('')}</select></div></div>${n}
+   ${it.saveErr?`<div class="warn">File not stored (${esc(it.saveErr)}). The details will still save.</div>`:''}
+   ${g.split?'<div class="small" style="margin-top:8px"><b>This bill lists each unit.</b> <span>Split it, and each tenant sees their own part.</span></div>':''}
+   ${send?`<label class="uts"><input type="checkbox" data-iu="send" data-id="${id}"${it.send===false?'':' checked'}><span>Also show it in the tenant app</span></label>`:''}
+   <div class="actions">${big?`<button class="btn sm pri" type="button" data-isplit="${id}">${g.split?'Split by unit':'Check and file it'}</button>`:`<button class="btn sm${P.dup?'':' pri'}" type="button" data-iadd="${id}">${P.dup?'Use this one instead':'File it'}</button>`}${BLRD[it.id]&&!big?`<button class="btn sm" type="button" data-iedit="${id}">Edit first</button>`:''}<button class="btn sm${P.dup?' pri':''}" type="button" data-irm="${id}">Remove</button></div></div></div>`}
+$('#inbox').addEventListener('change',e=>{const t=e.target.closest('[data-iu]');if(!t)return;const it=inboxItems().find(x=>x.id===t.dataset.id);if(!it)return;const k=t.dataset.iu,n=Object.assign({},it,{guess:Object.assign({},it.guess)});
+  if(k==='send')n.send=t.checked;else if(k==='use')n.use=t.value;else{if(!t.value)return;n.guess[k]=t.value;delete n.use;if(k==='kind'){n.guess.cat=(BL_KINDS.find(x=>x[0]===t.value)||BL_KINDS[10])[2];n.guess.desc=(BL_KINDS.find(x=>x[0]===t.value)||BL_KINDS[10])[1]+' bill'}if(k==='ym'&&n.guess.date.slice(0,7)!==t.value)n.guess.date='';if(k==='prop'){n.guess.moved=false;n.guess.sheet=false;n.guess.unit=''}}
+  putInbox(n).catch(err)});
+async function utFile(id,quiet){const it=inboxItems().find(x=>x.id===id);if(!it)return false;const g=it.guess,no=m=>{if(!quiet)toast(m);return false};if(g.split||g.sheet)return quiet?'split':(await blFromInbox(id),'open');
+  if(!g.prop)return no('Pick which property first');if(!/^\d{4}-\d{2}$/.test(g.ym||''))return no('Pick the month first');if(!(N(g.amount)>0)){if(!quiet){if(BLRD[id])await blFromInbox(id);else toast('No amount found. Remove it and try a clearer photo.')}return false}
+  if(quiet&&(g.isBill===false||g.confidence==='low'))return false;
+  const P=utPlan(g);if((P.dup||P.two)&&quiet)return'dup';if(quiet&&P.mode==='diff'&&!it.use)return false;const K=BL_KINDS.find(k=>k[0]===g.kind)||BL_KINDS[10],util=UT_K.includes(g.kind),old=P.dup||P.hit,day=g.date||g.ym+'-15';let d,b=null;
+  if(old){const use=P.dup||P.mode==='same'?'books':it.use||(P.mode==='fee'||P.mode==='books'?'books':'bill');d=Object.assign({},old);if(use==='bill'){d.amount=Math.round(N(g.amount)*100)/100;if((d.parts||[]).length){delete d.parts;delete d.partsAll;delete d.partsUnit}}
+    if(blIsEst(old)){d.desc=K[1]+', '+propName(g.prop)+', '+ymName(g.ym);d.date=day;d.vendor=g.vendor||d.vendor}else if(/^(electric|gas|water|internet) (utility|provider)|^utility$/i.test(String(d.vendor||''))&&g.vendor)d.vendor=g.vendor}
+  else{b=S.profile.bills.find(x=>!x.off&&x.prop===g.prop&&(util?blKindOf(x)===g.kind:x.cat===K[2]&&normV(x.vendor)===normV(g.vendor)));
+    if(!b){b={id:uid('b'),name:(g.kind==='other'&&g.vendor?g.vendor:K[1])+', '+propName(g.prop),vendor:g.vendor||'',prop:g.prop,scope:'common',cat:K[2],amount:'',pct:100,fixed:false,day:Math.min(28,Math.max(1,+day.slice(8)||1)),start:ymNow()};S.profile.bills.push(b);saveProfile()}
+    d=billDoc(b,g.ym,g.amount);if(S.entries.some(e=>e.id===d.id))d.id+='-'+Date.now().toString(36);d.date=day;d.desc=K[1]+', '+propName(g.prop)+', '+ymName(g.ym);if(g.vendor)d.vendor=g.vendor}
+  if(util)d.util=g.kind;if(g.ps)d.billStart=g.ps;if(g.pe)d.billEnd=g.pe;if(it.assetId){d.assetId=it.assetId;d.assetType=it.assetType}
+  const keep=String(d.note||'').replace(/Logged automatically from Monthly bills\.?|From Monthly bills\.?|Read from the uploaded bill by Larenta AI and checked by you\.( Service address: [^·]*?\.(?= |$))?( Total use: [^.]*\.)?/g,'').replace(/^[\s·]+|[\s·]+$/g,'').replace(/\s*·\s*·\s*/g,' · ');
+  d.note=[/^estimate|budget estimate/i.test(keep)?'':keep,'Read from the uploaded bill by Larenta AI and checked by you.'+(g.addr?' Service address: '+g.addr+'.':'')+(g.use&&g.usageUnit?` Total use: ${Math.round(g.use).toLocaleString('en-US')} ${g.usageUnit}.`:'')].filter(Boolean).join(' · ');
+  await putEntry(d);
+  /* Larenta's own guess for the same month steps out of the way */
+  if(util){const G=S.entries.filter(e=>e.id!==d.id&&blIsEst(e)&&e.prop===g.prop&&utK(e)===g.kind&&String(e.date).slice(0,7)===g.ym);if(G.length)await clAside(G)}
+  try{aiTrainNote('bill',it.g0,{payee:g.vendor||'',kind:g.kind||'',amount:N(d.amount),ym:g.ym,prop:g.prop,unit:''},it.assetId,it.g0&&it.g0._m)}catch(x){}try{actLog(`Filed ${g.vendor||K[1]} bill (${money(N(d.amount),2)}) under ${propName(g.prop)}`,'Read by Larenta AI · approved by you')}catch(x){}
+  if(utSend(g)&&it.send!==false&&window.__hubSend)window.__hubSend({pid:g.prop,util:g.kind,ym:g.ym,amount:N(d.amount),vendor:g.vendor||'',usage:g.use||0,usageUnit:g.usageUnit||'',start:g.ps||'',end:g.pe||'',parts:null,unit:''}).then(({n})=>{if(n)toast(n===1?'Filed, and in 1 tenant’s app':`Filed, and in ${n} tenants’ apps`)}).catch(()=>toast('Filed. It didn’t reach the tenant app, so share it from Tenant hub.'));
+  await delInbox(id);if(!quiet){toast(`Filed: ${K[1]}, ${propName(g.prop)}, ${utMon(g.ym)}`);return'filed'}return true}
+
+/* ---------- which months still need their own bill ---------- */
+function renderUtGrid(){const el=$('#utGrid');if(!el)return;const Y=S.year,now=ymNow(),op=new Set([...el.querySelectorAll('details[data-ug][open]')].map(d=>d.dataset.ug)),L=S.entries.filter(e=>yOf(e.date)===Y&&e.kind==='expense'&&e.cat==='utilities'&&e.scope!=='owner'&&e.prop!=='general');let h='';
+  for(const p of props()){const E=L.filter(e=>e.prop===p.id).map(e=>({e,k:utK(e)})),on=new Set(E.map(x=>x.k).concat((S.profile.bills||[]).filter(b=>!b.off&&b.prop===p.id).map(blKindOf))),K=UT_K.filter(k=>on.has(k)),U=E.filter(x=>!x.k);if(!K.length&&!U.length)continue;
+    const first=E.map(x=>String(x.e.date).slice(0,7)).sort()[0]||'',from=[(p.inService||p.bought||'').slice(0,7),first].filter(Boolean).sort()[0]||Y+'-01';
+    h+=`<div class="card" style="margin-top:12px"><h3 data-nt style="margin:0 0 6px">${esc(p.name)}</h3>`+K.map(k=>{let own=0,due=0;const M=Array.from({length:12},(_,i)=>{const ym=Y+'-'+pad(i+1),R=E.filter(x=>x.k===k&&String(x.e.date).slice(0,7)===ym).map(x=>x.e),off=ym>now||ym<from,st=R.length?R.every(ownRc)?'y':'h':off?'f':'';if(st==='y')own++;if(st!=='f')due++;return{ym,R,st,i}}),key=p.id+'|'+k;
+      return`<details class="utr" data-ug="${esc(key)}"${op.has(key)?' open':''}><summary><span class="hd"><b>${UT_N[k]}</b><span>${own} of ${due} months have a bill</span></span><span class="utm" aria-hidden="true">${M.map(m=>`<i class="${m.st}">${'JFMAMJJASOND'[m.i]}</i>`).join('')}</span></summary>
+       ${M.filter(m=>m.st!=='f').reverse().map(m=>(m.R.length?m.R:[null]).map(e=>`<div class="utl"><div><b>${esc(utMon(m.ym))}</b>${e?` · ${esc(money(N(e.amount),2))}`:''}<span class="small mut">${!e?'No bill yet':ownRc(e)?'Has its own bill':e.assetId?'One picture covers several bills':blIsEst(e)?'Larenta’s estimate':'No bill attached'}</span></div>${e&&ownRc(e)?`<a class="btn sm" href="/_blob/${esc(e.assetId)}" target="_blank" rel="noopener">Open</a>`:`<button class="btn sm" type="button" data-utup="${esc(p.id)}|${k}|${m.ym}">Upload</button>`}</div>`).join('')).join('')}</details>`}).join('')
+     +(U.length?`<div style="border-top:1px solid var(--line);padding-top:10px"><b>Which utility is this?</b>${U.map(({e})=>`<div class="utl"><div><b data-nt>${esc(e.vendor||e.desc||'Entry')}</b><span class="small mut">${esc(utDay(e.date))} · ${esc(money(N(e.amount),2))}</span></div><select data-utset="${esc(e.id)}" aria-label="Which utility is this?" style="width:auto;min-height:42px"><option value="">Pick one</option>${UT_K.map(k=>`<option value="${k}">${UT_N[k]}</option>`).join('')}</select></div>`).join('')}</div>`:'')+'</div>'}
+  el.innerHTML=h?`<h3 style="margin-top:20px">Utility bills in ${esc(Y)}</h3><p class="small mut" style="margin:2px 0 0">Tap a row to see each month and add what’s missing. Some bills come every 2 or 3 months, so gaps can be normal.</p><div class="utk"><span><i class="y"></i>Has its own bill</span><span><i class="h"></i>In your books, no bill of its own</span><span><i></i>Nothing yet</span></div>${h}`:''}
+document.addEventListener('change',e=>{const t=e.target.closest('[data-utset]');if(!t||!t.value)return;const x=S.entries.find(y=>y.id===t.dataset.utset);if(!x)return;S.quiet=true;putEntry(Object.assign({},x,{util:t.value})).then(()=>{toast('Got it');renderUtGrid()}).catch(err).finally(()=>setTimeout(()=>{S.quiet=false},800))});
+
+/* ---------- clean up my ledger: set entries aside, never delete ---------- */
+const asideL=()=>S.all.filter(e=>e.superseded==='aside'),CL={off:new Set(),on:new Set(),undo:null,busy:false};
+async function clAside(L){const ids=L.map(e=>e.id).filter(id=>/^bill-/.test(id));if(ids.length){S.profile.billSkip=[...new Set([...(S.profile.billSkip||[]),...ids])];await saveProfileNow()}const q=S.quiet;S.quiet=true;try{await putEntries(L.map(e=>Object.assign({},e,{superseded:'aside',asideAt:today()})))}finally{setTimeout(()=>{S.quiet=q||false},1500)}}
+async function clBack(L){const ids=new Set(L.map(e=>e.id)),q=S.quiet;S.quiet=true;try{await putEntries(L.map(e=>{const x=Object.assign({},e);delete x.superseded;delete x.asideAt;return x}));S.profile.billSkip=(S.profile.billSkip||[]).filter(x=>!ids.has(x));await saveProfileNow()}finally{setTimeout(()=>{S.quiet=q||false},1500)}}
+function clGroups(){const E=S.entries.filter(e=>inYear(e)&&e.kind==='expense'),used=new Set(),take=f=>E.filter(e=>!used.has(e.id)&&f(e)&&used.add(e.id)),pays=new Set(auditFind().map(x=>x.act.pay).filter(Boolean));
+  return[{k:'est',on:1,t:'Monthly amounts Larenta filled in',d:'Bills set to “same every month” logged themselves. They’re guesses, not real bills.',L:take(blIsEst)},
+   {k:'util',on:1,t:'Utilities with no receipt',d:'Typed in as a total, with no bill attached.',L:take(e=>e.cat==='utilities'&&!e.assetId&&!(e.parts||[]).length)},
+   {k:'pay',on:0,t:'A payment for a bill that’s already here',d:'Counted twice. These have a receipt, so they stay unless you tick this.',L:take(e=>pays.has(e.id))},
+   {k:'shared',on:0,t:'Real bills that share one picture',d:'One picture covers several months. Keep them for now. When you upload each month’s own bill, it takes this picture’s place.',L:take(rcShared)},
+   {k:'other',on:0,t:'Other costs with no receipt',d:'These may be real costs you can still deduct, so they stay unless you tick them.',L:take(e=>!e.assetId&&!(e.parts||[]).length&&!/^estint-/.test(e.id))}].filter(g=>g.L.length).map(g=>Object.assign(g,{pick:g.L.filter(e=>g.on?!CL.off.has(e.id):CL.on.has(e.id))}))}
+const clSum=L=>L.reduce((a,e)=>a+N(e.amount),0);
+function renderClean(){const el=$('#clBody');if(!el||CL.busy)return;const G=clGroups(),P=G.flatMap(g=>g.pick),A=asideL(),op=new Set([...el.querySelectorAll('details[data-cld][open]')].map(d=>d.dataset.cld)),gone=new Set(P.map(e=>e.id)),all=S.entries.filter(e=>inYear(e)&&e.kind==='expense'),keep=all.filter(e=>!gone.has(e.id)),rc=all.filter(e=>e.assetId).length,row=(e,i)=>`<label class="clr">${i}<span class="d"><b>${esc(e.vendor||e.desc||'Entry')}</b><span class="small mut">${esc(utDay(e.date))} · ${esc(propName(e.prop))}</span></span><span>${esc(money(N(e.amount),2))}</span></label>`;
+  el.innerHTML=(CL.undo?`<div class="card out" style="padding:16px"><b style="font-size:18px">Done. ${CL.undo.ids.length} set aside.</b><div class="clbig"><div><span class="small mut">Costs before</span><b>${esc(money(CL.undo.was))}</b></div><div><span class="small mut">Costs now</span><b>${esc(money(clSum(all)))}</b></div></div><p class="small mut" style="margin:10px 0 0">Next, add each utility bill. Larenta puts it in the right home and month.</p><div class="actions" style="margin-top:12px"><button class="btn pri" type="button" data-go="bills">See which bills are missing</button><button class="btn" type="button" data-clundo>Undo</button></div></div>`:'')
+   +`<div class="card" style="margin-top:12px"><b>${esc(S.year)}: ${rc} cost${rc===1?'':'s'} with a receipt</b><p class="small mut" style="margin:4px 0 0">Those stay right where they are. Rent, trips and tax papers aren’t touched either.</p></div>`
+   +(G.length?`<h3 style="margin-top:22px">${CL.undo&&!P.length?'Still here, in case you want to set it aside':'What to set aside'}</h3>${G.map(g=>`<div class="cln"><input type="checkbox" data-clg="${g.k}" id="clg-${g.k}"${g.pick.length?' checked':''}><div><div class="t"><label for="clg-${g.k}" style="margin:0"><b>${g.t}</b></label><span>${esc(money(clSum(g.L)))}</span></div><p class="small mut" style="margin:3px 0 0">${g.d}</p><details data-cld="${g.k}"${op.has(g.k)?' open':''}><summary>${g.pick.length&&g.pick.length<g.L.length?`${g.pick.length} of ${g.L.length} picked`:`Show ${g.L.length} entr${g.L.length===1?'y':'ies'}`}</summary>${g.L.slice().sort((a,b)=>String(b.date).localeCompare(a.date)).map(e=>row(e,`<input type="checkbox" data-cle="${esc(e.id)}" data-on="${g.on}"${gone.has(e.id)?' checked':''}>`)).join('')}</details></div></div>`).join('')}
+     ${P.length?`<div class="card" style="margin-top:14px"><div class="clbig" style="margin-top:0"><div><span class="small mut">Costs in your books now</span><b>${esc(money(clSum(all)))}</b></div><div><span class="small mut">After this</span><b>${esc(money(clSum(keep)))}</b></div></div></div>
+     <div class="clgo"><button class="btn pri" type="button" id="clGo">Set aside ${P.length} · ${esc(money(clSum(P)))}</button></div>`:'<p class="small mut" style="margin:12px 0 0">Tick anything you want to set aside.</p>'}`:CL.undo?'':'<p class="mut" style="margin-top:14px">Everything left has a receipt. Nothing to clean up.</p>')
+   +(A.length?`<details class="card" data-cld="aside" style="margin-top:22px"${op.has('aside')?' open':''}><summary style="cursor:pointer"><b>Set aside (${A.length})</b> <span class="small mut">${esc(money(clSum(A)))}</span></summary><p class="small mut" style="margin:8px 0 4px">These don’t count in your books, taxes or CPA packet.</p><div class="actions" style="margin:8px 0"><button class="btn sm" type="button" data-clall>Put all back</button><button class="btn sm" type="button" data-clpurge>Delete for good</button></div>${A.slice().sort((a,b)=>String(b.date).localeCompare(a.date)).map(e=>`<div class="utl"><div><b data-nt>${esc(e.vendor||e.desc||'Entry')}</b> · ${esc(money(N(e.amount),2))}<span class="small mut">${esc(utDay(e.date))} ${esc(String(e.date).slice(0,4))} · ${esc(propName(e.prop))}</span></div><button class="btn sm" type="button" data-clback="${esc(e.id)}">Put it back</button></div>`).join('')}</details>`:'')}
+$('#v-clean').addEventListener('change',e=>{const t=e.target;if(t.dataset.clg){const g=clGroups().find(x=>x.k===t.dataset.clg);if(!g)return;for(const x of g.L){if(g.on)t.checked?CL.off.delete(x.id):CL.off.add(x.id);else t.checked?CL.on.add(x.id):CL.on.delete(x.id)}renderClean()}
+  else if(t.dataset.cle){const id=t.dataset.cle;if(t.dataset.on==='1')t.checked?CL.off.delete(id):CL.off.add(id);else t.checked?CL.on.add(id):CL.on.delete(id);renderClean()}});
+$('#v-clean').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const run=async(f,done)=>{b.disabled=true;b.textContent='Working…';CL.busy=true;try{await f();done&&toast(done)}catch(x){err(x)}finally{CL.busy=false;renderClean();renderAlerts()}};
+  if(b.id==='clGo'){const P=clGroups().flatMap(g=>g.pick);if(!P.length)return;confirmTap(b,`Tap again to set aside ${P.length}`,()=>run(async()=>{const was=clSum(S.entries.filter(x=>inYear(x)&&x.kind==='expense')),lines=[...new Set(P.filter(blIsEst).map(x=>x.bill))].map(id=>S.profile.bills.find(x=>x.id===id)).filter(x=>x&&x.fixed);
+      lines.forEach(x=>{x.fixed=false});await clAside(P);CL.undo={ids:P.map(x=>x.id),was,lines:lines.map(x=>x.id)};window.scrollTo({top:0,behavior:'smooth'});try{actLog(`Set aside ${P.length} ledger entries (${money(clSum(P))})`,'You')}catch(x){}},`${P.length} set aside`))}
+  else if(b.hasAttribute('data-clundo')){const u=CL.undo;if(!u)return;run(async()=>{const I=new Set(u.ids);u.lines.forEach(id=>{const x=S.profile.bills.find(y=>y.id===id);if(x)x.fixed=true});await clBack(asideL().filter(x=>I.has(x.id)));CL.undo=null},'Put back')}
+  else if(b.dataset.clback)run(()=>clBack(asideL().filter(x=>x.id===b.dataset.clback)),'Put back');
+  else if(b.hasAttribute('data-clall'))confirmTap(b,'Tap again to put all back',()=>run(async()=>{await clBack(asideL());CL.undo=null},'Put back'));
+  else if(b.hasAttribute('data-clpurge'))confirmTap(b,'Tap again. This can’t be undone.',()=>run(async()=>{const L=asideL(),F=new Set(L.map(x=>x.assetId).filter(Boolean));S.quiet=true;try{for(const x of L)await delEntry(x.id);if(assets)for(const f of F)if(!S.all.some(x=>x.assetId===f)&&!S.inbox.some(x=>x.assetId===f))await assets.delete(f).catch(()=>{});CL.undo=null}finally{setTimeout(()=>{S.quiet=false},1500)}},'Deleted'))});
+
 /* ---------- alerts for home ---------- */
 function alerts(){ensure();const ym=ymNow(),d=new Date().getDate(),rent=[],bills=[];
   for(const u of S.profile.units){const st=unitStatus(u,ym);if(st.k==='m'&&d>=N(u.due||1)+5)rent.push(u)}
@@ -5298,7 +5448,7 @@ document.addEventListener('click',async ev=>{const c=ev.target.closest('[data-ag
 addEventListener('hashchange',()=>{if(location.hash==='#advisor')agRemote()});
 
 /* ---------- Ask Larenta: an AI agent that reads your records, shows its sources and only suggests actions you approve ---------- */
-const AG_SCREENS={rent:'Rent tracker',bills:'Monthly bills',audit:'Check my books',tenants:'Tenant files',repair:'Repair or improvement?',ledger:'Ledger',yearend:'Year-end checklist',trips:'Mileage tracker',hours:'Hours log',packet:'CPA packet',property:'Homes',import:'Bank import'};
+const AG_SCREENS={rent:'Rent tracker',bills:'Monthly bills',audit:'Check my books',clean:'Clean up my ledger',tenants:'Tenant files',repair:'Repair or improvement?',ledger:'Ledger',yearend:'Year-end checklist',trips:'Mileage tracker',hours:'Hours log',packet:'CPA packet',property:'Homes',import:'Bank import'};
 let AGREF=null;
 function agData(maxE){ensure();const ym=ymNow(),pv=naAddM(ym,-1),T=totals(),Y=S.year,R={P:{},U:{},E:{},rev:{}};
   const P=props().map((p,i)=>{const k='P'+(i+1);R.P[k]=p.id;R.rev[p.id]=k;return{p,k}}),U=(S.profile.units||[]).map((u,i)=>{const k='U'+(i+1);R.U[k]=u.id;R.rev[u.id]=k;return{u,k}});
@@ -5656,12 +5806,12 @@ function rnLater(){setTimeout(()=>{if(!rnDirty)return;const a=document.activeEle
 
 /* ---------- recurring bills ---------- */
 const billId=(b,ym)=>'bill-'+b.id+'-'+ym;
-const billEntry=(b,ym)=>ent(billId(b,ym));
+const billEntry=(b,ym)=>S.entries.find(e=>e.id===billId(b,ym));
 function billDoc(b,ym,amt){const pct=b.pct==null||b.pct===''?100:N(b.pct),a=Math.round(N(amt)*pct)/100;
   return{id:billId(b,ym),kind:'expense',date:ym+'-'+pad(Math.min(28,N(b.day||1))),prop:b.prop,scope:b.scope||'common',cat:b.cat||'utilities',treat:'expense',amount:a,vendor:b.vendor||b.name,desc:b.name+', '+ymName(ym),note:(pct<100?`${money(N(amt),2)} bill × ${pct}% rental use. `:'')+(b.fixed?'Logged automatically from Monthly bills.':'From Monthly bills.'),bill:b.id,created:Date.now()}}
 let autoBilled=false;
 /* the real bills behind a "same every month" bill: same home, same kind, logged some other way */
-const blKindE=e=>{const t=((e.desc||'')+' '+(e.vendor||'')).toLowerCase(),g=/\bgas\b|therm|propane/.test(t),l=/electric|kwh/.test(t);return g&&l?'':blKindOf({name:e.desc,vendor:e.vendor})};
+const blKindE=e=>{if(e.util)return e.util;const t=((e.desc||'')+' '+(e.vendor||'')).toLowerCase(),g=/\bgas\b|therm|propane/.test(t),l=/electric|kwh/.test(t);return g&&l?'':blKindOf({name:e.desc,vendor:e.vendor})};
 const blIsEst=e=>!!e.bill&&/^Logged automatically|Logged automatically from Monthly bills/.test(e.note||'')&&!e.assetId&&!(e.parts||[]).length;
 function blReal(b){const k=blKindOf(b);if(!k)return[];return S.entries.filter(e=>e.kind==='expense'&&e.cat==='utilities'&&!e.bill&&e.prop===b.prop&&e.scope!=='owner'&&N(e.amount)>0&&blKindE(e)===k)}
 function blCovers(e,b,ym){const m=String(e.date).slice(0,7),n=Math.min(12,Math.max(1,Math.round(N(e.amount)/Math.max(1,N(b.amount)))));if(ym<=m&&ym>=ymAdd(m,1-n))return true;return Math.abs(dayNum(e.date)-dayNum(ym+'-'+pad(Math.min(28,N(b.day||1)))))<=31}
@@ -5674,7 +5824,7 @@ const blSplits=b=>!!window.LrParts&&!!blKindOf(b)&&(S.profile.units||[]).filter(
 function blByUnit(id){const b=S.profile.bills.find(x=>x.id===id),ym=$('#blMonth').value||ymNow(),e=billEntry(b,ym),typed=$(`[data-blamt="${id}"]`),P=window.LrParts,parts=P.blank(b.prop),K={electric:'kWh',gas:'therms',water:'gallons'};(e&&e.parts||[]).forEach(x=>{const o=parts.find(y=>y.u===x.u);if(o){o.amt=N(o.amt)+N(x.amt);o.use=N(o.use)+N(x.use)||''}else parts.push({label:'',u:x.u,amt:x.amt,use:x.use||''})});
   const g={payee:b.vendor||'',kind:blKindOf(b),amount:e?((e.parts||[]).length&&Math.abs(e.parts.reduce((a,x)=>a+N(x.amt),0)-N(e.amount))<.02?'':N(e.amount)):typed&&typed.value!==''?N(typed.value):'',ym,prop:b.prop,bill:b.id,unit:'',day:N(b.day)||1,isBill:true,usageUnit:(e&&e.partsUnit)||K[blKindOf(b)]||'',ps:(e&&e.billStart)||'',pe:(e&&e.billEnd)||''};g.by={pid:b.prop,parts,left:'me',how:'',unit:g.usageUnit,total:()=>BLX.g.amount};
   Object.assign(BLX,{keep:null,inbox:null,file:null,type:'',g,g0:null,P:null,res:null,msg:'Type each unit’s dollars. Leave a unit blank if it isn’t on the bill. You can leave the total blank too.',st:'check',run:(BLX.run||0)+1});blSheet();$('#blSheet').hidden=false}
-function renderBills(){ensure();{const a=$('#blAuto');if(a)a.innerHTML=window.LrParts&&LrParts.autoBox&&props().some(p=>(S.profile.units||[]).filter(u=>u.prop===p.id&&u.active!==false).length>1)?LrParts.autoBox():''}const ym=$('#blMonth').value||ymNow();if(!$('#blMonth').value)$('#blMonth').value=ym;
+function renderBills(){ensure();try{renderUtGrid()}catch(x){console.warn(x)}{const a=$('#blAuto');if(a)a.innerHTML=window.LrParts&&LrParts.autoBox&&props().some(p=>(S.profile.units||[]).filter(u=>u.prop===p.id&&u.active!==false).length>1)?LrParts.autoBox():''}const ym=$('#blMonth').value||ymNow();if(!$('#blMonth').value)$('#blMonth').value=ym;
   const catO=s=>CATS.filter(c=>c[0]!=='improvement').map(c=>`<option value="${c[0]}"${c[0]===s?' selected':''}>${esc(c[1])}</option>`).join('');
   const was=new Set([...$('#blList').querySelectorAll('details[data-dk]')].filter(d=>d.open).map(d=>d.dataset.dk));let nLog=0,nTo=0,tot=0;
   const card=b=>{const e=billEntry(b,ym),before=ym<(b.start||'0').slice(0,7);if(e){nLog++;tot+=N(e.amount)}else if(!before&&!b.off)nTo++;
@@ -5721,7 +5871,7 @@ Reply with ONLY one JSON object:
 {"isBill": boolean (false if this is not a bill, invoice, statement or receipt),
  "payee": string (the company that sent the bill, never the landlord),
  "kind": one of ${JSON.stringify(BL_KINDS.map(k=>k[0]))},
- "amount": number or null (the charges for this billing period; if only a total due is shown use that),
+ "amount": number or null (the charges for this billing period; on a budget billing or levelized plan, this month's budget amount; if only a total due is shown use that; never add an unpaid earlier balance),
  "billDate": "YYYY-MM-DD" or null (statement or invoice date),
  "dueDate": "YYYY-MM-DD" or null,
  "serviceAddress": string or null (the service address exactly as printed, with any unit or apartment number; not the mailing address if they differ),
@@ -5766,7 +5916,7 @@ function blSheet(){const g=BLX.g||{},b=$('#blBody');if(window.LrParts)LrParts.bi
    <p class="rm-lock"><span>Nothing is saved until you tap Log it. The bill ${assets?'is kept with the entry so you can open it later.':'details will be saved; the file itself can’t be stored in this view.'}</span></p>
    <div class="actions"><button class="btn pri" type="button" id="blGo">Log it</button><button class="btn" type="button" data-blx>Cancel</button></div>`}
 const blUtil=g=>{const c=S.profile.bills.find(x=>x.id===g.bill),k=c?blKindOf(c):g.kind;return ['electric','gas','water','trash','internet'].includes(k)?k:''},blKindOf=c=>{const s=[c.name,c.vendor].join(' ').toLowerCase();return c.util||(/\bgas\b|heat|therm|propane/.test(s)?'gas':/electric|power|energy|edison|kwh/.test(s)?'electric':/water|sewer/.test(s)?'water':/trash|waste|garbage|refuse/.test(s)?'trash':/internet|wi-?fi|cable|broadband/.test(s)?'internet':'')};
-const blDup=g=>{try{if(g.entry)return ent(g.entry)||null;const K=BL_KINDS.find(k=>k[0]===g.kind);return !g.bill&&g.prop&&g.prop!=='general'&&N(g.amount)>0&&K&&K[2]==='utilities'&&window.LrParts&&LrParts.inBooks?LrParts.inBooks(g.prop,{ym:g.ym||ymNow(),end:g.pe||'',amount:g.amount}):null}catch(e){return null}};
+const blDup=g=>{try{if(g.entry)return ent(g.entry)||null;const K=BL_KINDS.find(k=>k[0]===g.kind);return !g.bill&&g.prop&&g.prop!=='general'&&N(g.amount)>0&&K&&K[2]==='utilities'?((window.LrParts&&LrParts.inBooks?LrParts.inBooks(g.prop,{ym:g.ym||ymNow(),end:g.pe||'',amount:g.amount}):null)||(!g.unit&&!g.by?utPlan({prop:g.prop,kind:g.kind,ym:g.ym,date:g.bd||'',amount:g.amount}).hit:null)):null}catch(e){return null}};
 const blCanSend=g=>{try{if(!g.prop||!blUtil(g))return false;if(g.by&&window.__hubHomes){const H=__hubHomes(g.prop);return g.by.parts.some(x=>H.includes(x.u))}const J=window.__hubJoined?window.__hubJoined(g.prop):[];return J.length>0&&(g.by?g.by.parts.some(x=>J.includes(x.u)):g.unit?J.includes(g.unit):true)}catch(e){return false}};
 /* one unit's own bill, in a month that already has another unit's: they add up instead of replacing each other */
 function blJoin(g,ex){if(g.by||!g.unit||!ex||!window.LrParts||!(N(g.amount)>0))return'';const J=LrParts.join(ex,g.unit,N(g.amount)),nm=u=>esc(LrParts.nameOf(g.prop,u));return J.adds?`This adds ${nm(g.unit)} next to ${J.had.map(nm).join(', ')}. ${esc(ymName(g.ym))} comes to ${esc(money(J.total,2))}.`:J.swaps?`This updates ${nm(g.unit)}. ${esc(ymName(g.ym))} comes to ${esc(money(J.total,2))}.`:''}
@@ -5818,7 +5968,7 @@ async function blCommit(go,auto){const g=BLX.g,undo=[],box=BLX.inbox,keep=BLX.ke
     if(made)saveProfile();
     const old=dup||billEntry(b,g.ym),d=dup?Object.assign({},dup,{amount:N(g.amount)}):Object.assign({},old||{},billDoc(b,g.ym,g.amount));undo.push({entry:d.id,was:old?Object.assign({},old):null});if(old&&old.created)d.created=old.created;if(!old&&g.bd&&g.bd.slice(0,7)===g.ym)d.date=g.bd;if(g.payee)d.vendor=g.payee;if(un){d.forUnit=un.id;if(b)d.desc=b.name+', '+ymName(g.ym)+' · '+un.name}
     d.note=(dup&&dup.note&&!/By unit:|Read from the uploaded/.test(dup.note)?dup.note+' · ':'')+(b&&N(b.pct||100)<100?`${money(N(g.amount),2)} bill × ${b.pct}% rental use. `:'')+(auto?'Read from the uploaded bill by Larenta AI. Every unit matched and it added up to the total.':g.ai?'Read from the uploaded bill by Larenta AI and checked by you.':BLX.file?'From the uploaded bill.':'Typed in by you.')+(g.addr?' Service address: '+g.addr+'.':'');
-    if(as&&!(dup&&dup.assetId)){d.assetId=as.id;d.assetType=as.type}if(g.ps)d.billStart=g.ps;if(g.pe)d.billEnd=g.pe;
+    if(as&&!(dup&&dup.assetId&&ownRc(dup))){d.assetId=as.id;d.assetType=as.type}if(g.ps)d.billStart=g.ps;if(g.pe)d.billEnd=g.pe;
     if(BX2){delete d.forUnit;LrParts.put(d,g.prop,BX2.P,g.usageUnit,true,old);LrParts.save(g.by);saveProfile()}
     else if(un&&b&&window.LrParts&&K[2]==='utilities'&&N(b.pct||100)===100){const J=LrParts.join(old,un.id,N(g.amount));if(J.adds||J.swaps){d.amount=J.total;d.desc=b.name+', '+ymName(g.ym)}LrParts.put(d,g.prop,[{u:un.id,amt:N(g.amount),use:g.use||0}],g.usageUnit,false,J.adds||J.swaps?old:null)}
     else{if(old&&old.parts&&!un){delete d.parts;delete d.partsAll;delete d.partsUnit}if(g.use&&g.usageUnit&&K[2]==='utilities')d.note+=` Total use: ${Math.round(g.use).toLocaleString('en-US')} ${g.usageUnit}.`}
@@ -6703,7 +6853,7 @@ $('#v-import').addEventListener('click',e=>{const I=ibState(),t=e.target;
     r.st=a==='skip'?'skip':'add';r.act=a==='replace'?'replace':a==='add'?'add':'';r.ed=1;ibRow(I,r,false);ibRefresh(I,true);ibSave()}});
 
 
-function renderTool(v){v=v||location.hash.slice(1);const sec=document.getElementById('v-'+v),op=sec?[...sec.querySelectorAll('details.ed')].map(d=>d.open):[];try{({tools:renderHub,yearend:renderYE,trips:renderTrips,hours:renderHours,rent:renderRent,bills:renderBills,project:renderProject,tenants:renderTenants,play:renderPlay,paydown:renderPaydown,f1098:renderF1098,packet:renderPacket,audit:renderAudit,import:renderImport,savings:renderSavings,auto:renderAuto,finder:renderFinder,crew:renderCrew,coach:renderCoach,watch:renderWatch,help:renderHelp,crewhq:renderCrewHQ,hub:()=>{if(window.__hubRender)window.__hubRender();else{const b=document.getElementById('hubBody');if(b)b.innerHTML='<p class="small mut">Loading…</p>'}},repair:()=>{const el=$('#rpProp'),v=el.value,ok=v&&(v==='general'||props().some(p=>p.id===v));el.innerHTML=propOpts(ok?v:(props()[0]&&props()[0].id))}}[v]||(()=>{}))()}catch(x){console.warn(x)}if(sec)[...sec.querySelectorAll('details.ed')].forEach((d,i)=>{if(op[i])d.open=true})}
+function renderTool(v){v=v||location.hash.slice(1);const sec=document.getElementById('v-'+v),op=sec?[...sec.querySelectorAll('details.ed')].map(d=>d.open):[];try{({tools:renderHub,yearend:renderYE,trips:renderTrips,hours:renderHours,rent:renderRent,bills:renderBills,project:renderProject,tenants:renderTenants,play:renderPlay,paydown:renderPaydown,f1098:renderF1098,packet:renderPacket,audit:renderAudit,clean:renderClean,import:renderImport,savings:renderSavings,auto:renderAuto,finder:renderFinder,crew:renderCrew,coach:renderCoach,watch:renderWatch,help:renderHelp,crewhq:renderCrewHQ,hub:()=>{if(window.__hubRender)window.__hubRender();else{const b=document.getElementById('hubBody');if(b)b.innerHTML='<p class="small mut">Loading…</p>'}},repair:()=>{const el=$('#rpProp'),v=el.value,ok=v&&(v==='general'||props().some(p=>p.id===v));el.innerHTML=propOpts(ok?v:(props()[0]&&props()[0].id))}}[v]||(()=>{}))()}catch(x){console.warn(x)}if(sec)[...sec.querySelectorAll('details.ed')].forEach((d,i)=>{if(op[i])d.open=true})}
 
 
 document.getElementById('gShow').addEventListener('click',()=>{const i=document.getElementById('gPass'),b=document.getElementById('gShow'),on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Hide password':'Show password');i.focus()});
@@ -7058,7 +7208,7 @@ fillSelects();setKind('expense');resetForm();route();renderAll();renderChat();
   try{assets=await claude.use('assets')}catch(e){assets=null}
   try{sample=await claude.use('sample');if(sample){const l=await sample.limits().catch(()=>null);imgOK=!!(l&&l.images)}}catch(e){sample=null}
   if(!db){clearTimeout(to);setMode('local','Cloud sync isn’t available in this view, so entries are saved on this device only. Check your connection and reload to sync across devices.');
-    try{const L=JSON.parse(localStorage.getItem('ttl-local')||'null');if(L){if(L.profile)S.profile=L.profile;S.entries=L.entries||[];S.turns=L.turns||[];S.past=L.past||[];S.inbox=L.inbox||[];S.hours=L.hours||[];S.files=L.files||[];S.leads=L.leads||[]}}catch(e){}S.all=S.entries;S.loaded=true;renderAll();renderChat();renderInbox();autoBills();return}
+    try{const L=JSON.parse(localStorage.getItem('ttl-local')||'null');if(L){if(L.profile)S.profile=L.profile;S.all=L.entries||[];S.entries=S.all.filter(x=>!x.superseded);S.turns=L.turns||[];S.past=L.past||[];S.inbox=L.inbox||[];S.hours=L.hours||[];S.files=L.files||[];S.leads=L.leads||[]}}catch(e){}S.loaded=true;renderAll();renderChat();renderInbox();autoBills();return}
   let firstE=true;
   db.doc('books/profile').onSnapshot(s=>{if(profPending&&S.loaded)return;if(s.exists){const d=s.data();S.profile=Object.assign(structuredClone(TEMPLATE),d,{properties:d.properties||[],settings:Object.assign({},TEMPLATE.settings,d.settings||{})})}
       if(!s.metadata.fromCache){clearTimeout(to);setMode('cloud')}
