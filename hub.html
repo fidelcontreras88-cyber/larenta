@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ErVl/J+JOCGJu6x6gVKDq5jeD5nPlCTI+MUv8wu1CEg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9ZmlxnL9XE5DqawEPnpc7Rx+ma2/yM3ELnQXZ0Pgg0o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -447,6 +447,56 @@ html[data-go=f] .nav [aria-current=page] svg,html[data-go=b] .nav [aria-current=
 .toast.on svg path[d="M20 6 9 17l-5-5"]{stroke-dasharray:26;animation:draw .42s .12s ease-out both}
 .cheer{position:fixed;inset:0;width:100%;height:100%;z-index:65;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.page,.hero *,.nav svg,.bar i,.toast svg path{animation:none!important}.shoot,.smk{display:none}}
+/* ---------- on a computer ---------- */
+.side{display:none}
+@media screen{
+html.desk.sided body{padding-left:236px;background:var(--bg)}
+html.desk body{background:var(--bg)}html.desk .shell{max-width:600px}
+html.desk.sided .shell{max-width:1200px;min-height:100vh;--px:clamp(28px,3.2vw,44px);container:pg/inline-size}
+html.desk.sided .nav{display:none}
+html.desk.sided .side{display:block;position:fixed;left:0;top:0;bottom:0;width:236px;z-index:21;background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
+.side-in{display:flex;flex-direction:column;min-height:100%;padding:22px 14px 14px}
+.side .brand{padding:0 10px 20px;font-size:18px}.side .brand img{width:28px;height:28px}
+.side .btn.pri{margin:0 0 14px;height:44px}
+.sg{display:grid;gap:2px;margin-bottom:14px}
+.side .sg a,.side .sset{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--mut);font-size:15.5px;font-weight:500;text-align:left;cursor:pointer}
+.side .sg a[aria-current=page]{background:#2A3B57;color:var(--ink);font-weight:600}
+.side .sg em{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;background:#2A3B57;color:var(--ink);font-style:normal;font-size:12.5px;font-weight:600}.side .sg a[aria-current=page] em{background:#3d5276}.side .sg em.a{background:var(--ambbg);color:var(--amb)}
+.side .sg u{margin-left:auto;width:8px;height:8px;margin-right:7px;border-radius:4px;background:var(--gold)}
+.side .sset{margin-top:auto}
+@media(max-height:699px){.side .sg a,.side .sset{min-height:39px}.side-in{padding-top:16px}.side .brand{padding-bottom:12px}.sg{margin-bottom:8px}}
+@media(hover:hover){.side .sg a:not([aria-current=page]):hover,.side .sset:hover{background:rgba(42,59,87,.45);color:var(--ink)}html.desk .btn:not(.pri,.link):hover{border-color:#50658a}html.desk .btn.pri:hover{background:#ECC56C}html.desk a.card:hover,html.desk button.card:hover{background:#16243A}}
+/* pages */
+html.desk.sided .page{padding:26px var(--px) 56px!important}html.desk.dk-top .page>.back{display:none}
+html.desk.sided .page:not(:has(>.dk2,>.dk-hd)){max-width:808px}
+html.desk .ph{min-height:44px;margin-bottom:6px}html.desk .ph h1,html.desk .dk-hd .h1{font-size:34px}
+.dk2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 26px;align-items:start}.dk2.eq{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dk-l,.dk-r{min-width:0;display:flow-root}.dk-l>:first-child,.dk-r>:first-child{margin-top:12px!important}
+/* Home */
+.dk-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:8px}
+html.desk .dk-hd .hello{margin:0;flex:1}html.desk .dk-hd .h1{text-shadow:none!important}html.desk .dk-hd .top .brand,html.desk.sided .page [data-act=settings].ibtn{display:none}
+html.desk[data-pg=home] .dk2{grid-template-columns:minmax(0,1fr) clamp(296px,41%,440px)}
+@container pg (max-width:860px){.dk2,html.desk[data-pg=home] .dk2{gap:0 20px}.dk2:not(.x){grid-template-columns:repeat(2,minmax(0,1fr))}.dk-pic{height:280px}}
+.dk-pic{position:relative;height:336px;border-radius:14px;overflow:hidden;background:var(--card)}
+html.desk .dk-pic .hero{height:100%!important;border-radius:14px}html.desk .dk-pic .hero .fadeT{display:none}html.desk .dk-pic .hero .fadeB{height:90px;opacity:.75}
+html.desk .dk-pic .spacer-hero{position:absolute;left:14px;right:14px;bottom:14px;height:auto;padding:0}html.desk .dk-pic .apill{height:auto;min-height:40px;padding-top:7px;padding-bottom:7px;white-space:normal;line-height:1.3}
+/* the front door: the building on the left, what to do on the right */
+html.desk .shell:has(.welcome){max-width:none}
+html.desk .welcome{display:grid;grid-template-columns:minmax(0,1fr) min(560px,46vw);padding:0}
+html.desk .welcome .hero{position:absolute;inset:0 min(560px,46vw) 0 0;height:auto!important}html.desk .welcome .hero .fadeT{height:90px;opacity:.7}html.desk .welcome .hero .fadeB{height:140px;opacity:.8}
+html.desk .welcome .wb{position:absolute;left:0;right:0;top:0;padding:26px 44px 0 34px}
+html.desk .welcome .panel{grid-column:2;align-self:center;padding:96px 56px 56px}
+/* chat */
+html.desk.sided .composer{position:sticky;left:auto;bottom:0;transform:none;max-width:808px;padding:12px var(--px) 20px}
+html.desk.sided[data-pg=messages] .page,html.desk.sided[data-pg=ask] .page{padding-bottom:18px!important;min-height:calc(100vh - 82px)}
+html.desk .dk-hb{width:auto!important;height:44px!important;margin:0!important;padding:0 20px;flex:none}
+/* pop-ups open in the middle */
+html.desk .sheet{top:50%;bottom:auto;transform:translate(-50%,-50%);max-width:520px;border-radius:18px;border:1px solid var(--line);padding:22px 24px 24px;box-shadow:0 24px 70px -20px rgba(0,0,0,.6);animation-name:dkup}
+@keyframes dkup{from{opacity:0;transform:translate(-50%,calc(-50% + 8px))}}
+html.desk .grab{display:none}
+html.desk .toast{bottom:32px}html.desk.sided .toast{left:calc(50% + 118px)}
+html.desk .mf{margin-left:0;margin-right:0;padding:0;flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -1429,7 +1479,7 @@ function trashSheet() {
         <div class="field"><span class="lab">Recycling</span>${chips('r', [['w', 'Every week'], ['2', 'Every other week'], ['', 'No recycling']], s.r)}</div>
         ${s.r === '2' && s.d != null ? `<div class="field"><span class="lab">When is the next recycling day?</span>${chips('n', [['0', fDay(next(s.d))], ['1', fDay(addDays(next(s.d), 7))]], nx)}</div>` : ''}
         <button class="btn pri full" type="button" data-k="save" ${s.d == null ? 'disabled' : ''} style="margin-top:8px">Save</button>
-        <button class="btn full" type="button" data-k="off" style="margin-top:10px">${had ? 'Remove trash day' : 'Don’t show this'}</button><div class="note">Saved on this phone.</div>`;
+        <button class="btn full" type="button" data-k="off" style="margin-top:10px">${had ? 'Remove trash day' : 'Don’t show this'}</button>${DK.on ? '' : '<div class="note">Saved on this phone.</div>'}`;
     };
     draw();
     el.addEventListener('click', e => {
@@ -2973,20 +3023,79 @@ function cheerPaid() {
   if (was === id) return; store.set('cheer', id); if (was !== null && r && Date.now() - new Date(r.created_at) < 3 * 864e5) setTimeout(cheer, 350);
 }
 let curView = '';
+/* ============ on a computer: a side menu and wide pages. Phones keep the bottom menu. ============ */
+/* A landlord looking in ("See what they see") always gets the phone version, since that's what tenants mostly use. */
+const dkWide = () => !VIEW && innerWidth / (store.get('text', 1) || 1) >= 960;
+const DK = { on: false };
+const dkSync = () => { DK.on = dkWide(); document.documentElement.classList.toggle('desk', DK.on); };
+let dkT = 0;
+addEventListener('resize', () => { clearTimeout(dkT); dkT = setTimeout(() => { if (dkWide() !== DK.on) { dkSync(); render(true); } }, 120); });
+/* where a page's parts go: the left column is what you came for, the right one is good to have beside it */
+const DK_R = { rent: ['History'], board: ['Building alerts', 'Reminders', 'Building poll', 'Tips'], me: ['Your place'], repairs: ['Done'], alerts: ['Building', 'App look'] };
+const DK_RO = { rent: ['History'], repairs: ['Fixed'], letter: ['Your letter'], bills: ['Bills'], me: ['Your landlord', 'Your record'], alerts: ['App look'] };
+const DK_MIX = new Set(['utilities']), DK_LIT = { 'repair-new': 'repairs', repair: 'repairs', receipt: 'rent', rentcheck: 'rent', paid: 'rent', 'paid-done': 'rent', past: 'rent', month: 'rent', payment: 'rent', lease: 'me', details: 'me', rate: 'me', news: 'me', record: 'record' };
+const dkBox = (c, L) => { const d = document.createElement('div'); d.className = c; d.append(...L.filter(Boolean)); return d; };
+function dkMenu(k) {
+  const it = (h, ic, l, n, o = {}) => ({ h, ic, l, n, ...o });
+  if (OWN()) {
+    const rp = oItems('repair').filter(i => oState(i).k !== 'done').length;
+    return [[it('home', 'home', 'Home'), it('rent', 'rent', 'Rent'), it('repairs', 'wrench', 'Repairs', rp), it('bills', 'bolt', 'Bills')], [it('letter', 'mail', 'Rent letter'), ...(REC_ON ? [it('record', 'receipt', 'My record')] : []), it('alerts', 'bell', 'Alerts', (H.nws || []).length), it('me', 'key', 'My home')]];
+  }
+  const dot = H.board.some(b => b.by_owner && !mineR(b.id, 'seen') && (b.kind === 'post' || b.kind === 'poll'));
+  return [[it('home', 'home', 'Home'), it('rent', 'rent', 'Rent'), it('repairs', 'wrench', 'Repairs', openRepairs().length), it('messages', 'chat', 'Messages', k === 'messages' ? 0 : unreadMsgs())],
+    [it('mail', 'mail', 'Mail', mailCount()), it('board', 'board', boardOn() ? 'Bulletin board' : 'Board', 0, { dot: dot && k !== 'board' }), it('utilities', 'drop', 'Utilities', billsInfo().high ? '!' : 0), it('me', 'key', 'My home')], [it('ask', 'spark', 'Ask Larenta')]];
+}
+function dkSide(k) {
+  let s = $('#side'); if (!s) { s = document.createElement('nav'); s.id = 'side'; s.className = 'side'; s.setAttribute('aria-label', 'Main'); document.body.prepend(s); }
+  const M = dkMenu(k), has = M.flat().some(x => x.h === k), cur = has ? k : DK_LIT[k] || 'home';
+  document.documentElement.classList.toggle('dk-top', has);
+  s.innerHTML = `<div class="side-in"><div class="brand"><img src="icon-192.png" alt="">Larenta${DEMO ? '<span class="demo-tag">Demo</span>' : ''}</div>${OWN() ? `<a class="btn pri full" href="#add" data-act="oAdd">${I('plus', 18, 2.4)}Add</a>` : ''}
+    ${M.map(G => `<div class="sg">${G.map(x => `<a href="#${x.h}"${x.h === cur ? ' aria-current="page"' : ''}>${I(x.ic, 20, 1.9)}<span>${x.l}</span>${x.n ? `<em${x.n === '!' ? ' class="a" aria-label="Bill running high"' : ''}>${x.n}</em>` : x.dot ? '<u aria-label="New"></u>' : ''}</a>`).join('')}</div>`).join('')}
+    <button type="button" class="sset" data-act="settings">${I('gear', 20, 1.9)}<span>Settings</span></button></div>`;
+}
+/* called right after a page is drawn */
+function dkAfter(k) {
+  const R = document.documentElement, on = DK.on && !!k && k !== 'setup' && k !== 'start';
+  R.classList.toggle('sided', on); if (!on) return;
+  dkSide(k); R.dataset.pg = k;
+  const pg = $('#app>.page'); if (!pg) return;
+  const kids = [...pg.children];
+  if (pg.classList.contains('su')) return;
+  if (k === 'home' || !(k in (OWN() ? OROUTES : ROUTES)) && $('#app>.hero')) {
+    const hero = $('#app>.hero'); if (!hero) return;
+    const pick = s => kids.find(e => e.matches(s)), top = pick('.top'), hi = pick('.hello'), sp = pick('.spacer-hero'), wk = pick('.wk'), tl = pick('.tiles');
+    if (tl) tl.remove(); const rest = kids.filter(e => ![top, hi, sp, wk, tl].includes(e));
+    pg.append(dkBox('dk-hd', [hi, top]), dkBox('dk2', [dkBox('dk-l', rest), dkBox('dk-r', [dkBox('dk-pic', [hero, sp]), wk])])); return;
+  }
+  /* the page's one big button sits beside its title */
+  const bt = kids.find(e => e.matches('.btn.pri.full')), hh = kids.find(e => e.matches('.ph')); if (bt && hh && kids.indexOf(bt) === kids.indexOf(hh) + 1) { hh.append(bt); bt.classList.add('dk-hb'); kids.splice(kids.indexOf(bt), 1); }
+  /* cut the page at its headings */
+  const hd = [], G = []; let i = 0; while (i < kids.length && kids[i].matches('.back,.ph,.mf')) hd.push(kids[i++]);
+  for (; i < kids.length; i++) { if (kids[i].matches('.eyebrow') || !G.length || (DK_MIX.has(k) && !G[G.length - 1][0].matches('.eyebrow'))) G.push([]); G[G.length - 1].push(kids[i]); }
+  const name = g => g[0].matches('.eyebrow') ? g[0].textContent.trim() : '';
+  if (DK_MIX.has(k) && G.length > 2) {
+    const L = dkBox('dk-l', []), Rr = dkBox('dk-r', []); pg.append(dkBox('dk2 eq', [L, Rr]));
+    G.forEach((g, n) => (n && Rr.offsetHeight < L.offsetHeight ? Rr : L).append(...g)); return;
+  }
+  const W = (OWN() ? DK_RO : DK_R)[k]; if (!W) return;
+  const r = G.filter(g => W.includes(name(g))), l = G.filter(g => !r.includes(g)); if (!r.length || !l.length) return;
+  pg.append(dkBox('dk2' + (k === 'rent' || k === 'board' ? '' : ' eq'), [dkBox('dk-l', l.flat()), dkBox('dk-r', r.flat())]));
+}
+
 function render(keepScroll) {
   const root = $('#app'), y = scrollY;
-  fxStop();
+  fxStop(); dkAfter('');
   if (!H.ready) { root.innerHTML = vLoading(); return; }
   if (askLang()) { root.innerHTML = vLang(); afterRender('lang'); return; }
   if (!H.user && !DEMO) { root.innerHTML = vWelcome(); afterRender('welcome'); return; }
   const [k, arg] = (location.hash.slice(1) || 'home').split('/');
   if (H.none) { const own = k === 'start' || (ownStart() && k !== 'join'); root.innerHTML = own ? vStart() : vNoHome(); afterRender('nohome'); if (!keepScroll) scrollTo(0, 0); return; }
   navMove(k, curView);
-  if (OWN()) { root.innerHTML = k === 'news' ? vNews() : oView(k, arg); curView = k; applyTone(); scrollTo(0, keepScroll ? y : 0); afterRender(k); return; }
+  if (OWN()) { root.innerHTML = k === 'news' ? vNews() : oView(k, arg); dkAfter(k); curView = k; applyTone(); scrollTo(0, keepScroll ? y : 0); afterRender(k); return; }
   if (H.closed) { root.innerHTML = k === 'receipt' ? vReceipt(arg) : k === 'join' ? vNoHome() : vClosed(); afterRender('closed'); if (!keepScroll) scrollTo(0, 0); return; }
   const fn = k === 'receipt' ? () => vReceipt(arg) : k === 'setup' && !VIEW ? () => vSetup(arg) : k === 'notice' ? () => vNotice(arg) : k === 'details' && !VIEW ? vDetails : k === 'rate' && !VIEW && H.rate ? vRate : (ROUTES[k] || vHome);
   if (k !== curView) cameFrom = curView;
-  root.innerHTML = fn();
+  root.innerHTML = fn(); dkAfter(k);
   curView = k; applyTone();
   if (keepScroll) scrollTo(0, y); else scrollTo(0, 0);
   afterRender(k);
@@ -3094,7 +3203,7 @@ const ACT = {
       ${OWN() || H.none || !H.unit || H.closed ? '' : `<p class="note" style="text-align:center;margin-top:16px">${esc(LL())} can see when you last opened the app.</p>`}<p class="note" style="text-align:center;margin-top:${OWN() || H.none || !H.unit || H.closed ? 16 : 6}px"><a href="/privacy" style="text-decoration:underline">Privacy</a> · <a href="/terms" style="text-decoration:underline">Terms</a></p>`);
   },
   async lang(el) { const v = el.dataset.v; if (v === LG.cur) return; el.style.opacity = .6; if (await LG.set(v)) { if (H.mail) mailSave({}).catch(() => {}); render(true); ACT.settings(); } else { el.style.opacity = ''; toast('Couldn’t load that language. Check your connection and try again.'); } },
-  textSize(el) { store.set('text', +el.dataset.v); textZoom(); $$('[data-act="textSize"]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); },
+  textSize(el) { const was = DK.on; store.set('text', +el.dataset.v); textZoom(); if (was !== DK.on) render(true); $$('[data-act="textSize"]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); },
   look() {
     const w = H.wx;
     sheet(`<h2>${w ? w.temp + '° · ' + esc(WTXT(w.code)) : 'App look'}</h2>${w ? `<div class="t2">Feels like ${w.feels}° · H ${w.hi}° L ${w.lo}° · wind ${w.wind} mph</div>` : ''}
@@ -3247,7 +3356,7 @@ const ACT = {
   async resend(el) { busy(el, true, 'Sending…'); try { await sendCode(H.auth.email, H.auth.name); toast(I('mail', 18) + ' New code sent'); } catch (e) { fail(e, $('#aErr')); } busy(el, false); },
 };
 Object.assign(ACT, OACT);
-const textZoom = () => { const z = VIEW ? 1 : store.get('text', 1); document.documentElement.style.zoom = z === 1 ? '' : z; document.documentElement.style.setProperty('--z', z); };
+const textZoom = () => { const z = VIEW ? 1 : store.get('text', 1); document.documentElement.style.zoom = z === 1 ? '' : z; document.documentElement.style.setProperty('--z', z); dkSync(); };
 document.addEventListener('change', async e => { if (e.target.matches && e.target.matches('[data-langsel]') && await LG.set(e.target.value)) render(true); });
 async function sendCode(email, name) {
   const { error } = await H.sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { role: 'tenant', name: name || '' }, emailRedirectTo: location.origin + location.pathname + (JOIN ? '?join=' + JOIN : ownStart() ? '?own' : '') } });
