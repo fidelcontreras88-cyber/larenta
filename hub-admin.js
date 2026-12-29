@@ -600,6 +600,33 @@ async function loadWx(p, force) {
 
 /* ---------------- talking to Supabase ---------------- */
 async function q(p) { const { data, error } = await p; if (error) throw error; return data; }
+/* "2027-01-08" and "10:00" as "Fri, Jan 8, 10:00 AM" */
+function visitTxt(on, at) { const x = new Date(on + 'T' + (at || '12:00')); return isNaN(x) ? '' : x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + (at ? ', ' + x.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''); }
+/* "Friday 10 AM", "Jan 5" or "tomorrow", read from the day it was written */
+function visitDay(d, since) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d.on || '')) return { d: d.on, tm: d.at || '' };
+  const s = String(d.when || '').toLowerCase(), u = d.updates || [], b = new Date((u.length ? u[u.length - 1].at : '') || since || Date.now()), day = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); if (!s || isNaN(b)) return null;
+  const T = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)/.exec(s), tm = T ? String(+T[1] % 12 + (T[3] === 'pm' ? 12 : 0)).padStart(2, '0') + ':' + (T[2] || '00') : '', x = new Date(b.getFullYear(), b.getMonth(), b.getDate(), 12);
+  const M = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/.exec(s), N_ = /\b(\d{1,2})\/(\d{1,2})\b/.exec(s), W = /\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/.exec(s);
+  if (M || N_) { const m = M ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(M[1]) / 3 : +N_[1] - 1, n = +(M || N_)[2]; if (m > 11 || n < 1 || n > 31) return null; x.setMonth(m, n); if (x < b - 60 * 864e5) x.setFullYear(x.getFullYear() + 1); }
+  else if (/\btomorrow\b/.test(s)) x.setDate(x.getDate() + 1); else if (/\btoday\b/.test(s)) x.setDate(x.getDate());
+  else if (W) x.setDate(x.getDate() + ((['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(W[1]) - x.getDay() + 7) % 7)); else return null;
+  return { d: day(x), tm };
+}
+/* what the calendar shows from the tenant hub: repair visits, and reminders or alerts with a date */
+window.__hubCal = () => { if (!HB.loaded || window.__demo) return []; const out = [];
+  for (const i of HB.items) if (i.kind === 'repair' && i.status === 'scheduled') { const v = visitDay(i.data || {}, i.created_at), w = who(i); if (v) out.push({ ...v, k: 'visit', t: 'Repair visit, ' + ((w.u || {}).name || 'your tenant'), s: [i.data.cat, first(w.name)].filter(Boolean).join(' · ') }); }
+  for (const b of HB.board) { const d = b.data || {}; if ((b.kind === 'reminder' || b.kind === 'alert') && d.date) out.push({ d: d.date, tm: /^\d{2}:\d{2}/.test(d.time || '') ? d.time.slice(0, 5) : '', k: 'board', t: d.title || 'Building reminder', s: 'Posted on your bulletin board' }); }
+  return out; };
+/* what tenants sent, for the to-do list: three lines at most, then one line for all of it */
+window.__hubNA = add => { if (!HB.loaded || window.__demo) return; const L = need(), un = i => (who(i).u || {}).name || '', nm = i => first(who(i).name) || 'Your tenant', go = { go: 'hub', lab: 'Open Tenant hub' };
+  const T = i => { const d = i.data || {}, n = nm(i); return i.kind === 'paid' ? `${n} says they paid ${money(d.amount)}` : i.kind === 'repair' ? (d.urgent ? `Urgent repair, ${un(i) || n}` : `Repair request, ${un(i) || n}`) : i.kind === 'message' ? `Message from ${n}` : i.kind === 'renewal' ? `${n} answered about the lease` : i.kind === 'plan' ? `${n} asked for a payment plan` : `${n} updated their details`; };
+  const D = i => { const d = i.data || {}; return [i.kind === 'repair' ? '' : un(i), i.kind === 'paid' ? d.method : i.kind === 'repair' ? d.cat : '', ago(i.created_at)].filter(Boolean).join(' · '); };
+  if (L.length <= 3) L.forEach(i => add({ k: 'hub|' + i.id + '|' + i.status, pr: i.data && i.data.urgent ? 98 : 88, sev: i.data && i.data.urgent ? 3 : 2, amt: 0, ic: 'user', t: T(i), d: D(i), go, noOk: 1 }));
+  else { const u = L.filter(i => i.kind === 'repair' && i.data && i.data.urgent), r = L.filter(i => !u.includes(i)); u.forEach(i => add({ k: 'hub|' + i.id + '|' + i.status, pr: 98, sev: 3, amt: 0, ic: 'user', t: T(i), d: D(i), go, noOk: 1 })); if (r.length) add({ k: 'hub|n|' + r.map(i => i.id.slice(0, 4)).join(''), pr: 88, sev: 2, amt: 0, ic: 'user', t: r.length > 1 ? `${r.length} things from your tenants` : T(r[0]), d: r.length > 1 ? [...new Set(r.map(nm))].slice(0, 3).join(', ') : D(r[0]), go, noOk: 1 }); }
+  for (const i of schedL()) { const v = visitDay(i.data || {}, i.created_at); if (v && v.d < today()) add({ k: 'hub|v|' + i.id + '|' + v.d, pr: 60, sev: 1, amt: 0, ic: 'user', t: `Was the repair finished? ${un(i) || nm(i)}`, d: [i.data.cat, fDay(v.d)].filter(Boolean).join(' · '), go, noOk: 1 }); } };
+const schedL = () => HB.items.filter(i => !i.by_owner && i.kind === 'repair' && i.status === 'scheduled').map(i => [i, (visitDay(i.data || {}, i.created_at) || { d: '9' }).d]).sort((a, b) => a[1].localeCompare(b[1])).map(x => x[0]);
+document.addEventListener('click', e => { if (e.target.closest('#todoBody [data-go="hub"],#calBody [data-go="hub"],#hNext [data-go="hub"]')) { HB.tab = 'inbox'; render(); } }, true);
 async function load(force) {
   if (!sb() || window.__demo) return;
   if (!force && Date.now() - HB.lastLoad < 4000) return;
@@ -624,6 +651,7 @@ async function load(force) {
   } catch (e) { HB.err = /hub_|relation|schema cache|does not exist|PGRST20/i.test((e && (e.message || e.code)) || '') ? 'setup' : 'net'; console.warn('hub load', e); }
   HB.busy = false;
   window.__hubN = need().length + byes().length + changes().length + swaps().length;
+  if (window.__calPaint) window.__calPaint();
 }
 async function sign() {
   const P = [];
@@ -911,9 +939,9 @@ function ratePanel() {
 }
 function paneInbox() { const g = swaps().map(swapCard).join('') + changes().map(chgCard).join('') + byes().map(byeCard).join(''), h = inboxHtml(); return g && !need().length ? g + h.replace('<div class="hb-empty"><b>All caught up</b></div>', '').replace(/^<div class="hb-empty"><b>Nothing yet<\/b>[\s\S]*$/, '') : g + h; }
 function inboxHtml() {
-  const L = need(), done = HB.items.filter(i => !i.by_owner && TENANT_KINDS.includes(i.kind) && !L.includes(i)).slice(0, 12);
-  if (!L.length && !done.length) return `<div class="hb-empty"><b>Nothing yet</b><p class="small">When tenants tell you they paid, ask for a repair or send a message, it shows up here.</p></div>`;
-  return (L.length ? L.map(itemCard).join('') : `<div class="hb-empty"><b>All caught up</b></div>`) + (done.length ? `<h3 style="margin:20px 0 6px;font-size:18px">Earlier</h3>${done.map(i => { const w = who(i); return `<div class="hb-b"><b>${esc(w.name)}</b> <small>· ${esc(w.unit)} · ${ago(i.created_at)}</small><div class="small"${i.kind === 'message' ? ' data-nt' : ''}>${esc(summary(i))}</div>${i.kind === 'message' && w.hu ? `<button class="hb-see2" type="button" data-hb="talk" data-u="${esc(i.unit_id)}">Open conversation</button>` : ''}</div>`; }).join('')}` : '');
+  const L = need(), SC = schedL(), done = HB.items.filter(i => !i.by_owner && TENANT_KINDS.includes(i.kind) && !L.includes(i) && !SC.includes(i)).slice(0, 12);
+  if (!L.length && !done.length && !SC.length) return `<div class="hb-empty"><b>Nothing yet</b><p class="small">When tenants tell you they paid, ask for a repair or send a message, it shows up here.</p></div>`;
+  return (L.length ? L.map(itemCard).join('') : `<div class="hb-empty"><b>All caught up</b></div>`) + (SC.length ? `<h3 style="margin:20px 0 6px;font-size:18px">Scheduled repairs</h3>${SC.map(i => { if (HB.open[i.id]) return itemCard(i); const w = who(i), d = i.data || {}; return `<div class="hb-b"><b>${esc(d.cat || 'Repair')}</b> <small>· ${esc(w.unit)} · ${esc(first(w.name))}</small>${d.when ? `<div class="small" data-nt>${esc(d.when)}</div>` : ''}<button class="hb-see2" type="button" data-hb="rpopen" data-id="${i.id}">Change the day or mark it fixed</button></div>`; }).join('')}` : '') + (done.length ? `<h3 style="margin:20px 0 6px;font-size:18px">Earlier</h3>${done.map(i => { const w = who(i); return `<div class="hb-b"><b>${esc(w.name)}</b> <small>· ${esc(w.unit)} · ${ago(i.created_at)}</small><div class="small"${i.kind === 'message' ? ' data-nt' : ''}>${esc(summary(i))}</div>${i.kind === 'message' && w.hu ? `<button class="hb-see2" type="button" data-hb="talk" data-u="${esc(i.unit_id)}">Open conversation</button>` : ''}</div>`; }).join('')}` : '');
 }
 function summary(i) {
   const d = i.data || {};
@@ -941,7 +969,8 @@ function itemCard(i) {
       <div class="hb-q"${S.box}>${S.w('text')}${S.btn}</div>${photos(d.photos)}<p class="small mut" style="margin:8px 0 0">${d.enter === 'yes' ? 'OK to go in if they’re not home.' : 'Call them before going in.'}</p>
       ${(d.updates || []).length ? `<p class="small" style="margin:8px 0 0">Last update: “<span data-nt>${esc(d.updates[d.updates.length - 1].text)}</span>”</p>` : ''}
       <div class="hb-seg" role="group" aria-label="Status">${[['seen', 'Got it'], ['scheduled', 'Scheduled'], ['done', 'Fixed']].map(([k, l]) => `<button type="button" data-hb="rpst" data-id="${i.id}" data-v="${k}" aria-pressed="${st === k}">${l}</button>`).join('')}</div>
-      <input id="hbw-${i.id}" placeholder="When you’ll come, like “Friday 10 AM”" value="${esc(d.when || '')}" style="margin-top:6px">
+      <div class="grid2" style="margin-top:4px"><div><label for="hbwd-${i.id}">Day you’ll come</label><input id="hbwd-${i.id}" type="date" min="${today()}" value="${esc(d.on || '')}"></div><div><label for="hbwt-${i.id}">Time</label><input id="hbwt-${i.id}" type="time" value="${esc(d.at || '')}"></div></div>
+      <input id="hbw-${i.id}" aria-label="Or say it your way" placeholder="Or say it your way, like “Friday morning”" value="${esc(d.on && d.when === visitTxt(d.on, d.at) ? '' : d.when || '')}" style="margin-top:8px">
       ${reply('Like “I’ll bring a new faucet Friday.”', 'rpsave', 'Send update')}${talk ? `<div class="actions" style="margin-top:8px">${talk}</div>` : ''}</div>`;
   }
   if (i.kind === 'message') return `<div class="hb-it k-message">${head('chat', 'Private message to you')}${d.text ? `<div class="hb-q"${S.box}>${S.w('text')}${S.btn}</div>` : ''}${photos(d.photo ? [d.photo] : [])}${reply('Your reply goes only to ' + first(w.name), 'msgreply', 'Reply to ' + first(w.name))}<div class="actions" style="margin-top:8px"><button class="btn sm" type="button" data-hb="talk" data-u="${esc(i.unit_id)}">Open conversation</button><button class="btn sm" type="button" data-hb="read" data-id="${i.id}">Mark as read</button>${talk}</div></div>`;
@@ -1496,9 +1525,12 @@ document.addEventListener('click', async e => {
     if (a === 'confirm' && it) return confirmPaid(it, t);
     if (a === 'notyet' && it) { const w = who(it); const msg = prompt('Message to ' + first(w.name) + ':', `Hi ${first(w.name)}, I don’t see the ${money(it.data.amount)} payment yet. Can you check that it went through?`); if (msg == null) return; busy(t, true); await setItem(it, { status: 'declined' }); if (msg.trim()) tell(await addItem(it.unit_id, 'message', { text: msg.trim() }), first(w.name)); toast('Sent'); render(); return; }
     if (a === 'rpst' && it) { $$(`[data-hb="rpst"][data-id="${id}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === t))); return; }
+    if (a === 'rpopen' && it) { HB.open[id] = true; render(); return; }
     if (a === 'rpsave' && it) {
-      const st = ($(`[data-hb="rpst"][data-id="${id}"][aria-pressed="true"]`) || {}).dataset?.v || (it.status === 'open' ? 'seen' : it.status), txt = val('hbr-' + id), when = val('hbw-' + id);
-      const d = Object.assign({}, it.data); d.updates = (d.updates || []).concat(txt || st !== it.status ? [{ at: new Date().toISOString(), text: txt || { seen: 'Got it. I’ll be in touch.', scheduled: 'Scheduled' + (when ? ' for ' + when : '') + '.', done: 'Fixed. Let me know if anything’s still off.' }[st], st }] : []); if (when) d.when = when;
+      HB.open[id] = false;
+      const on = val('hbwd-' + id), at = on ? val('hbwt-' + id) : '', mv = on !== (it.data.on || '') || at !== (it.data.at || ''), wt = val('hbw-' + id), when = (mv && wt === (it.data.when || '') ? '' : wt) || (on ? visitTxt(on, at) : ''), txt = val('hbr-' + id);
+      let st = ($(`[data-hb="rpst"][data-id="${id}"][aria-pressed="true"]`) || {}).dataset?.v || (it.status === 'open' ? 'seen' : it.status); if (st !== 'done' && on && mv) st = 'scheduled';   // picking a day is scheduling it
+      const d = Object.assign({}, it.data); d.updates = (d.updates || []).concat(txt || st !== it.status || (st === 'scheduled' && when !== (it.data.when || '')) ? [{ at: new Date().toISOString(), text: txt || { seen: 'Got it. I’ll be in touch.', scheduled: 'Scheduled' + (when ? ' for ' + when : '') + '.', done: 'Fixed. Let me know if anything’s still off.' }[st], st }] : []); if (when || mv) d.when = when; d.on = on; d.at = at;
       busy(t, true); await setItem(it, { status: st, data: d }); toast('Update sent'); render(); return;
     }
     if (a === 'msgreply' && it) { const txt = val('hbr-' + id); if (!txt) { toast('Type a reply first'); return; } busy(t, true); tell(await addItem(it.unit_id, 'message', { text: txt }), first(who(it).name)); await setItem(it, { status: 'read' }); toast('Sent'); render(); return; }

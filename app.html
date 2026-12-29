@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-e8zskGz2wnc1VbFyFfyYNI1hodeSz4zClvfOX9dDyoc=' 'sha256-UWwMjtfZTbVc3Ce9gqmVz4/n8ZLE8a3LvNn7qgXZNV8=' 'sha256-lUSuiG1pc8jwLROhnoj3DNKDYDEnWh9i3T29OkonEU0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Fg5UEQ+9TmnjMR+5G4aKtBMgU3wpTrlTiZoQFTu/oIA=' 'sha256-f3Y/ba35pfXDw/huZt6H+vW2TPCTL13M1GpV6xFSlwE=' 'sha256-2G3SbDjaMFexsPUVUjP1PDlo8fCuyK/tkAdaocIplpU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta: The all-in-one app for self-managing landlords</title>
@@ -28,7 +28,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Larenta"><meta name="application-name" content="Larenta">
 <meta name="claude:search" content="A phone-first tax ledger for a small rental property owner: snap receipts that are read automatically, log expenses, rent and mileage, and track depreciation for each building with federal and state figures side by side. Includes a Schedule E style summary, an AI tax advisor chat and a playbook of legal tax-saving strategies with a reading list. Works like a bookkeeping app or receipt scanner for landlords.">
-<script>try{if(localStorage.getItem("lr-easy")==="1")document.documentElement.classList.add("easy")}catch(e){}try{var t=localStorage.getItem("tl-theme")||"hub";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="hub"}try{if(localStorage.getItem("lr-raised")==="1")document.documentElement.classList.add("d3")}catch(e){}</script>
+<script>try{if(localStorage.getItem("lr-easy")==="1")document.documentElement.classList.add("easy")}catch(e){}if(innerWidth/(document.documentElement.classList.contains("easy")?1.14:1)>=960)document.documentElement.classList.add("desk");try{var t=localStorage.getItem("tl-theme")||"hub";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="hub"}try{if(localStorage.getItem("lr-raised")==="1")document.documentElement.classList.add("d3")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Orbitron:wght@600;800&family=Instrument+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
@@ -414,6 +414,57 @@ html body #toast{left:0;right:0;transform:none;margin:0 auto;width:max-content;m
 .sdnote b{color:var(--ink);font-weight:600}
 .sdtip{max-width:100%}
 </style>
+<style>
+/* calendar and to-dos */
+.cseg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--card);margin:14px 0 18px}
+html .cseg a[role=tab]{flex:1;min-height:42px;display:grid;place-items:center;border-radius:9px;color:var(--mut);font-weight:600;font-size:15.5px;text-decoration:none}
+html .cseg a[role=tab][aria-selected=true]{background:color-mix(in srgb,var(--ink) 16%,var(--card));color:var(--ink)}
+.cd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
+.k-rent{--c:light-dark(#0c7a53,#5EE6B0)}.k-visit{--c:light-dark(#2459b8,#8FB8F5)}.k-date{--c:light-dark(#b0502c,#F2A98C)}.k-bill,.k-note{--c:light-dark(#5b6b84,#9FB0CC)}.k-own{--c:var(--ink)}.k-dn{--c:color-mix(in srgb,var(--mut) 45%,transparent)}
+.cd[class*=k-]{background:var(--c)}
+.chd{display:flex;align-items:center;justify-content:space-between;min-height:44px}.chd b{font-weight:600;font-size:19px;letter-spacing:-.01em}.chd span{display:flex;align-items:center;gap:2px}
+.cnv{all:unset;width:42px;height:42px;display:grid;place-items:center;color:var(--ink);cursor:pointer;border-radius:10px}.ctd{all:unset;cursor:pointer;color:var(--acc);font-weight:600;font-size:15px;padding:10px 12px}
+.cwd,.cgr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.cwd{margin:6px 0 4px;color:var(--mut);font-size:13px;text-align:center}
+.cc{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding-top:4px;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.cc em{font-style:normal;font-size:16px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-variant-numeric:tabular-nums}
+.cc.out em{color:color-mix(in srgb,var(--mut) 55%,transparent)}.cc.out .cds{opacity:.45}.cc.now em{color:var(--acc);font-weight:700}
+.cc[aria-pressed=true] em{background:var(--ink);color:var(--bg);font-weight:600}.cc.now[aria-pressed=true] em{background:var(--acc);color:var(--bg)}
+.cds{display:flex;gap:4px;height:7px}.cds .cd{width:6px;height:6px}.ces{display:none}
+:is(.cc,.cnv,.ctd,.cadd,.cics,.ev,.ev-b,.nx-r,.nx-h,.ev-b button,.tdft button,.cseg a):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cday{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.cdh{display:flex;align-items:center;justify-content:space-between;min-height:36px}.cdh h3,.tdh{margin:0;font-size:17px;font-weight:600}
+.cadd{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--acc);font-weight:600;font-size:15.5px;padding:8px 0 8px 12px}
+.tdh{margin:26px 0 2px}
+.ev{all:unset;box-sizing:border-box;display:flex;align-items:flex-start;gap:13px;width:100%;padding:13px 0;border-top:1px solid var(--line)}button.ev{cursor:pointer}.evs>.ev:first-child,.evs>.evd:first-child .ev{border-top:0}
+.ev>.cd{margin:7px 7px 0}.ev>input[type=checkbox]{margin-top:1px!important}
+.ev-b{all:unset;box-sizing:border-box;flex:1;min-width:0;cursor:inherit}button.ev-b,.ev-b button{cursor:pointer}.ev-b>button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}
+.ev-b b{display:block;font-weight:600;font-size:16px;line-height:1.35;overflow-wrap:anywhere}.ev-b span{display:block;color:var(--mut);font-size:14.5px;line-height:1.4;margin-top:1px;overflow-wrap:anywhere}
+.ev>em{flex:none;font-style:normal;font-size:14px;color:var(--mut);padding-top:2px}.ev em.nowd{color:var(--acc);font-weight:600}.ev em.late,.nx-r .late{color:light-dark(#b3261e,#F5A698);font-weight:600}
+.ev>u{flex:none;width:7px;height:7px;margin:8px 3px 0 0;border-right:2px solid var(--mut);border-top:2px solid var(--mut);transform:rotate(45deg)}
+.ev.dn b{color:var(--mut);font-weight:500}.ev.dn:has(input) b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mut) 70%,transparent)}
+.ev .na-acts{margin-top:12px}
+.evd{display:grid;grid-template-columns:88px minmax(0,1fr);border-top:1px solid var(--line)}.evd:first-child{border-top:0}.evd .ev{border-top:0}.evw{padding:14px 8px 0 0;color:var(--mut);font-size:14.5px;line-height:1.35}.evd .ev>.cd,.evd .ev>u{display:none}
+.cics{all:unset;cursor:pointer;display:block;margin-top:20px;padding:8px 0;color:var(--acc);font-weight:600;font-size:15.5px}
+.tdadd{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px}
+.tdok{padding:30px 0 6px}.tdok b{display:block;font-size:18px;font-weight:600}.tdok span{color:var(--mut)}
+.tddn{margin-top:26px;border-top:1px solid var(--line)}.tddn>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:50px;font-weight:600;color:var(--mut)}.tddn>summary::-webkit-details-marker{display:none}.tddn>summary::after{content:"";width:7px;height:7px;margin-left:auto;margin-right:4px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg)}.tddn[open]>summary::after{transform:rotate(-135deg)}
+.tdft{margin-top:14px;display:flex;flex-direction:column;align-items:flex-start}.tdft button{all:unset;cursor:pointer;color:var(--mut);font-size:14.5px;padding:10px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--mut) 50%,transparent)}
+.tdc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.tdc button{all:unset;box-sizing:border-box;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;padding:0 13px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;font-weight:500}.tdc button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 16%,var(--card));border-color:transparent;font-weight:600}.tdc button:focus-visible{outline:2px solid var(--acc)}
+#tdSheet input:not([type=checkbox]),#tdSheet select{width:100%;box-sizing:border-box}
+/* Home */
+#hNext:empty{display:none}.nxt{margin-top:12px;background:var(--card);border-radius:14px;padding:6px 16px 8px}
+.nx-h{display:flex;justify-content:space-between;align-items:center;min-height:36px;color:var(--mut);font-weight:600;font-size:14px;text-decoration:none}html .nxt .nx-h>span{color:var(--mut)}html .nxt .nx-h>span+span{color:var(--acc)}
+.nx-r{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:baseline;gap:12px;width:100%;min-height:36px;padding:7px 0;border-top:1px solid var(--line)}.nx-h+.nx-r{border-top:0}
+.nx-r>span{flex:0 0 46px;color:var(--mut);font-size:14.5px}.nx-r b{flex:1;min-width:0;font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nx-r em{flex:none;font-style:normal;color:var(--mut);font-size:14px}
+.wkc .wk-r{padding:10px 14px;align-items:center;font-size:inherit}
+@media(min-width:700px){.cgr{border-top:1px solid var(--line);border-left:1px solid var(--line)}.cwd{text-align:left}.cwd span{padding-left:10px}
+ .cc{align-items:stretch;min-height:98px;padding:5px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}.cc[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 6%,transparent)}.cds{display:none}.ces{display:block}
+ .ce{display:block;margin-top:3px;padding:2px 6px;border-radius:5px;font-size:12px;line-height:1.35;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}.ce.more{--c:var(--mut);background:none}}
+@media(max-width:699px){.nx-r{gap:10px}}
+.tdw{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px}
+@media(max-width:350px){.tdw{grid-template-columns:minmax(0,1fr)}}
+html.easy #hYou [data-easy]{display:none}html.easy #hYou [data-inst]{grid-column:1/-1}
+a[href='#calendar']{text-decoration:none!important}
+</style>
 </head>
 <body>
 
@@ -433,7 +484,7 @@ html body #toast{left:0;right:0;transform:none;margin:0 auto;width:max-content;m
 <details class="stlook"><summary><span><b>Look</b><span class="small mut" id="stLook"></span></span></summary><p class="small mut" style="margin:6px 0 0">Tap one to switch. It's saved on this device and your account.</p><div class="thlist" id="thList"></div></details>
 <label class="chk d3row"><input type="checkbox" id="easyOn"><span><b>Easy mode</b><span class="small mut">Bigger text and buttons, stronger contrast. Great for reading glasses.</span></span></label>
 <label class="chk d3row"><input type="checkbox" id="d3On"><span><b>3D look</b><span class="small mut">Raised cards and buttons that press down</span></span></label>
-<label class="chk d3row"><input type="checkbox" id="swOn"><span><b>Swipe between pages</b><span class="small mut">Swipe left or right to move between Home, Ledger, Homes, Ask and Tools, like the menu at the bottom</span></span></label>
+<label class="chk d3row nds"><input type="checkbox" id="swOn"><span><b>Swipe between pages</b><span class="small mut">Swipe left or right to move between Home, Ledger, Homes, Ask and Tools, like the menu at the bottom</span></span></label>
 <label class="chk d3row"><input type="checkbox" id="stMute"><span><b>Mute sounds</b><span class="small mut">Turns off the cha-ching</span></span></label>
 <h3 class="sth">Account and help</h3>
 <div class="stlist"><button type="button" data-stgo="plan" id="stPlan" hidden><b>Plan and billing</b></button><button type="button" data-stgo="acct"><b>Account and backups</b><span class="small mut">Tax settings, download your data, delete your account</span></button><button type="button" data-stgo="help"><b>Contact support</b><span class="small mut">Ask a question or report a problem</span></button><button type="button" data-so="here"><b>Sign out</b></button><button type="button" data-so="all"><b>Sign out everywhere</b><span class="small mut">Lost a phone or used a shared computer?</span></button></div>
@@ -441,12 +492,144 @@ html body #toast{left:0;right:0;transform:none;margin:0 auto;width:max-content;m
 <div class="actions"><button class="btn" type="button" data-thx>Done</button></div></div></div>
 <header class="top"><div id="demoBar" hidden><span><b>Demo</b> · nothing is saved</span><button type="button" data-demo-signup>Sign up free</button></div><div class="wrap">
   <h1 class="lrh"><svg class="lrmark" viewBox="0 0 100 100" aria-hidden="true"><path d="M6 34 L50 12 L94 34 Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><rect x="10" y="38" width="80" height="5" rx="2.5" fill="currentColor"/><rect x="15" y="70" width="12" height="12" rx="2" fill="currentColor"/><rect x="32" y="62" width="12" height="20" rx="2" fill="currentColor"/><rect x="49" y="54" width="12" height="28" rx="2" fill="currentColor"/><rect x="66" y="46" width="12" height="36" rx="2" fill="var(--acc,#FF5A2C)"/><rect x="8" y="86" width="84" height="6" rx="3" fill="currentColor"/></svg><span>Larenta</span></h1>
+  <nav class="sd" id="side" aria-label="Menu"><a class="sd-add" href="#add" data-v="add"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Add</span></a><a href="#home" data-v="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Home</span></a><a href="#todo" data-v="todo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><span>To do</span><em id="sdN" data-nt hidden></em></a><a href="#calendar" data-v="calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg><span>Calendar</span></a><i></i><a href="#rent" data-v="rent"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg><span>Rent</span></a><a href="#ledger" data-v="ledger"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg><span>Ledger</span></a><a href="#property" data-v="property"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg><span>Homes</span></a><a href="#tenants" data-v="tenants"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>Tenants</span></a><i></i><a href="#advisor" data-v="advisor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></svg><span>Ask</span></a><a href="#tools" data-v="tools"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Tools</span></a></nav>
   <span class="sync" id="sync">Connecting…</span>
+  <span class="sd-y" aria-hidden="true">Tax year</span>
   <select id="year" aria-label="Tax year"></select>
-  <button class="thbtn" id="thBtn" type="button" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="thbtn" id="thBtn" type="button" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="sd-l">Settings</span></button>
 </div></header>
 <div class="wrap"><div class="banner" id="banner"></div></div>
 
+<style>
+/* ---------- on a computer ---------- */
+.sd,.sd-l,.sd-y,html:not(.desk) .drop b.ds,html.desk .nds{display:none!important}#dkDrop{display:none}
+@media screen{
+html.desk body{padding:0 0 56px 236px}
+html.desk .wrap{max-width:1360px;padding:0 clamp(28px,3vw,44px)}html.desk main.wrap{container:page/inline-size}
+html.desk .nav{display:none!important}
+/* the side menu is the top bar, turned on its side */
+html.desk header.top.top.top{position:fixed;left:0;top:0;bottom:0;right:auto;width:236px;margin:0;padding:0;border:0;border-right:1px solid var(--line);border-radius:0;border-image:none;box-shadow:none;background:var(--bg);background-image:none;color:var(--ink);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.desk header.top::-webkit-scrollbar{display:none}
+html.desk header.top>.wrap{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start;align-items:center;gap:0;width:100%;max-width:none;min-height:0;margin:0;padding:0 14px 14px}
+html.desk .top h1.lrh.lrh{grid-column:1/-1;margin:0;padding:22px 10px 20px;flex:none}
+html.desk .top .sync{grid-column:1/-1;padding:0 10px 6px;font-size:13px}
+html.desk .sd.sd{display:flex!important;flex-direction:column;grid-column:1/-1;align-self:start;gap:2px}
+html .sd.sd a[data-v]{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;color:var(--mut);font-size:15.5px;font-weight:500;text-decoration:none}
+.sd a svg{flex:none;width:20px;height:20px}.sd a em{margin-left:auto;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);font-style:normal;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}.sd a em[hidden]{display:none}
+html .sd.sd a.on[data-v]{background:color-mix(in srgb,var(--ink) 13%,transparent);color:var(--ink);font-weight:600}
+html .sd.sd a.sd-add[data-v]{justify-content:center;gap:8px;margin:0 0 14px;background:var(--acc);color:light-dark(#fff,#0A1220);font-weight:600}
+html[data-theme=hub] .sd.sd a.sd-add[data-v]{color:#0A1220}html[data-theme=noir] .sd.sd a.sd-add[data-v]{color:#17120a}
+.sd i{height:14px}
+html.desk .sd-y{display:block!important;padding:0 0 0 12px;margin:0;color:var(--mut);font-size:14.5px;font-weight:500;align-self:center}
+html.desk .top select#year.x.x,html.desk .top select#year{justify-self:end;min-height:38px;padding:4px 30px 4px 12px;border-radius:9px;border:1px solid var(--line);background-color:transparent;color:var(--ink);font-size:15px;font-weight:600}
+html.desk #thBtn#thBtn{grid-column:1/-1;width:100%;height:auto;min-height:44px;margin:6px 0 0;padding:0 12px;border:0;border-radius:10px;background:transparent;box-shadow:none;color:var(--mut);display:flex;align-items:center;justify-content:flex-start;gap:12px;font-family:inherit;font-size:15.5px;font-weight:500;line-height:1}
+html.desk #thBtn svg{width:20px;height:20px}html.desk .sd-l{display:inline!important}
+html.desk #demoBar:not([hidden]){order:2;margin:0 14px 14px;padding:12px;border-radius:12px;display:block;font-size:14px;line-height:1.4;text-align:left}html.desk #demoBar button{display:block;width:100%;margin:10px 0 0}
+html.desk #demoBar.x{order:2}
+@media(max-height:699px){html.desk .sd.sd a[data-v]{min-height:38px}html.desk .top h1.lrh.lrh{padding:16px 10px 12px}html.desk .sd i{height:6px}}
+/* the pointer */
+@media(hover:hover){html.desk .sd.sd a[data-v]:not(.on,.sd-add):hover,html.desk #thBtn#thBtn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+ html.desk :is(.btn,.tg a,.cc,.prow3,.ctd,.cnv,.cadd,.upk button,.upw,.sc-grid>*,.rtc,.ev-b button,button.ev){transition:background-color .12s,border-color .12s}
+ html.desk :is(.cc,.prow3,.upk button,.upw,.cnv):hover{background-color:color-mix(in srgb,var(--ink) 6%,var(--card))}html.desk .cc:hover{background-color:color-mix(in srgb,var(--ink) 5%,transparent)}
+ html.desk .btn:not(.pri):hover{border-color:color-mix(in srgb,var(--ink) 34%,var(--line))}html.desk .btn.pri:hover{filter:brightness(1.06)}}
+:is(.sd a,html.desk #thBtn):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* titles, pop-ups, toast */
+html.desk .view.on{padding-top:26px}
+html.desk .view>h2:first-of-type,html.desk .view .ag-top h2{margin-top:0!important}html.desk .ag-top{margin-top:0}
+html.desk :is(#v-rent,#v-tenants,#v-todo,#v-calendar)>.back{display:none}
+html.desk .imp{align-items:center;padding:20px;box-sizing:border-box}html.desk .imp .imp-sheet{border-radius:18px;animation-name:dkup;border:1px solid var(--line);box-shadow:0 24px 70px -20px rgba(0,0,0,.55)}@keyframes dkup{from{transform:translateY(8px);opacity:0}}
+html.desk .toast{bottom:96px;left:calc(50% + 118px)}
+html.desk :is(.clgo,.un-save,.ibbar,.pllive,.composer){bottom:20px}html.desk .pllive.pllive{display:none}html.desk .yeback{left:280px;right:auto;bottom:24px}
+/* Home */
+html.desk #v-home.on{padding-top:0}
+html.desk #v-home .hello.hello{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin:0 0 20px;padding:26px 0 0;border-radius:0;background:none;box-shadow:none;color:var(--ink)}
+html.desk #v-home .hl-top{display:contents}html.desk #v-home .hello h2{margin:0;font-size:34px;color:var(--ink)}html.desk #v-home .hello .md-seg{order:1;margin:0;justify-self:end;width:100%;max-width:460px;box-sizing:border-box}html.desk #v-home .hl-r{order:2}html.desk #v-home .hello{column-gap:14px}
+html.desk #v-home .hl-r #naBell,html.desk #v-home .hl-r .ask-btn{display:none}
+html.desk :is(#hYou,#hNext,#hWeek){display:none}
+html.desk[data-theme=portfolio] #v-home .hello.hello .md-seg{background:var(--card);border-color:var(--line)}html.desk[data-theme=portfolio] #v-home .hello.hello .md-seg button:not([aria-selected=true]){color:var(--mut)}html.desk[data-theme=portfolio] #v-home .hello.hello .md-seg button[aria-selected=true]{background:var(--acc);color:#fff}html.desk[data-theme=portfolio] #v-home .hello.hello .na-bell{background:var(--card);border-color:var(--line);color:var(--ink)}html.desk .top.top .sync{color:var(--mut)}
+.dk-top,.dk-foot,.dk-main,.dk-rail,.dk-mid{display:grid;gap:18px;align-items:stretch;grid-template-columns:minmax(0,1fr)}
+.dk-top[hidden],.dk-foot[hidden],.dk-main[hidden],.dk-rail[hidden]{display:none}
+.dk-top,.dk-mid,.dk-foot{margin-bottom:18px}
+html.desk .dk-top[data-n="2"]{display:flex}.dk-top[data-n="2"]>.dk-g{flex:8 1 0}.dk-top[data-n="2"]>.g-rent{flex:4 1 0}
+.dk-mid{grid-template-columns:minmax(0,1fr) var(--rail);align-items:start}html.desk #v-home{--rail:348px}.dk-main,.dk-rail{align-content:start}
+.dk-foot{grid-template-columns:minmax(0,1fr) var(--rail)}.dk-foot .g-inbox{grid-column:1/-1}
+.dk-g{min-width:0}.dk-g:not(:has(>:not([hidden],.md-off,:empty))){display:none}
+html.desk .dk-g>*,html.desk .dk-g .hm-tiles,html.desk .dk-g .sc-grid{margin-top:0!important;margin-bottom:0!important}
+html.desk .dk-g:not(.g-cal,.g-todo)>*>:first-child{margin-top:0!important}html.desk[data-theme] .dk-g.dk-g.g-money>#hMoney{margin:0!important;height:100%}html.desk .g-money .hm-tiles{height:100%;gap:12px}html.desk .g-quick>*>.sc-grid{height:100%;box-sizing:border-box}html.desk .g-flow>#hFlow,html.desk .g-flow>#hFlow>*{height:100%;box-sizing:border-box}
+html.desk .g-car .car{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;overflow:visible;margin:0;padding:0}html.desk .g-car .slide{width:auto;min-width:0;margin:0;display:flex;flex-direction:column}html.desk .g-car .slide .in{flex:1}html.desk .g-car .dots{display:none}
+html.desk .g-rent :is(.h-rent,.rtc){height:100%;box-sizing:border-box;width:100%}html.desk .g-rent .rtc{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:13px 18px 12px}
+/* one box with its title inside, so it lines up with the box beside it */
+html.desk :is(.g-props,.g-plist){background:var(--card);border-radius:14px;padding:6px 18px 8px;box-sizing:border-box}
+html.desk .dk-g.dk-g :is(#hPropsH,#hMoneyH){padding:0;min-height:30px;display:flex;align-items:center;justify-content:space-between}html.desk .dk-g.dk-g :is(#hPropsH,#hMoneyH) h4{margin:0;font-size:14px;line-height:1.4;font-weight:600;color:var(--mut)}html.desk .dk-g.dk-g #hPropsH a{min-height:0;font-size:14px;line-height:1.4}
+html.desk :is(.g-props,.g-plist) #hProps{background:none;border:0;padding:0;box-shadow:none;border-radius:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 32px}
+html.desk #hProps .prow3{padding-left:0;padding-right:0;border-top:0;border-bottom:0;border-radius:10px}
+html.desk .dk-main .g-cal,html.desk .dk-rail .g-todo{background:var(--card);border-radius:14px;padding:12px 18px 18px;box-sizing:border-box}
+/* the month */
+html.desk .cseg{display:none}
+html.desk .cc{min-height:96px;gap:0}html.desk .cc em{width:28px;height:28px;font-size:14px}html.desk .cwd{margin:2px 0 6px}html.desk .ce:not(.more){white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3;padding:3px 6px;max-height:calc(2.6em + 6px);box-sizing:border-box;overflow-wrap:break-word}
+html.desk .g-cal .cday{margin-top:14px;padding-top:12px}html.desk .g-cal .cgr{border-radius:0}html.desk .g-cal .cday.nil{display:none}
+html.desk #v-calendar #calBody{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 32px;align-items:start}html.desk #v-calendar .cc{min-height:112px}
+html.desk #v-calendar .cinf>.cday:first-child{margin-top:0;padding-top:4px;border-top:0}
+/* the list */
+html.desk .g-todo .tdh{margin-top:16px;font-size:14px;color:var(--mut)}html.desk .g-todo .cdh+.tdh,html.desk .g-todo .cdh+.tdn .tdh{margin-top:2px}html.desk .g-todo .cdh{min-height:44px}
+html.desk .g-todo .ev{padding:11px 0}html.desk .g-todo .ev-b b{font-size:15px}html.desk .g-todo .ev-b span{font-size:13.5px}
+html.desk #v-todo{position:relative}html.desk #v-todo #todoBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;align-items:start}
+html.desk #v-todo .tdadd{position:absolute;right:0;top:22px;width:auto;padding:0 20px;min-height:44px}
+html.desk #v-todo :is(.tdn,.tdr)>.tdh:first-child{margin-top:16px}html.desk #v-todo .tdr{grid-row:span 2}html.desk #v-todo .tdft{align-items:flex-start}
+#dkDrop.on{display:grid;place-content:center;justify-items:center;gap:6px;position:fixed;inset:0;z-index:300;padding:24px;text-align:center;background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);box-shadow:inset 0 0 0 3px var(--acc);pointer-events:none}#dkDrop b{font-size:24px;font-weight:600}#dkDrop span{color:var(--mut);max-width:44ch}
+/* ---- every other page ---- */
+html.desk .view>p.small.mut:not(:first-child){max-width:760px}
+/* Ledger */
+html.desk :is(#v-ledger,#v-bills,#v-rent){position:relative}
+html.desk :is(#v-ledger,#v-bills)>.bl-top{position:absolute;right:0;top:22px;width:auto;display:flex;gap:10px;margin:0}html.desk :is(#v-ledger,#v-bills)>.bl-top .btn{width:auto;min-height:44px;padding:0 20px;margin:0;white-space:nowrap}html.desk #v-bills>.bl-top{top:60px}
+html.desk #lOv{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:stretch}html.desk #lOv>.card{margin:0;box-sizing:border-box}html.desk #lOv>.card:only-child{grid-column:1/-1}
+html.desk #v-ledger .lgf{margin-top:22px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+html.desk #schedE{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:18px;align-items:start}html.desk #schedE>.card{margin:0}
+/* Homes */
+html.desk #v-property.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}html.desk #v-property>*{grid-column:1/-1}html.desk #v-property>.card{grid-column:auto;box-sizing:border-box}
+html.desk #pCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}html.desk #pCards>*{grid-column:1/-1;margin:0}html.desk #pCards>.pcard{grid-column:auto;box-sizing:border-box}html.desk #pCards>.pcard:only-of-type{grid-column:1/-1;max-width:820px}html.desk #pCards>.btn{justify-self:start;width:auto!important;padding-left:20px;padding-right:20px}
+/* Ask: a reading column */
+html.desk #v-advisor.on{max-width:880px}
+/* Tools */
+html.desk #toolHub .tg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;justify-items:stretch;margin:18px 0 0}
+html.desk #toolHub .tg a{display:flex;flex-direction:row;align-items:center;gap:14px;min-height:72px;padding:0 18px;border-radius:14px;background:var(--card);text-align:left;box-sizing:border-box}
+html.desk #toolHub .tg a>span{margin:0;font-size:16px;font-weight:600;text-align:left;max-width:none}html.desk #toolHub .tg a>i{margin:0;background:none;border:0;box-shadow:none;width:28px;height:28px;flex:none;position:static}html.desk #toolHub .tg a{position:relative}html.desk #toolHub .tg a>i em{top:50%;right:18px;left:auto;transform:translateY(-50%)}
+html.desk #toolHub .tgl{margin-top:26px}html.desk #tgMore .tg{margin:4px 0 20px}
+@media(hover:hover){html.desk #toolHub .tg a:hover{background:color-mix(in srgb,var(--ink) 7%,var(--card))}}
+/* cards two by two */
+html.desk :is(#svBody,#auBody,#crBody,#yeList,#auList){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}html.desk :is(#svBody,#auBody,#crBody,#auList,#auSum,#auOk)>*{margin:0;box-sizing:border-box}html.desk[data-theme] :is(#svBody,#auList)>.card.card.card.card.card{margin:0!important;border-radius:14px;border-top:0}html.desk #auSum{margin-top:16px}html.desk #auList{margin:18px 0}html.desk #auBody{align-items:start;margin-top:16px}html.desk #auBody>.card:nth-child(2){grid-column:2;grid-row:1/span 3}html.desk :is(#svBody,#crBody){margin-top:16px}
+html.desk :is(#svBody>.sv-sum,#crBody>p,#crBody>.actions){grid-column:1/-1}html.desk #yeList{gap:0 48px}
+/* units two by two; an open one takes the full row */
+html.desk :is(#rnUnits,#tnCards,#blList){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}html.desk :is(#rnUnits,#tnCards,#blList){margin-top:18px}html.desk :is(#rnUnits,#tnCards,#blList)>*{margin:0;box-sizing:border-box}html.desk :is(#rnUnits,#tnCards,#blList)>:is(.sec,p,[open]){grid-column:1/-1}html.desk :is(#rnUnits,#tnCards,#blList)>.sec:not(:first-child){margin-top:14px}
+html.desk[data-theme] :is(#rnUnits,#tnCards)>.ucard.ucard.ucard.ucard,html.desk[data-theme] #blList>.bl.bl.bl.bl{margin:0;border-radius:14px;border-top:0}html.desk #rnUnits>.btn{justify-self:start;width:auto!important;padding-left:20px;padding-right:20px;grid-column:1/-1;margin-top:8px}
+html.desk #v-rent>.grid2:first-of-type{position:absolute;right:0;top:20px;width:260px;margin:0;display:block}html.desk #v-rent>.grid2:first-of-type label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html.desk #v-rent>.grid2:first-of-type>div{margin:0}html.desk #v-rent>.grid2:first-of-type>div:empty{display:none}
+html.desk #utGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;align-items:start}html.desk #utGrid>*{grid-column:1/-1;margin:0;box-sizing:border-box}html.desk #utGrid>.card{grid-column:auto}
+/* a form on the left, what you've logged on the right */
+html.desk :is(#v-trips,#v-hours,#v-repair,#v-project,#v-paydown,#v-play).on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;align-items:start;grid-auto-rows:min-content}
+html.desk :is(#v-trips,#v-hours,#v-repair,#v-project,#v-paydown,#v-play)>:is(.back,h2,.rel,p,.seg){grid-column:1/-1}html.desk :is(#v-trips,#v-hours,#v-repair,#v-project,#v-paydown,#v-play)>*{box-sizing:border-box;min-width:0}
+html.desk :is(#v-trips,#v-hours)>*{grid-column:2}html.desk :is(#v-trips,#v-hours)>.card:not([id]){grid-column:1;grid-row:5/span 6}html.desk :is(#v-trips,#v-hours)>:is(.back,h2,.rel){grid-column:1/-1}html.desk #v-hours>.card:not([id]){grid-row:4/span 5}
+html.desk #pjSum{grid-column:1;grid-row:3/span 2}html.desk #pjSum~.card{grid-column:2;grid-row:3}html.desk #pjSum~.card~.card{grid-row:4/span 4}html.desk #pjSum~:is(h3,.actions,#pjList){grid-column:1}
+html.desk #v-play>:is(#plLk){grid-column:1/-1}html.desk #v-play>p.small:not(.mut){justify-self:start}html.desk #v-play>*{grid-column:2}html.desk #v-play>#plFormCard{grid-column:1;grid-row:6/span 8}html.desk #v-play>.actions{grid-column:1/-1}html.desk #v-play:not(:has(>:is(#plHeroCard,#plOutCard,#plAgent,#plSaved):not([hidden]))).on{display:block;max-width:820px}
+/* Coach */
+html.desk #coBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;align-items:start}html.desk #coBody>*{grid-column:1/-1;box-sizing:border-box}html.desk #coBody>h3:nth-of-type(1){grid-column:1;grid-row:9}html.desk #coBody>h3:nth-of-type(1)+.card{grid-column:1;grid-row:10}html.desk #coBody>h3:nth-of-type(2){grid-column:2;grid-row:9}html.desk #coBody>h3:nth-of-type(2)+.card{grid-column:2;grid-row:10}html.desk #coBody>h3:nth-of-type(3){grid-row:11}html.desk #coBody>h3:nth-of-type(3)+.card{grid-row:12}html.desk #coBody>h3:nth-of-type(3)+.card~*{grid-row:auto}
+/* Add */
+html.desk #v-add.on{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 36px;align-items:start}html.desk #v-add>*{grid-column:1/-1;min-width:0}
+html.desk .upk{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+html.desk .seg{flex-wrap:wrap;overflow:visible}
+html.desk #v-add>.upw{grid-column:1;margin:14px 0 0;min-height:76px}html.desk #v-add>#dropZone.sm{grid-column:2;margin:14px 0 0;min-height:76px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1.5px dashed color-mix(in srgb,var(--mut) 55%,transparent);border-radius:14px;padding:10px 16px;text-align:center}html.desk #v-add>#dropZone b{font-size:15px;min-height:0}
+html.desk #v-add>#addTitle{grid-row:6}html.desk #v-add>#kindSeg{grid-row:7}html.desk #v-add>#entryForm{grid-row:8/span 3}html.desk #v-add>#sayBox{grid-row:6/span 3;margin-top:22px}html.desk #v-add>.inhead{grid-row:9}html.desk #v-add>#inbox{grid-row:10}html.desk #v-add.on{grid-template-rows:repeat(9,auto) 1fr}
+html.desk #v-add>:is(#addTitle,#kindSeg,#entryForm){grid-column:1}html.desk #v-add>:is(#sayBox,.inhead,#inbox){grid-column:2}
+/* narrow reading and one-column forms */
+html.desk :is(#v-help,#v-f1098,#v-folder,#v-clean,#v-import,#v-watch,#v-finder,#v-packet,#v-crewhq,#v-hub).on{max-width:820px}
+html.desk #v-rent>#rnSum{margin-top:22px}
+/* small laptops and tablets on their side: the month goes back to dots on Home, so nothing is squeezed */
+@container page (max-width:1040px){html.desk .dk-mid,html.desk .dk-foot{--rail:316px}html.desk #v-calendar #calBody{grid-template-columns:minmax(0,1fr) 300px;gap:0 26px}}
+@container page (max-width:880px){html.desk .dk-top[data-n="2"]>.g-rent{flex-grow:5.6}html.desk .dk-top .rtc span{white-space:nowrap}
+ html.desk .g-cal .cgr{border:0}html.desk .g-cal .cwd{text-align:center}html.desk .g-cal .cwd span{padding:0}html.desk .g-cal .cc{min-height:50px;align-items:center;gap:2px;padding:4px 0 0;border:0;border-radius:10px}html.desk .g-cal .cc em{width:32px;height:32px;font-size:15px}html.desk .g-cal .ces{display:none}html.desk .g-cal .cds{display:flex}
+ html.desk #v-calendar #calBody{grid-template-columns:minmax(0,1fr)}html.desk #v-calendar .cinf>.cday:first-child{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+ html.desk .upk{gap:10px}html.desk #v-add.on{gap:0 24px}html.desk #v-todo #todoBody{gap:0 30px}}
+}
+</style>
 <!-- HOME -->
 <style>
 .hero{padding:22px 0 6px}
@@ -480,7 +663,7 @@ select{max-width:100%;text-overflow:ellipsis;padding-right:34px}option{white-spa
 </style>
 <main class="wrap">
 <section class="view" id="v-home">
-  <div class="hello"><div id="hDay" hidden></div><div class="hl-top"><h2 id="hHi">At a glance</h2><div class="hl-r"><button class="na-bell" type="button" id="w3Btn" aria-label="See your rentals as a 3D world"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></button><button class="na-bell" type="button" id="naBell" aria-label="Needs attention"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><em id="naBadge" hidden></em></button><button class="ask-btn" type="button" id="hAskBtn" aria-expanded="false" aria-controls="hAsk"><span class="ag-orb sm" aria-hidden="true"></span>Ask</button></div></div><div class="md-seg" role="tablist" aria-label="Mode"></div><form class="ag-bar" id="hAsk" autocomplete="off" hidden><span class="ag-orb sm" aria-hidden="true"></span><input id="hAskIn" type="text" enterkeyhint="send" placeholder="Ask Larenta anything…" aria-label="Ask Larenta"><button class="ag-mic" type="button" id="hMic" aria-label="Say your question"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="ag-mic ag-vo" type="button" data-voopen aria-label="Talk to Larenta out loud"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button><button class="btn pri ag-send" type="submit">Ask</button></form></div>
+  <div class="hello"><div id="hDay" hidden></div><div class="hl-top"><h2 id="hHi">At a glance</h2><div class="hl-r"><button class="na-bell" type="button" id="w3Btn" aria-label="See your rentals as a 3D world"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></button><button class="na-bell" type="button" id="naBell" aria-label="To do"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><em id="naBadge" hidden></em></button><button class="ask-btn" type="button" id="hAskBtn" aria-expanded="false" aria-controls="hAsk"><span class="ag-orb sm" aria-hidden="true"></span>Ask</button></div></div><div class="md-seg" role="tablist" aria-label="Mode"></div><form class="ag-bar" id="hAsk" autocomplete="off" hidden><span class="ag-orb sm" aria-hidden="true"></span><input id="hAskIn" type="text" enterkeyhint="send" placeholder="Ask Larenta anything…" aria-label="Ask Larenta"><button class="ag-mic" type="button" id="hMic" aria-label="Say your question"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="ag-mic ag-vo" type="button" data-voopen aria-label="Talk to Larenta out loud"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button><button class="btn pri ag-send" type="submit">Ask</button></form></div>
   <div id="hYou" hidden></div>
   <div class="car" id="hCar">
     <div class="slide"><div class="in">
@@ -504,6 +687,7 @@ select{max-width:100%;text-overflow:ellipsis;padding-right:34px}option{white-spa
   <div id="hIntro"></div>
   <div class="alerts" id="hAlerts"></div>
   <div id="hRentBox" class="h-rent"></div>
+  <div id="hNext"></div>
   <div id="hFlow" class="md-off"></div><div id="hWeek" class="md-off"></div><div id="hUnits" class="md-off"></div>
   <div id="hNABox"></div>
   <button class="snap" id="snapBtn" type="button">
@@ -636,7 +820,7 @@ select{max-width:100%;text-overflow:ellipsis;padding-right:34px}option{white-spa
   <button type="button" class="upw" data-go="folder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span><b>A whole folder of bills</b><small id="fbTile">Larenta goes through all of them, then asks before it replaces anything</small></span></button>
   <label class="drop sm" id="dropZone">
     <input type="file" id="file" accept="image/*,application/pdf" multiple>
-    <b>Not sure? Choose any file ›</b>
+    <b class="nds">Not sure? Choose any file ›</b><b class="ds">Drag files here, or choose them</b>
   </label>
   <input type="file" id="utFile" accept="image/*,application/pdf" multiple hidden>
   <input type="file" id="rcFile" accept="image/*,application/pdf" hidden>
@@ -1499,6 +1683,16 @@ details.ed summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;a
   </div></div>
 </section>
 
+<section class="view" id="v-todo">
+  <a class="back" href="#home">‹ Home</a>
+  <h2>To do</h2>
+  <div id="todoBody"></div>
+</section>
+<section class="view" id="v-calendar">
+  <a class="back" href="#home">‹ Home</a>
+  <h2>Calendar</h2>
+  <div id="calBody"></div>
+</section>
 <section class="view" id="v-hub">
   <a class="back" href="#tools">‹ Tools</a>
   <h2>Tenant hub</h2>
@@ -1760,6 +1954,7 @@ button.ibleft{display:flex;align-items:center;gap:12px;width:100%;text-align:lef
 </div>
 <div id="aiSheet" class="imp" style="z-index:26" hidden><div class="imp-bg"></div><div class="imp-sheet" role="dialog" aria-modal="true" aria-labelledby="aiH" style="max-height:90vh;max-height:min(90vh,calc(100dvh - 12px))"><div id="aiBody"></div></div></div>
 <div id="naSheet" class="imp" style="z-index:25" hidden><div class="imp-bg" data-nax></div><div class="imp-sheet" role="dialog" aria-modal="true" aria-labelledby="naH"><div id="naBody"></div></div></div>
+<div id="tdSheet" class="imp" style="z-index:26" hidden><div class="imp-bg" data-tdx></div><div class="imp-sheet" role="dialog" aria-modal="true" aria-labelledby="tdH"><div id="tdBody"></div></div></div>
 <div id="rmSheet" class="imp" style="z-index:26" hidden><div class="imp-bg" data-rmx></div><div class="imp-sheet" role="dialog" aria-modal="true" aria-labelledby="rmH"><div id="rmBody"></div></div></div>
 <div id="cu" class="imp" style="z-index:24" hidden><div class="imp-bg" data-cux></div><div class="imp-sheet" role="dialog" aria-modal="true" style="max-height:90vh;max-height:min(90vh,calc(100dvh - 12px))"><div id="cuBody"></div></div></div>
 <div id="lk" class="imp" style="z-index:25" hidden><div class="imp-bg"></div><div class="imp-sheet" role="dialog" aria-modal="true" style="max-height:92vh;max-height:min(92vh,calc(100dvh - 12px))"><div id="lkBody"></div></div></div>
@@ -2553,6 +2748,7 @@ async function openStats(){let n=document.getElementById('lrStats');if(!n){docum
   window.__lrVis={};const d=await window.__lrStatsLoad();inn.innerHTML=d?statsHtml(d):'<p>Couldn’t load the stats right now. Check that the setup SQL ran in Supabase, then tap Refresh.</p><div class="actions"><button class="btn" type="button" data-stx>Close</button><button class="btn pri" type="button" data-strf>Refresh</button></div>'}
 function demoClient(){const R=JSON.parse(document.getElementById('demoData').textContent),sess={user:{id:'demo'},access_token:'demo'},files={},cp=x=>JSON.parse(JSON.stringify(x));
   try{const P=R.find(r=>r.coll==='root'&&r.data&&Array.isArray(r.data.units)),u=P&&P.data.units.find(x=>x.id==='umxngbdu6epog');if(u){const d=new Date();d.setDate(d.getDate()+26);Object.assign(u,{tenant:'James Thompson',leaseEnd:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})}}catch(e){} // demo: a lease that always ends soon, so Needs attention has something to show
+  try{const P=R.find(r=>r.coll==='root'&&r.data&&Array.isArray(r.data.units)),pr=P&&P.data.properties||[],dd=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};if(P&&pr[0])P.data.cal={todos:[{id:'td1',t:'Meet the plumber',d:dd(2),tm:'10:00',prop:pr[0].id,rep:'',n:'Leaky faucet, Unit 2',done:''},{id:'td2',t:'Change the furnace filters',d:dd(9),tm:'',prop:(pr[1]||pr[0]).id,rep:'q',n:'',day:+dd(9).slice(8),done:''},{id:'td3',t:'Get a quote for the gutters',d:'',tm:'',prop:'',rep:'',n:'',done:''}],log:[]}}catch(e){}
   const q=()=>{const f=[];let op='select',body=null,rng=null;const api={select(){return api},eq(c,v){f.push([c,v]);return api},range(a,b){rng=[a,b];return api},upsert(b){op='upsert';body=Array.isArray(b)?b:[b];return api},delete(){op='delete';return api},
     then(res,rej){let out;try{const mine=r=>f.every(([c,v])=>r[c]===v);
       if(op==='select'){let d=R.filter(mine).map(r=>({id:r.id,data:cp(r.data)}));if(rng)d=d.slice(rng[0],rng[1]+1);out={data:d,error:null}}
@@ -2898,7 +3094,7 @@ const TEMPLATE={properties:[
 
 const S={profile:structuredClone(TEMPLATE),entries:[],turns:[],year:NOW_YEAR,mode:'connecting',kind:'expense',editId:null,pendingFile:null,pendingAsset:null};
 let db=null, assets=null, sample=null, imgOK=false;
-const TOOLV=['folder','clean','audit','tools','yearend','trips','hours','rent','bills','project','tenants','repair','play','paydown','packet','f1098','strategies','import','savings','auto','finder','crew','coach','watch','help','crewhq','hub'];
+const TOOLV=['todo','calendar','folder','clean','audit','tools','yearend','trips','hours','rent','bills','project','tenants','repair','play','paydown','packet','f1098','strategies','import','savings','auto','finder','crew','coach','watch','help','crewhq','hub'];
 S.hours=[];S.files=[];S.all=[];S.leads=[];
 
 /* ---------- money math ---------- */
@@ -3621,7 +3817,7 @@ const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||na
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;homeYou()});
 addEventListener('appinstalled',()=>{bip=null;toast('Larenta is on your home screen');homeYou()});
-function setEasy(on){document.documentElement.classList.toggle('easy',on);try{localStorage.setItem('lr-easy',on?'1':'0')}catch(x){}const c=$('#easyOn');if(c)c.checked=on;homeYou()}
+function setEasy(on){document.documentElement.classList.toggle('easy',on);try{localStorage.setItem('lr-easy',on?'1':'0')}catch(x){}dkSync();const c=$('#easyOn');if(c)c.checked=on;homeYou()}
 $('#easyOn').addEventListener('change',e=>setEasy(e.target.checked));
 async function installApp(){const b=$('#instBody');
   if(window.__inapp){b.innerHTML=`<p>You’re inside ${esc(window.__inapp)}, which can’t install apps. First open Larenta in your phone’s browser:</p><ol><li>Tap <b>•••</b> in the corner.</li><li>Choose <b>Open in external browser</b>${isIOS()?' (or <b>Open in Safari</b>)':' (or <b>Open in Chrome</b>)'}.</li><li>Then tap <b>Install the app</b> on the Home screen again.</li></ol>`;$('#instSheet').hidden=false;return}
@@ -3635,7 +3831,7 @@ function homeYou(){const n=$('#hYou');if(!n)return;let x=false;try{x=localStorag
   n.innerHTML=`<button class="x" type="button" data-youx aria-label="Hide this">×</button><b class="t">Make Larenta yours</b><p>${app?'Want everything bigger and easier to read?':'Open it from your home screen like a real app, and make the text as big as you like.'}</p>
    <div class="row">${app?'':`<button type="button" data-inst>${'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>'}Install the app</button>`}<button type="button" data-easy class="${easy?'on':''}"${app?' style="grid-column:1/-1"':''}>${'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l5-13 5 13M4.8 14.5h6.4"/><path d="M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg>'}${easy?'Bigger text: on':'Bigger text'}</button></div>`;n.hidden=false}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-inst],[data-easy],[data-youx]');if(!t)return;
-  if(t.hasAttribute('data-inst'))installApp();else if(t.hasAttribute('data-easy'))setEasy(!document.documentElement.classList.contains('easy'));else{try{localStorage.setItem('lr-you-x','1')}catch(x){}$('#hYou').hidden=true;toast('You can find Easy mode under the paint palette at the top')}});
+  if(t.hasAttribute('data-inst'))installApp();else if(t.hasAttribute('data-easy'))setEasy(!document.documentElement.classList.contains('easy'));else{try{localStorage.setItem('lr-you-x','1')}catch(x){}$('#hYou').hidden=true;toast('You can find Easy mode in Settings, at the top')}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---------- say it: describe a payment in your own words ---------- */
@@ -3692,7 +3888,7 @@ function fillSelectsKeep(){const v=$('#fProp').value;fillSelects();if(v)$('#fPro
 
 /* ---------- navigation ---------- */
 const VIEWS=['home','add','ledger','property','advisor'].concat(TOOLV);
-function route(){if(location.hash==='#deal'){location.replace('#play');return}const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home',nv=TOOLV.includes(v)&&!document.querySelector(`.nav a[data-v="${v}"]`)?'tools':v;if(window.__planGate&&window.__planGate(v)){const bk=route.v&&route.v!==v&&$('#v-'+route.v)&&!window.__planLocked(route.v)?route.v:'';history.replaceState(null,'','#'+(bk||(v==='advisor'?'home':v==='folder'?'add':'tools')));if(bk)return;return route()}const pv=route.v;if(pv&&pv!==v)route.prev=pv;route.v=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));swAnim(pv,v);$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));if(v==='property')renderProps();if(TOOLV.includes(v))renderTool(v);window.scrollTo(0,0)}
+function route(){if(location.hash==='#deal'){location.replace('#play');return}const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home',nv=v==='todo'||v==='calendar'?'home':TOOLV.includes(v)&&!document.querySelector(`.nav a[data-v="${v}"]`)?'tools':v;if(window.__planGate&&window.__planGate(v)){const bk=route.v&&route.v!==v&&$('#v-'+route.v)&&!window.__planLocked(route.v)?route.v:'';history.replaceState(null,'','#'+(bk||(v==='advisor'?'home':v==='folder'?'add':'tools')));if(bk)return;return route()}const pv=route.v;if(pv&&pv!==v)route.prev=pv;route.v=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));swAnim(pv,v);$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));dkRoute();if(v==='property')renderProps();if(TOOLV.includes(v))renderTool(v);window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 /* ---------- modes: the menu, Home and Tools reshape around how you work ---------- */
 const MD_I={key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14.5 8.5l2 2"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',chart:'<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
@@ -3700,9 +3896,9 @@ const MD_I={key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14.5
   car:'<path d="M5 17h14l-2-6H7z"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',hammer:'<path d="M14 6l4 4M3 21l9-9M12 3l9 9-3 3-9-9z"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',bank:'<path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',ledger:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'};
 const MD_Q={trips:['Trip',MD_I.car],hours:['Hours',MD_I.clock],rent:['Rent',MD_I.dollar],tools:['Tools',MD_I.grid],tenants:['Tenants',MD_I.people],bills:['Bills',MD_I.bolt],project:['Project',MD_I.hammer],add:['Receipt',MD_I.cam],import:['Import',MD_I.bank],audit:['Check',MD_I.check],packet:['CPA packet',MD_I.file],property:['Homes',MD_I.homes],paydown:['Pay down',MD_I.chart],play:['Play',MD_I.game],strategies:['Playbook',MD_I.book],yearend:['Year-end',MD_I.receipt]};
 const MODES={
-  all:{n:'Classic',d:'Every tool, the original layout',ic:'grid',nav:[['ledger','Ledger','ledger'],['property','Homes','homes']],q:['rent','bills','trips','hours'],home:['rent','props','money','inbox','quick','you'],tools:null,na:[],hi:'At a glance'},
-  landlord:{n:'Landlord',d:'Your money: rent in, bills out, cash flow',ic:'key',nav:[['rent','Rent','dollar'],['property','Homes','homes']],q:['tenants','bills','add','yearend'],home:['rent','flow','plist','quick','you'],tools:['rent','bills','coach','savings','finder','yearend','add','paydown','tenants','hub','auto'],na:['rent','bills','spike'],hi:'Your money'},
-  pm:{n:'Property manager',d:'The day-to-day: what’s due, every unit, repairs',ic:'wrench',nav:[['tenants','Tenants','people'],['bills','Bills','bolt']],q:['rent','project','trips','hours'],home:['week','units','quick','you'],tools:['tenants','hub','finder','bills','crew','watch','project','repair','trips','hours','rent','auto'],na:['lease','setup','rent','bills'],hi:'This week'},
+  all:{n:'Classic',d:'Every tool, the original layout',ic:'grid',nav:[['ledger','Ledger','ledger'],['property','Homes','homes']],q:['rent','bills','trips','hours'],home:['rent','next','props','money','inbox','quick','you'],tools:null,na:[],hi:'At a glance'},
+  landlord:{n:'Landlord',d:'Your money: rent in, bills out, cash flow',ic:'key',nav:[['rent','Rent','dollar'],['property','Homes','homes']],q:['tenants','bills','add','yearend'],home:['rent','next','flow','plist','quick','you'],tools:['rent','bills','calendar','coach','savings','finder','yearend','add','paydown','tenants','hub','auto'],na:['hub','rent','bills','spike'],hi:'Your money'},
+  pm:{n:'Property manager',d:'The day-to-day: what’s due, every unit, repairs',ic:'wrench',nav:[['tenants','Tenants','people'],['bills','Bills','bolt']],q:['rent','project','trips','hours'],home:['week','units','quick','you'],tools:['tenants','hub','calendar','finder','bills','crew','watch','project','repair','trips','hours','rent','auto'],na:['hub','lease','setup','rent','bills'],hi:'This week'},
   taxes:{n:'Taxes',d:'Deductions, receipts and your CPA packet',ic:'receipt',nav:[['ledger','Ledger','ledger'],['audit','Check','check']],q:['add','import','packet','yearend'],home:['car','money','inbox','quick','you'],tools:['yearend','savings','watch','audit','clean','bills','import','packet','f1098','repair','hours','trips','strategies'],na:['big','dup','audit','rcpt','imp','setup','bills'],hi:'Your taxes'},
   portfolio:{n:'Portfolio',d:'Equity, cash flow, what-ifs and Play',ic:'chart',nav:[['property','Homes','homes'],['paydown','What-ifs','bulb']],q:['play','project','rent','tenants'],tools:['paydown','play','savings','finder','crew','project','rent','tenants','hub'],home:['props','money','quick','you'],na:[],hi:'Your empire'}};
 const MD_ORDER=['landlord','pm','taxes','portfolio'];
@@ -3718,12 +3914,12 @@ function mdApply(){const m=mdCur(),M=MODES[m];document.documentElement.dataset.m
   SW_PAGES=['home',M.nav[0][0],M.nav[1][0],'advisor','tools'];
   TOOLV.forEach(v=>{const b=document.querySelector(`#v-${v}>.back`);if(b)b.hidden=SW_PAGES.includes(v)});
   const hi=$('#hHi');if(hi)hi.textContent=m==='taxes'?`${S.year} taxes`:M.hi;
-  const cur=route.v||'home',nv=TOOLV.includes(cur)&&!SW_PAGES.includes(cur)?'tools':cur;$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));mdPills()}
-const HG={flow:['hFlow'],week:['hWeek'],units:['hUnits'],plist:['hPropsH','hProps'],you:['hYou'],car:['hCar','hDots'],quick:['hAlerts'],rent:['hRentBox'],na:['hNABox'],snap:['snapBtn'],inbox:['hInbox'],props:['hPropsH','hProps','hCmp'],money:['hMoneyH','hMoney','hFc','refundCard','setCard']};
+  const cur=route.v||'home',nv=cur==='todo'||cur==='calendar'?'home':TOOLV.includes(cur)&&!SW_PAGES.includes(cur)?'tools':cur;$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));mdPills()}
+const HG={next:['hNext'],flow:['hFlow'],week:['hWeek'],units:['hUnits'],plist:['hPropsH','hProps'],you:['hYou'],car:['hCar','hDots'],quick:['hAlerts'],rent:['hRentBox'],na:['hNABox'],snap:['snapBtn'],inbox:['hInbox'],props:['hPropsH','hProps','hCmp'],money:['hMoneyH','hMoney','hFc','refundCard','setCard']};
 function mdHome(){const O=MODES[mdCur()].home;let ref=$('#hIntro');if(!ref)return;
   for(const g of O)for(const id of HG[g]){const e=document.getElementById(id);if(e){ref.after(e);ref=e;e.classList.remove('md-off')}}
   const on=new Set(O.flatMap(g=>HG[g]||[]));for(const g in HG)if(!O.includes(g))for(const id of HG[g]){if(on.has(id))continue;const e=document.getElementById(id);if(e)e.classList.add('md-off')}}
-let mdLast='';function mdSync(){const m=mdCur();if(m!==mdLast){mdLast=m;mdApply();mdHome();try{renderAlerts()}catch(x){}try{renderMoney()}catch(x){}if(location.hash==='#tools')try{renderHub()}catch(x){}}}
+let mdLast='';function mdSync(){const m=mdCur();if(m!==mdLast){mdLast=m;mdApply();dkHome();try{renderAlerts()}catch(x){}try{renderMoney()}catch(x){}if(location.hash==='#tools')try{renderHub()}catch(x){}}}
 function mdSet(m,quiet){if(!MODES[m])return;try{localStorage.setItem('lr-mode',m);localStorage.setItem('lr-mode-seen','1')}catch(e){}S.profile.mode=m;if(!window.__demo&&!(typeof planRO==='function'&&planRO()))saveProfile();mdSync();
   if(quiet){if(location.hash==='#tools')try{renderHub()}catch(x){}return}const go=MODES[m];toast(m==='all'?'Every tool is back':go.n+' mode is on');if(location.hash&&location.hash!=='#home'&&location.hash!=='#tools')location.hash='home';else window.scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mdset]');if(!b)return;if(b.dataset.mdset===mdCur())return;mdSet(b.dataset.mdset,true)});
@@ -4250,7 +4446,7 @@ function treatWarn(){const a=+$('#fAmt').value||0,t=$('#fTreat').value,sc=$('#fS
 function resetForm(){$('#entryForm').reset();S.dupAsk=null;{const w=$('#dupWarn');if(w)w.style.display='none'}S.editId=null;S.fromInbox=null;S.pendingFile=null;S.pendingAsset=null;$('#rcForm').hidden=false;$('#rcForm').textContent='Add a receipt photo';$('#prev').hidden=true;$('#prev').innerHTML='';$('#aiNote').style.display='none';$('#fDate').value=today();$('#addTitle').textContent='Or enter by hand';$('#saveBtn').textContent='Save entry';$('#treatWarn').textContent='';setKind(S.kind)}
 $('#resetBtn').addEventListener('click',()=>{S.kind='expense';resetForm()});
 $('#cancelBtn').addEventListener('click',()=>{const ed=!!S.editId;S.kind='expense';resetForm();try{setKind('expense')}catch(x){}const b=route.prev&&route.prev!=='add'?route.prev:(ed?'ledger':'home');location.hash=b;toast(ed?'Edit cancelled':'Cancelled')});
-function startEdit(id){const e=S.entries.find(x=>x.id===id);if(!e)return;if(location.hash!=='#add')S.edY=window.scrollY;location.hash='add';S.kind=e.kind;resetForm();S.editId=id;setTimeout(()=>{if(S.editId===id&&route.v==='add'){const t=$('#addTitle'),h=document.querySelector('header.top,.top');window.scrollTo(0,Math.max(0,t.getBoundingClientRect().top+window.scrollY-(h?h.getBoundingClientRect().bottom:60)-14))}},60);
+function startEdit(id){const e=S.entries.find(x=>x.id===id);if(!e)return;if(location.hash!=='#add')S.edY=window.scrollY;location.hash='add';S.kind=e.kind;resetForm();S.editId=id;setTimeout(()=>{if(S.editId===id&&route.v==='add'){const t=$('#addTitle'),h=DK.on?null:document.querySelector('header.top,.top');window.scrollTo(0,Math.max(0,t.getBoundingClientRect().top+window.scrollY-(h?h.getBoundingClientRect().bottom:60)-14))}},60);
   $('#addTitle').textContent='Edit entry';$('#saveBtn').textContent='Save changes';
   $('#fDate').value=e.date||'';$('#fAmt').value=e.amount??'';$('#fMiles').value=e.miles??'';$('#fVendor').value=e.vendor||'';$('#fProp').value=e.prop||'general';$('#fScope').value=e.scope||'common';$('#fCat').value=e.cat||'repairs';$('#fTreat').value=e.treat||'expense';$('#fDocKind').value=e.docKind||DOCKINDS[0];$('#fProject').value=e.project||'';$('#fDesc').value=e.desc||'';$('#fNote').value=e.note||'';
   if(e.assetId){S.pendingAsset={id:e.assetId,type:e.assetType};showPrev('/_blob/'+e.assetId,e.assetType,'Attached file')}treatWarn()}
@@ -4759,8 +4955,9 @@ function icsSave(name,evs){const now=new Date().toISOString().replace(/[-:]/g,''
     e.time?'DTSTART:'+icsT(e.time):'DTSTART;VALUE=DATE:'+icsD(e.date),e.time?'DTEND:'+icsT(new Date(new Date(e.time).getTime()+(e.mins||30)*6e4)):'DTEND;VALUE=DATE:'+icsD(new Date(new Date(e.date+'T12:00:00').getTime()+864e5).toISOString()),
     ...(e.rrule?['RRULE:'+e.rrule]:[]),'SUMMARY:'+icsEsc(e.title),'DESCRIPTION:'+icsEsc(e.desc||''),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.title),'TRIGGER:'+(e.alarm||'PT9H'),'END:VALARM','END:VEVENT']),['END:VCALENDAR']).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-function icsRent(){const t=today(),L=[];for(const u of S.profile.units||[]){if(u.active===false||u.notRented)continue;const r=rentAt(u,ymNow());if(!r)continue;const due=Math.min(28,Math.max(1,N(u.due)||1));let d=t.slice(0,8)+String(due).padStart(2,'0');if(d<t)d=ymAdd(t.slice(0,7),1)+'-'+String(due).padStart(2,'0');
-    L.push({uid:'rent-'+u.id,date:d,rrule:'FREQ=MONTHLY',title:`Rent due: ${u.name}${props().length>1?' · '+propName(u.prop):''} (${money(r)})`,desc:`${u.tenant?u.tenant+'. ':''}Mark it paid in Larenta: getlarenta.com`})}
+function icsRentL(){const t=today(),L=[];for(const u of S.profile.units||[]){if(u.active===false||u.notRented)continue;const r=rentAt(u,ymNow());if(!r)continue;const due=Math.min(28,Math.max(1,N(u.due)||1));let d=t.slice(0,8)+String(due).padStart(2,'0');if(d<t)d=ymAdd(t.slice(0,7),1)+'-'+String(due).padStart(2,'0');
+    L.push({uid:'rent-'+u.id,date:d,rrule:'FREQ=MONTHLY',title:`Rent due: ${u.name}${props().length>1?' · '+propName(u.prop):''} (${money(r)})`,desc:`${u.tenant?u.tenant+'. ':''}Mark it paid in Larenta: getlarenta.com`})}return L}
+function icsRent(){const L=icsRentL();
   if(!L.length){toast('Add units with rent first.');return}icsSave('larenta-rent-due.ics',L);toast('Calendar file ready. Open it to add the reminders.')}
 function icsLease(){const L=(S.profile.units||[]).filter(u=>u.active!==false&&u.leaseEnd&&u.leaseEnd>=today()).map(u=>({uid:'lease-'+u.id+'-'+u.leaseEnd,date:u.leaseEnd,title:`Lease ends: ${u.name}${props().length>1?' · '+propName(u.prop):''}`,desc:`${u.tenant||''} Renew or plan the move-out.`,alarm:'-P30D'}));
   if(!L.length){toast('No upcoming lease end dates. Add them in Tenant files.');return}icsSave('larenta-lease-ends.ics',L);toast('Calendar file ready. Each one reminds you 30 days ahead.')}
@@ -5407,16 +5604,16 @@ function renderHub(){ensure();const al=alerts();const T=totals();
   const ye=yeItems(),yeLeft=ye.filter(i=>!i.done).length;
   const n1=n=>n?String(n):'',yrs=(()=>{try{const L=svFind();return L.length}catch(e){return 0}})();
   /* id, name, how many things need you, what that number means */
-  const T9=[['rent','Rent tracker',al.rent.length,'missing'],['bills','Monthly bills',al.bills.length,'to log'],['tenants','Tenant files',0,''],['hub','Tenant hub',+window.__hubN||0,'need you'],['trips','Mileage',0,''],['import','Bank import',(()=>{const I=ibState();return I.step==='review'?I.rows.filter(r=>r.st==='add'||r.st==='check').length:0})(),'waiting to add'],['audit','Check my books',auditFind().filter(x=>x.sev!=='info').length,'to look at'],['packet','CPA packet',0,''],['yearend','Year-end checklist',new Date().getMonth()===11?yeLeft:0,'left to do']],
-   TM=[['coach','Cash flow coach',0,''],['watch','Tax and law watch',(()=>{try{return wtNew().length}catch(e){return 0}})(),'new'],['auto','Automations',0,''],['finder','Tenant finder',(()=>{try{return(S.leads||[]).filter(x=>x.status==='new').length}catch(e){return 0}})(),'new'],['project',(S.profile.projects.apt4&&S.profile.projects.apt4.name)||'Rehab project',0,''],['repair','Repair or improvement?',0,''],['play','Play landlord',0,''],['paydown','Pay down or invest?',0,''],['crew','AI crew',0,'']];
+  const T9=[['rent','Rent tracker',al.rent.length,'missing'],['bills','Monthly bills',al.bills.length,'to log'],['calendar','Calendar',0,''],['tenants','Tenant files',0,''],['hub','Tenant hub',+window.__hubN||0,'need you'],['trips','Mileage',0,''],['import','Bank import',(()=>{const I=ibState();return I.step==='review'?I.rows.filter(r=>r.st==='add'||r.st==='check').length:0})(),'waiting to add'],['audit','Check my books',auditFind().filter(x=>x.sev!=='info').length,'to look at'],['packet','CPA packet',0,'']],
+   TM=[['yearend','Year-end checklist',new Date().getMonth()===11?yeLeft:0,'left to do'],['coach','Cash flow coach',0,''],['watch','Tax and law watch',(()=>{try{return wtNew().length}catch(e){return 0}})(),'new'],['auto','Automations',0,''],['finder','Tenant finder',(()=>{try{return(S.leads||[]).filter(x=>x.status==='new').length}catch(e){return 0}})(),'new'],['project',(S.profile.projects.apt4&&S.profile.projects.apt4.name)||'Rehab project',0,''],['repair','Repair or improvement?',0,''],['play','Play landlord',0,''],['paydown','Pay down or invest?',0,''],['crew','AI crew',0,'']];
   if(new Date().getMonth()<4)TM.push(['f1098','Form 1098 reader',0,'']);
   const grid=L=>`<div class="tg">${L.map(([id,n,c,w])=>`${(t=>`<a href="#${id}"${t?` aria-label="${esc(n)}, ${t}"`:c?` aria-label="${esc(n)}, ${c} ${w}"`:''}><i>${tgI(id)}${t?`<em class="pl">${t}</em>`:c?`<em>${c>99?'99+':c}</em>`:''}</i>`)(window.__planTag?window.__planTag(id):'')}<span>${esc(n)}</span></a>`).join('')}</div>`;
-  const m=mdCur(),W=MODES[m].tools,all=T9.concat(TM),mine=W?W.map(k=>all.find(i=>i[0]===k)).filter(Boolean).slice(0,9):T9,rest=all.filter(i=>!mine.includes(i)),was=!!($('#tgMore')||{}).open;
+  const m=mdCur(),W=MODES[m].tools,all=T9.concat(TM),mine=W?W.map(k=>all.find(i=>i[0]===k)).filter(Boolean).slice(0,9):T9,rest=all.filter(i=>!mine.includes(i)),was=$('#tgMore')?$('#tgMore').open:DK.on;
   const h=grid(mine)+`<div class="tgl"><details id="tgMore"${was?' open':''}><summary>More tools</summary>${grid(rest)}</details>${lrOwnerHub()}<a href="#help"><b>Contact support</b></a></div>`;
   $('#toolHub').innerHTML=h;mdPills()}
 function lrOwnerHub(){const d=window.__lrStats;let h='';if(d){const v=+(((d.kinds||[]).find(k=>k.kind==='visit')||{}).d7)||0;h+=`<a href="#tools" data-lrstats><b>Larenta stats</b><span>${v} ${v===1?'visit':'visits'} this week</span></a>`}if(crewIsOwner())h+=`<a href="#crewhq"><b>Crew HQ</b>${window.__crewN?`<span>${+window.__crewN} need you</span>`:''}</a>`;return h}
 /* line icons: Lucide, ISC License, Copyright (c) 2026 Lucide Icons and Contributors. Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. */
-const TG_I={rent:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',bills:'<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',tenants:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',hub:'<rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/>',trips:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',import:'<path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>',audit:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',packet:'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',yearend:'<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',coach:'<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',watch:'<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>',auto:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/>',finder:'<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',project:'<path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',repair:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>',play:'<path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>',paydown:'<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',crew:'<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',f1098:'<path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/>'},tgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TG_I[k]||''}</svg>`;
+const TG_I={calendar:'<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',rent:'<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',bills:'<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',tenants:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',hub:'<rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/>',trips:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',import:'<path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>',audit:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',packet:'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',yearend:'<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',coach:'<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',watch:'<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>',auto:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/>',finder:'<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',project:'<path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',repair:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>',play:'<path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>',paydown:'<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',crew:'<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',f1098:'<path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/>'},tgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TG_I[k]||''}</svg>`;
 window.addEventListener('lr-stats',()=>{if(location.hash==='#tools')renderHub()});
 
 /* ---------- audit: duplicates, errors, missing info ---------- */
@@ -5864,7 +6061,7 @@ function alerts(){ensure();const ym=ymNow(),d=new Date().getDate(),rent=[],bills
   return{rent,bills}}
 function renderAlerts(){const el=$('#hAlerts');if(!el)return;
   const Q=(go,lab,path)=>`<button class="qa" type="button" data-go="${go}"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${path}</svg></span>${lab}</button>`;
-  $('#hIntro').innerHTML=mdIntroHtml();el.innerHTML=`<div class="sc-grid">${MODES[mdCur()].q.map(k=>`<button class="sc" type="button" data-go="${k}"><span class="sc-i">${mdSvg(Object.keys(MD_I).find(n=>MD_I[n]===MD_Q[k][1])||'grid',20)}</span><span class="sc-l">${esc(MD_Q[k][0])}</span></button>`).join('')}</div>`;$('#hRentBox').innerHTML=rtHtml();$('#hNABox').innerHTML='';naBell();const md=mdCur();
+  $('#hIntro').innerHTML=mdIntroHtml();el.innerHTML=`<div class="sc-grid">${MODES[mdCur()].q.map(k=>`<button class="sc" type="button" data-go="${k}"><span class="sc-i">${mdSvg(Object.keys(MD_I).find(n=>MD_I[n]===MD_Q[k][1])||'grid',20)}</span><span class="sc-l">${esc(MD_Q[k][0])}</span></button>`).join('')}</div>`;$('#hRentBox').innerHTML=rtHtml();$('#hNABox').innerHTML='';naBell();try{renderNext();if(route.v==='todo'||dkHomeOn())renderTodo();if(route.v==='calendar'||dkHomeOn())renderCalendar()}catch(x){console.warn(x)}const md=mdCur();
   try{$('#hFlow').innerHTML=md==='landlord'?flowHtml():''}catch(x){console.warn(x)}try{$('#hWeek').innerHTML=md==='pm'?weekHtml():''}catch(x){console.warn(x)}try{$('#hUnits').innerHTML=md==='pm'?ubHtml():''}catch(x){console.warn(x)}}
 /* ---------- Landlord mode: this month's money in and out ---------- */
 function flowHtml(){const ym=ymNow(),inM=e=>String(e.date||'').slice(0,7)===ym;let inc=0,out=0,mort=0;const paidMort=new Set();
@@ -5892,7 +6089,7 @@ function weekItems(){const ym=ymNow(),nx=naAddM(ym,1),day=new Date().getDate(),o
 const WK={all:false};
 function weekHtml(){const L=weekItems(),K=WK.all?L:L.slice(0,3);
   const att=a=>a.narent?`data-narent="${esc(a.narent)}"`:a.tn?`data-wktn="${esc(a.tn)}"`:`data-go="${esc(a.go)}"`;
-  return`<div class="wkc"><div class="rtc-hd wk-hd"><span>Coming up</span><span>${L.length?L.length+' thing'+(L.length>1?'s':''):'All caught up'}</span></div>
+  return`<div class="wkc"><div class="rtc-hd wk-hd"><span>Coming up</span><a href="#calendar">Calendar ›</a></div>
    ${K.map(x=>`<button class="wk-r${x.bad?' bad':''}" type="button" ${att(x.at)}><span class="wk-i">${mdSvg(x.ic in MD_I?x.ic:'grid',18)}</span><span class="wk-b"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></span><em>${esc(x.when)}</em></button>`).join('')||'<p class="wk-none">Nothing due, no leases ending soon, every unit filled. Nice.</p>'}
    ${L.length>3?`<button class="wk-more" type="button" data-wkall>${WK.all?'Show less':'Show '+(L.length-3)+' more'}</button>`:''}</div>`}
 function ubHtml(){const ym=ymNow(),U=(S.profile.units||[]).filter(u=>u.active!==false),P=props();if(!U.length&&!P.some(p=>N(p.ownerUnits)))return'';
@@ -5978,6 +6175,7 @@ function naFind(){ensure();const out=[],st=naSt(),t=today(),ym=ymNow(),pv=naAddM
   // December: year-end checklist
   try{if(new Date().getMonth()===11){const left=yeItems().filter(i=>!i.done).length;if(left)add({k:'ye|'+left,ck:'ye|'+new Date().getFullYear(),pr:35,sev:1,amt:0,ic:'cal',t:'Year-end checklist',d:`${left} left before Dec 31`,go:{go:'yearend',lab:'Open checklist'},noOk:1})}}catch(e){}
   try{crewNA(add)}catch(e){console.warn(e)}
+  try{if(window.__hubNA)window.__hubNA(add)}catch(e){console.warn(e)}
   return out.sort((a,b)=>b.pr-a.pr||b.amt-a.amt)}
 const NA_IC={coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6v2M12 16v2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/>',check:'<path d="M5 12l4 4 10-10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',rcpt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h4"/>',
   drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',flame:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-6 1-9z"/>',
@@ -5998,11 +6196,11 @@ function naHtml(all){let L=[];try{L=mdSortNA(naFind())}catch(e){console.warn(e);
   if(!L.length){const inc=S.entries.filter(e=>e.kind==='income'&&String(e.date).slice(0,7)===ym).reduce((a,e)=>a+N(e.amount),0);
     return`<div class="lcard na-card"><div class="na-it na-clear"><span class="na-ic">${naSvg('check')}</span><div class="na-t"><b>All clear</b><span>Nothing needs you right now.${inc>0?` Your rentals have brought in ${esc(money(inc))} so far in ${esc(naMon(ym))}.`:''}</span></div></div></div>${hidB}`}
   return`<div class="lcard na-card">${sh.map(naItem).join('')}${L.length>MAX?`<button class="na-more" type="button" data-namore>${naAll?'Show less':`Show ${L.length-MAX} more`}</button>`:''}</div>${hidB}`}
-function naBell(){let L=[];try{L=naFind()}catch(e){}const b=$('#naBell'),g=$('#naBadge');if(!b)return;const n=L.length,urg=L.some(x=>x.sev===3);
-  g.hidden=!n;g.textContent=n>9?'9+':String(n);b.classList.toggle('glow',n>0);b.classList.toggle('urg',urg);b.setAttribute('aria-label',n?`Needs attention: ${n} item${n>1?'s':''}`:'Needs attention: all clear');
+function naBell(){let L=[];try{L=naFind()}catch(e){}const b=$('#naBell'),g=$('#naBadge');if(!b)return;const n=L.length+tdDue().length,urg=L.some(x=>x.sev===3);
+  g.hidden=!n;g.textContent=n>9?'9+':String(n);dkBadge(n);b.classList.toggle('glow',n>0);b.classList.toggle('urg',urg);b.setAttribute('aria-label',n?`To do: ${n}`:'To do: all caught up');
   if(!$('#naSheet').hidden)naSheetRender()}
 function naSheetRender(){let n=0;try{n=naFind().length}catch(e){}$('#naBody').innerHTML=`<div class="na-sh"><h2 id="naH">Needs attention</h2><span class="na-n">${n?n+' thing'+(n>1?'s':''):'All clear'}</span></div><p class="small mut" style="margin:2px 0 10px">${esc(MODES[mdCur()].n==='Classic'?'Most important first.':'Sorted for '+MODES[mdCur()].n+' mode, most important first.')}</p>${naHtml(true)}<div class="actions"><button class="btn" type="button" data-nax>Close</button>${n>1?'<button class="btn" type="button" data-naclear>Clear all</button>':''}</div>`}
-$('#naBell').addEventListener('click',()=>{naSheetRender();$('#naSheet').hidden=false});
+$('#naBell').addEventListener('click',()=>{location.hash='todo'});
 document.addEventListener('click',e=>{if(e.target.closest('[data-nax]')){$('#naSheet').hidden=true;return}const sh=e.target.closest('#naSheet');if(sh&&e.target.closest('[data-go],[data-narent],[data-natn],a[href^="#"]'))setTimeout(()=>{$('#naSheet').hidden=true},0)});
 addEventListener('hashchange',()=>{const s2=$('#naSheet');if(s2&&!s2.hidden)s2.hidden=true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-naclear]');if(!b)return;let n=0;try{n=naFind().length}catch(x){}confirmTap(b,`Tap again to clear all ${n}`,()=>{const o=naSt();for(const x of naFind())for(const k of naKeys(x))o.ok[k]=today();naSave(o);renderAlerts();toast('All cleared. You can bring them back below.')})});
@@ -6015,6 +6213,164 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-nazz],[d
   if(d.natn){const s=$('#tnUnit');if(s)s.innerHTML=`<option value="${esc(d.natn)}" selected></option>`;location.hash='tenants';setTimeout(()=>{try{renderTenants()}catch(x){}},80);return}
   if(d.namore!==undefined){naAll=!naAll;renderAlerts();return}
   if(d.naunhide!==undefined){const o=naSt();for(const k of naHid){delete o.z[k];delete o.ok[k]}naSave(o);renderAlerts();toast('Hidden items are back');return}});
+/* ---------- calendar and to-dos: one page. Larenta fills in the dates it already knows, and you add your own ---------- */
+const CAL={ym:'',sel:'',open:'',all:false,done:false,edit:null};
+const calS=()=>{ensure();const c=S.profile.cal;return c&&Array.isArray(c.todos)?c:(S.profile.cal={todos:[],log:[]})};
+const REPN={'':'Never',w:'Every week',m:'Every month',q:'Every 3 months',h:'Every 6 months',y:'Every year'},REPM={m:1,q:3,h:6,y:12};
+const dObj=d=>new Date(String(d).slice(0,10)+'T12:00:00'),dStr=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
+const dAdd=(d,n)=>{const x=dObj(d);x.setDate(x.getDate()+n);return dStr(x)};
+const cTm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));if(!m)return'';const h=+m[1];return(h%12||12)+(m[2]==='00'?'':':'+m[2])+' '+(h<12?'AM':'PM')};
+const cDay=d=>{const n=naDays(d);return n===0?'Today':n===1?'Tomorrow':n>1&&n<7?dObj(d).toLocaleDateString('en-US',{weekday:'long'}):dObj(d).toLocaleDateString('en-US',{month:'short',day:'numeric',...(String(d).slice(0,4)!==today().slice(0,4)&&Math.abs(n)>300?{year:'numeric'}:{})})};
+/* the next time a repeating to-do comes around. Months keep the day they started on, so the 31st doesn't drift. */
+function repNext(d,rep,day){if(rep==='w')return dAdd(d,7);const m=REPM[rep];if(!m)return'';const ym=naAddM(d.slice(0,7),m),last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();return ym+'-'+pad(Math.min(last,day||+d.slice(8,10)))}
+function todoDays(x,a,b){if(!isD(x.d))return[];if(!x.rep||x.done)return x.d>=a&&x.d<=b?[x.d]:[];const out=[];let d=x.d,n=0;while(d&&d<=b&&n++<120){if(d>=a)out.push(d);d=repNext(d,x.rep,x.day)}return out}
+/* federal due dates. When one lands on a weekend or holiday, it moves to the next working day. */
+function bizDay(d){for(let i=0;i<6;i++){const x=dObj(d),w=x.getDay(),md=d.slice(5),mlk=md.slice(0,2)==='01'&&w===1&&x.getDate()>14&&x.getDate()<22,em=(md==='04-16'&&w>0&&w<6)||(md==='04-17'&&w===1)||(md==='04-15'&&w===5);if(w===0||w===6||mlk||em)d=dAdd(d,1);else return d}return d}
+function taxDates(y){const q=['Quarterly tax payment due','Only if you pay estimated taxes'];return[
+  {d:bizDay(y+'-01-15'),t:q[0],s:q[1]},{d:bizDay(y+'-01-31'),t:'1099 forms due',s:y===2027?'For contractors you paid $2,000 or more in 2026':'For contractors you paid last year'},
+  {d:bizDay(y+'-04-15'),t:'Federal tax return due',s:'The first quarterly payment is due too'},{d:bizDay(y+'-06-15'),t:q[0],s:q[1]},{d:bizDay(y+'-09-15'),t:q[0],s:q[1]},
+  {d:y+'-12-31',t:'Last day for '+y+' deductions',s:'Costs count in the year you pay them'}]}
+/* every date Larenta knows between two days */
+function calEvents(a,b){ensure();const out=[],many=props().length>1,pn=id=>many&&propById(id)?propName(id):'',U=(S.profile.units||[]).filter(u=>u.active!==false),add=o=>{if(isD(o.d)&&o.d>=a&&o.d<=b)out.push(o)},sub=(...x)=>x.filter(Boolean).join(' · ');
+  let ms=[];for(let m=a.slice(0,7),n=0;m<=b.slice(0,7)&&n++<15;m=naAddM(m,1))ms.push(m);const now=ymNow();
+  for(const m of ms){const G={};
+    for(const u of U){if(u.notRented&&m>=now)continue;const st=unitStatus(u,m),r=rentAt(u,m);if(!(r>0)||(st.k==='v'&&(m<=now||/^Vacant/.test(st.t||''))))continue;const d=m+'-'+pad(Math.min(28,Math.max(1,N(u.due)||1))),g=G[d]=G[d]||{n:0,exp:0,got:0,u};g.n++;g.exp+=r;g.got+=Math.min(r,N(st.paid))}
+    for(const d in G){const g=G[d],ok=g.got>=g.exp-.5;add({d,k:'rent',o:1,t:g.n===1?`Rent due, ${g.u.name}`:`Rent due, ${g.n} units`,s:ok?'All paid':g.got>0?`${money(g.got)} of ${money(g.exp)} paid`:sub(money(g.exp),g.n===1?pn(g.u.prop):''),dn:ok,at:`data-narent="${esc(m)}"`})}
+    const B={};for(const x of S.profile.bills||[]){if(x.off||!(N(x.day)>0)||m<String(x.start||'0').slice(0,7))continue;const d=m+'-'+pad(Math.min(28,N(x.day)));(B[d]=B[d]||[]).push({x,ok:!!billEntry(x,m)})}
+    for(const d in B){const L=B[d],ok=L.every(q=>q.ok),nm=q=>q.x.vendor||String(q.x.name||'').split(',')[0];add({d,k:'bill',o:4,t:L.length===1?`${nm(L[0])} bill`:`${L.length} bills`,s:ok?'Logged':L.length===1?pn(L[0].x.prop):[...new Set(L.map(nm))].slice(0,3).join(', '),dn:ok,at:'data-go="bills"'})}}
+  for(const u of U){if(u.leaseEnd)add({d:u.leaseEnd,k:'date',o:2,t:`Lease ends, ${u.name}`,s:sub(tnNames(u)||u.tenant,pn(u.prop)),at:`data-natn="${esc(u.id)}"`});if(u.leaseStart&&u.leaseStart>today())add({d:u.leaseStart,k:'visit',o:2,t:`Lease starts, ${u.name}`,s:sub(tnNames(u)||u.tenant,pn(u.prop)),at:`data-natn="${esc(u.id)}"`})}
+  for(const l of S.leads||[])if(l.show&&l.status!=='no')add({d:String(l.show).slice(0,10),tm:String(l.show).slice(11,16),k:'visit',o:0,t:`Showing, ${unitName(l.unit)}`,s:sub(l.name,pn(l.prop)),at:'data-go="finder"'});
+  try{for(const x of window.__hubCal?window.__hubCal():[])add({d:x.d,tm:x.tm,k:x.k==='board'?'note':'visit',o:0,t:x.t,s:x.s,at:'data-go="hub"'})}catch(e){}
+  for(let y=+a.slice(0,4);y<=+b.slice(0,4);y++)for(const x of taxDates(y))add({...x,k:'date',o:3,at:x.t[0]==='1'||x.t[0]==='F'?'data-go="packet"':x.t[0]==='L'?'data-go="yearend"':''});
+  try{const pj=(S.profile.projects||{}).apt4;if(pj&&isD(pj.ready))add({d:pj.ready,k:'date',o:3,t:`${pj.name||'Rehab project'}, target date`,s:'',at:'data-go="project"'})}catch(e){}
+  for(const x of calS().todos)for(const d of todoDays(x,a,b))add({d,tm:x.tm,k:'own',o:0,t:x.t,s:sub(x.prop&&propById(x.prop)?propName(x.prop):'',x.n),id:x.id,dn:!!x.done,rep:x.rep,nx:d===x.d});
+  return out.sort((x,y)=>x.d.localeCompare(y.d)||String(x.tm||'99').localeCompare(String(y.tm||'99'))||x.o-y.o)}
+const evDot=k=>`<i class="cd k-${k}" aria-hidden="true"></i>`;
+/* one line in a day: your own can be checked off, the rest open where they come from */
+function evRow(e){const w=[cTm(e.tm),e.s].filter(Boolean).map(esc).join(' · '),b=`<b${e.id?' data-nt':''}>${esc(e.t)}</b>${w?`<span>${w}</span>`:''}`;
+  if(e.id)return`<div class="ev${e.dn?' dn':''}"><input type="checkbox" data-tdck="${esc(e.id)}"${e.dn?' checked':''}${e.nx?'':' disabled'} aria-label="${esc(e.t)}"><button type="button" class="ev-b" data-tdedit="${esc(e.id)}">${b}</button></div>`;
+  return e.at?`<button type="button" class="ev${e.dn?' dn':''}" ${e.at}>${evDot(e.k)}<span class="ev-b">${b}</span><u aria-hidden="true"></u></button>`:`<div class="ev${e.dn?' dn':''}">${evDot(e.k)}<span class="ev-b">${b}</span></div>`}
+const calSeg=v=>`<div class="cseg" role="tablist">${[['todo','To do'],['calendar','Calendar']].map(([k,l])=>`<a href="#${k}" role="tab" aria-selected="${k===v}">${l}</a>`).join('')}</div>`;
+const tdPlus='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+
+/* ---- the month ---- */
+const calYm0=()=>{const t=today();return DK.on?dAdd(t,6-dObj(t).getDay()).slice(0,7):t.slice(0,7)};
+function renderCalendar(){const el=$('#calBody');if(!el)return;const t=today();if(!CAL.sel)CAL.sel=t;if(!CAL.ym)CAL.ym=CAL.sel===t?calYm0():CAL.sel.slice(0,7);
+  const y=+CAL.ym.slice(0,4),m=+CAL.ym.slice(5,7),lead=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),rows=Math.ceil((lead+n)/7),a=dStr(new Date(y,m-1,1-lead,12)),b=dAdd(a,rows*7-1),E=calEvents(a,b),by={};for(const e of E)(by[e.d]=by[e.d]||[]).push(e);
+  let cells='';for(let i=0;i<rows*7;i++){const d=dAdd(a,i),L=by[d]||[],out=d.slice(0,7)!==CAL.ym&&!(DK.on&&d>=t&&d.slice(0,7)<CAL.ym),ks=[...new Set(L.filter(e=>!e.dn).map(e=>e.k))].slice(0,3);
+    cells+=`<button type="button" class="cc${out?' out':''}${d===t?' now':''}" data-cald="${d}" aria-pressed="${d===CAL.sel}" aria-label="${esc(dObj(d).toLocaleDateString('en-US',{month:'long',day:'numeric'}))}${L.length?`, ${L.length}`:''}"><em data-nt>${+d.slice(8,10)}</em><span class="cds">${ks.map(evDot).join('')||(L.length?evDot('dn'):'')}</span><span class="ces">${L.slice(0,DK.on&&L.length===3?3:2).map(e=>`<span class="ce k-${e.dn?'dn':e.k}">${esc(e.t)}</span>`).join('')}${L.length>(DK.on?3:2)?`<span class="ce more">+${L.length-2}</span>`:''}</span></button>`}
+  const day=by[CAL.sel]||(CAL.sel>=a&&CAL.sel<=b?[]:calEvents(CAL.sel,CAL.sel)),nx=calEvents(dAdd(t,1),dAdd(t,45)).filter(e=>!e.dn&&e.d!==CAL.sel).slice(0,5);
+  const hm=dkHomeOn();el.innerHTML=`${hm?'':calSeg('calendar')}<div class="cmon">
+   <div class="chd"><b>${esc(ymName(CAL.ym))}</b><span>${CAL.ym!==calYm0()||CAL.sel!==t?'<button type="button" class="ctd" data-calto>Today</button>':''}<button type="button" class="cnv" data-calm="-1" aria-label="Previous month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="cnv" data-calm="1" aria-label="Next month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></span></div>
+   <div class="cwd" aria-hidden="true">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cgr">${cells}</div></div><div class="cinf">
+   <div class="cday${day.length||CAL.sel!==t?'':' nil'}"><div class="cdh"><h3>${esc(CAL.sel===t?'Today':dObj(CAL.sel).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}</h3><button type="button" class="cadd" data-tdnew="${CAL.sel}">${tdPlus}Add</button></div>
+    ${day.length?`<div class="evs">${day.map(evRow).join('')}</div>`:'<p class="small mut" style="margin:4px 0 0">Nothing on this day.</p>'}</div>
+   ${CAL.sel===t&&nx.length&&!hm?`<div class="cday"><div class="cdh"><h3>Coming up</h3></div><div class="evs wd">${nx.map(e=>`<div class="evd"><span class="evw">${esc(cDay(e.d))}</span>${evRow(e)}</div>`).join('')}</div></div>`:''}
+   ${hm?'':DK.on?'<button type="button" class="cics" data-calics>Put these dates on my own calendar</button><p class="small mut" style="margin:0">Works with Google, Apple and Outlook calendars. Do it again when your dates change.</p>':'<button type="button" class="cics" data-calics>Put these dates on my phone’s calendar</button><p class="small mut" style="margin:0">Your phone can then remind you. Do it again when your dates change.</p>'}</div>`}
+
+/* ---- the list ---- */
+const tdOpenL=()=>calS().todos.filter(x=>!x.done),tdDue=()=>tdOpenL().filter(x=>isD(x.d)&&x.d<=today());
+const tdCount=()=>{let n=0;try{n=naFind().length}catch(e){}return n+tdDue().length};
+function tdOwn(x){const late=isD(x.d)&&x.d<today(),w=[x.prop&&propById(x.prop)?propName(x.prop):'',cTm(x.tm),x.rep?REPN[x.rep]:'',x.n].filter(Boolean).map(esc).join(' · ');
+  return`<div class="ev${x.done?' dn':''}"><input type="checkbox" data-tdck="${esc(x.id)}"${x.done?' checked':''} aria-label="${esc(x.t)}"><button type="button" class="ev-b" data-tdedit="${esc(x.id)}"><b data-nt>${esc(x.t)}</b>${w?`<span>${w}</span>`:''}</button>${isD(x.d)&&!x.done?`<em class="${late?'late':x.d===today()?'nowd':''}">${esc(late?naDate(x.d):cDay(x.d))}</em>`:''}</div>`}
+function tdAuto(x){const on=CAL.open===x.k,h=on?naItem(x).match(/<div class="na-acts">([\s\S]*)<\/div><\/div><\/div>$/):null;
+  return`<div class="ev au s${x.sev}${on?' on':''}"><input type="checkbox" data-tdna="${esc(naKeys(x).join('~~'))}" data-t="${esc(x.t)}" data-r="${/^rent/.test(x.k)?'rent':/^hub/.test(x.k)?'hub':''}" aria-label="${esc(x.t)}"><div class="ev-b"><button type="button" data-tdopen="${esc(x.k)}" aria-expanded="${on}"><b>${esc(x.t)}</b>${x.d?`<span>${esc(x.d)}</span>`:''}</button>${h?`<div class="na-acts">${h[1]}</div>`:''}</div></div>`}
+function renderTodo(){const el=$('#todoBody');if(!el)return;let A=[];try{A=mdSortNA(naFind())}catch(e){console.warn(e)}if(CAL.open&&!A.some(x=>x.k===CAL.open))CAL.open='';const hid=naHidN,t=today(),O=tdOpenL(),due=O.filter(x=>isD(x.d)&&x.d<=t).sort((a,b)=>a.d.localeCompare(b.d)||String(a.tm||'99').localeCompare(String(b.tm||'99'))),nx=O.filter(x=>isD(x.d)&&x.d>t).sort((a,b)=>a.d.localeCompare(b.d)),any=O.filter(x=>!isD(x.d)),MX=A.length===7?7:6,sh=CAL.all?A:A.slice(0,MX),okd=naSt().ok;
+  const D=calS().todos.filter(x=>x.done).map(x=>({at:x.done,h:tdOwn(x)})).concat((calS().log||[]).map((x,i)=>({at:x.at,off:!(x.ks||[]).some(k=>okd[k]),h:`<div class="ev dn"><input type="checkbox" checked data-tdback="${i}" aria-label="${esc(x.t)}"><span class="ev-b"><b>${esc(x.t)}</b></span></div>`})).filter(x=>!x.off)).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,25),sec=(h,x)=>x?`<h3 class="tdh">${h}</h3><div class="evs">${x}</div>`:'';
+  el.innerHTML=`${dkHomeOn()?`<div class="cdh"><h3>To do</h3><button type="button" class="cadd" data-tdnew>${tdPlus}Add</button></div>`:`${calSeg('todo')}<button type="button" class="btn pri tdadd" data-tdnew>${tdPlus}Add a to-do</button>`}
+   <div class="tdn">${due.length||A.length?sec('Now',due.map(tdOwn).join('')+sh.map(tdAuto).join(''))+(A.length>MX?`<button type="button" class="cics" data-tdall>${CAL.all?'Show less':`Show ${A.length-MX} more`}</button>`:''):`<div class="tdok"><b>All caught up</b><span>Nothing needs you right now.</span></div>`}</div>
+   <div class="tdr">${sec('Coming up',nx.map(tdOwn).join(''))}${sec('Any time',any.map(tdOwn).join(''))}
+   ${D.length?`<details class="tddn"${CAL.done?' open':''}><summary>Done <span data-nt>${D.length}</span></summary><div class="evs">${D.map(x=>x.h).join('')}</div></details>`:''}</div>
+   ${hid||A.length>2?`<div class="tdft">${A.length>2?'<button type="button" data-naclear>Clear everything Larenta found</button>':''}${hid?`<button type="button" data-naunhide>${hid} hidden · bring ${hid>1?'them':'it'} back</button>`:''}</div>`:''}`}
+const calPaint=window.__calPaint=()=>{try{const h=dkHomeOn();if(route.v==='todo'||h)renderTodo();if(route.v==='calendar'||h)renderCalendar();if(route.v==='home')renderNext();naBell()}catch(e){console.warn(e)}};
+const calSave=()=>{const c=calS(),old=naAddD(-30),st=naSt();c.todos=c.todos.filter(x=>!x.done||x.done>=old).slice(-400);c.log=(c.log||[]).filter(x=>x.at>=old&&(x.ks||[]).some(k=>st.ok[k])).slice(-40);saveProfile();calPaint()};
+function tdCheck(id,on){const x=calS().todos.find(q=>q.id===id);if(!x)return;
+  if(on&&x.rep&&isD(x.d)){let d=repNext(x.d,x.rep,x.day);while(d&&d<=today())d=repNext(d,x.rep,x.day);calS().todos.push({...x,id:uid('td'),rep:'',done:today(),of:x.id,nx:d});x.d=d;toast(`Done. Next one: ${naDate(d)}`)}
+  else if(!on&&x.of){const o=calS().todos.find(q=>q.id===x.of);if(o&&!o.done&&o.d===x.nx){o.d=x.d;calS().todos=calS().todos.filter(q=>q.id!==x.id)}else{x.done='';delete x.of;delete x.nx}}
+  else x.done=on?today():'';calSave()}
+
+/* ---- Home: today and the next few days, three lines at most ---- */
+function nextList(){const t=today();return calEvents(t,dAdd(t,7)).filter(e=>!e.dn&&!(e.k==='own'&&!e.nx))}
+function renderNext(){const el=$('#hNext');if(!el)return;const late=tdDue().filter(x=>x.d<today()).map(x=>({d:x.d,t:x.t,k:'own',id:x.id,late:1})),L=late.concat(nextList()).slice(0,3);
+  el.innerHTML=L.length?`<div class="nxt"><a class="nx-h" href="#calendar"><span>Next few days</span><span>Calendar ›</span></a>${L.map(e=>`<button type="button" class="nx-r" ${e.id?`data-tdedit="${esc(e.id)}"`:e.at||'data-go="calendar"'}><span class="${e.late?'late':''}">${esc(e.late?naDate(e.d):e.d===today()?'Today':dObj(e.d).toLocaleDateString('en-US',{weekday:'short'}))}</span><b${e.id?' data-nt':''}>${esc(e.t)}</b>${e.tm?`<em>${esc(cTm(e.tm))}</em>`:''}</button>`).join('')}</div>`:''}
+
+/* ---- adding and changing one ---- */
+const TD_IDEA=[['Change the furnace filters','q','Furnace filters'],['Test the smoke alarms','h','Smoke alarms'],['Clean the gutters','h','Gutters'],['Pay the property tax','y','Property tax']];
+function tdSheet(id,d){const x=id?calS().todos.find(q=>q.id===id):null;if(id&&!x)return;CAL.edit={id:id||'',x:Object.assign({t:'',d:d&&d>=today()?d:'',tm:'',prop:'',rep:'',n:''},x||{})};tdDraw();$('#tdSheet').hidden=false;if(!id)setTimeout(()=>{const i=$('#tdT');if(i&&matchMedia('(pointer:fine)').matches)i.focus()},60)}
+const tdRead=()=>{const v=k=>($('#'+k)||{}).value||'',x=CAL.edit.x;x.t=v('tdT').trim().slice(0,140);x.d=v('tdD');x.tm=x.d?v('tdM'):'';x.rep=x.d?v('tdR'):'';if($('#tdP'))x.prop=v('tdP');x.n=v('tdN').trim().slice(0,300);return x};
+function tdDraw(){const{id,x}=CAL.edit,P=props(),q=[['Any time',''],['Today',today()],['Tomorrow',naAddD(1)]];
+  $('#tdBody').innerHTML=`<h2 id="tdH" style="font-size:24px;margin:0 0 12px">${id?'Change this to-do':'Add a to-do'}</h2>
+   <label for="tdT">What needs doing?</label><input id="tdT" maxlength="140" autocomplete="off" value="${esc(x.t)}" placeholder="Meet the plumber">
+   ${!id&&!x.t?`<div class="tdc" aria-label="Ideas">${TD_IDEA.map(([t,r,l],i)=>`<button type="button" data-tdidea="${i}">${esc(l)}</button>`).join('')}</div>`:''}
+   <label for="tdD">When</label><div class="tdc">${q.map(([l,v])=>`<button type="button" data-tdq="${v}" aria-pressed="${x.d===v}">${l}</button>`).join('')}</div>
+   <div class="tdw"><div><input id="tdD" type="date" value="${esc(x.d)}" aria-label="Day"></div><div>${x.d?`<input id="tdM" type="time" value="${esc(x.tm)}" aria-label="Time, if you know it">`:''}</div></div>
+   <div class="grid2">${x.d?`<div><label for="tdR">Repeats</label><select id="tdR">${Object.entries(REPN).map(([k,l])=>`<option value="${k}"${k===(x.rep||'')?' selected':''}>${l}</option>`).join('')}</select></div>`:''}
+   ${P.length>1?`<div><label for="tdP">Property</label><select id="tdP"><option value="">Any</option>${P.map(p=>`<option value="${esc(p.id)}"${p.id===x.prop?' selected':''} data-nt>${esc(p.name)}</option>`).join('')}</select></div>`:''}</div>
+   <label for="tdN">Note</label><input id="tdN" maxlength="300" autocomplete="off" value="${esc(x.n||'')}">
+   <p class="small" id="tdE" style="color:var(--bad,#F5A698);margin:8px 0 0" hidden></p>
+   <div class="actions"><button class="btn pri" type="button" data-tdsave>${id?'Save':'Add it'}</button><button class="btn" type="button" data-tdx>Cancel</button>${id?'<button class="btn" type="button" data-tddel>Delete</button>':''}</div>`}
+document.addEventListener('click',e=>{const T=e.target,b=T.closest('[data-tdnew],[data-tdedit],[data-tdopen],[data-tdall],[data-cald],[data-calm],[data-calto],[data-calics],[data-tdx],[data-tdsave],[data-tddel],[data-tdq],[data-tdidea]');if(!b)return;const d=b.dataset;
+  if(d.tdnew!==undefined){tdSheet('',d.tdnew);return}if(d.tdedit){tdSheet(d.tdedit);return}
+  if(d.tdopen){CAL.open=CAL.open===d.tdopen?'':d.tdopen;renderTodo();return}if(d.tdall!==undefined){CAL.all=!CAL.all;renderTodo();return}
+  if(d.cald){CAL.sel=d.cald;if(!DK.on&&d.cald.slice(0,7)!==CAL.ym)CAL.ym=d.cald.slice(0,7);renderCalendar();const f=$(`#calBody [data-cald="${d.cald}"]`);if(f)f.focus({preventScroll:true});return}
+  if(d.calm){CAL.ym=naAddM(CAL.ym,+d.calm);CAL.sel=CAL.ym===ymNow()?today():CAL.ym+'-01';renderCalendar();return}if(d.calto!==undefined){CAL.sel=today();CAL.ym=calYm0();renderCalendar();return}
+  if(d.calics!==undefined){calIcs();return}if(d.tdx!==undefined){$('#tdSheet').hidden=true;return}if(!CAL.edit)return;
+  if(d.tdq!==undefined){tdRead().d=d.tdq;tdDraw();return}
+  if(d.tdidea!==undefined){const[t,r]=TD_IDEA[+d.tdidea],x=tdRead();x.t=window.LrLang&&LrLang.T?LrLang.T(t):t;x.d=x.d||naAddD(7);x.rep=r;tdDraw();return}
+  if(d.tddel!==undefined){confirmTap(b,'Tap again to delete',()=>{const c=calS();c.todos=c.todos.filter(q=>q.id!==CAL.edit.id);$('#tdSheet').hidden=true;calSave();toast('Deleted')});return}
+  if(d.tdsave!==undefined){const x=tdRead(),er=$('#tdE');if(!x.t){er.textContent='Write what needs doing first.';er.hidden=false;$('#tdT').focus();return}
+    const c=calS(),day=isD(x.d)?+x.d.slice(8,10):0,o={id:CAL.edit.id||uid('td'),t:x.t,d:isD(x.d)?x.d:'',tm:x.tm,prop:x.prop,rep:x.rep,n:x.n,day,done:'',at:x.at||Date.now()},i=c.todos.findIndex(q=>q.id===o.id);if(i>-1)c.todos[i]=o;else c.todos.push(o);
+    $('#tdSheet').hidden=true;if(o.d&&route.v==='calendar'){CAL.sel=o.d;CAL.ym=o.d.slice(0,7)}calSave();toast(CAL.edit.id?'Saved':o.d?`Added for ${naDate(o.d)}`:'Added to your list')}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
+  if(t.id==='tdD'&&CAL.edit){tdRead();tdDraw();return}
+  if(d.tdck){const id=d.tdck,on=t.checked,r=t.closest('.ev');if(r)r.classList.toggle('dn',on);setTimeout(()=>tdCheck(id,on),on?320:0);return}
+  if(d.tdna!==undefined&&t.checked){const ks=d.tdna.split('~~'),r=t.closest('.ev');if(r)r.classList.add('dn');setTimeout(()=>{const o=naSt();for(const k of ks)o.ok[k]=today();const c=calS();c.log=(c.log||[]).concat({ks,t:d.t,at:today()});naSave(o);CAL.open='';calSave();toast(d.r==='rent'?'Checked off. The rent still shows as unpaid until you mark it paid.':d.r==='hub'?'Checked off here. Your tenant still sees it as open until you answer in Tenant hub.':'Done')},320);return}
+  if(d.tdback!==undefined&&!t.checked){const c=calS(),x=(c.log||[])[+d.tdback];if(!x)return;const o=naSt();for(const k of x.ks||[]){delete o.ok[k];delete o.z[k]}c.log.splice(+d.tdback,1);naSave(o);calSave();toast('Back on your list')}});
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tddn'))CAL.done=e.target.open},true);
+addEventListener('hashchange',()=>{const s=$('#tdSheet');if(s&&!s.hidden)s.hidden=true;CAL.open=''});
+/* everything with a date, as one calendar file. The same dates keep the same id, so adding it again updates them. */
+function calIcs(){const t=today(),L=icsRentL(),R={w:'FREQ=WEEKLY',m:'FREQ=MONTHLY',q:'FREQ=MONTHLY;INTERVAL=3',h:'FREQ=MONTHLY;INTERVAL=6',y:'FREQ=YEARLY'};
+  for(const x of tdOpenL())if(isD(x.d))L.push({uid:'todo-'+x.id,date:x.d,time:x.tm?x.d+'T'+x.tm:'',mins:60,title:x.t,desc:[x.prop&&propById(x.prop)?propName(x.prop):'',x.n].filter(Boolean).join('. '),rrule:R[x.rep]||'',alarm:x.tm?'-PT1H':'PT9H'});
+  for(const e of calEvents(t,dAdd(t,365))){if(['rent','own','bill'].includes(e.k)||e.dn)continue;L.push({uid:'ev-'+naSig(e.t+e.d+(e.s||'')),date:e.d,time:e.tm?e.d+'T'+e.tm:'',mins:60,title:e.t,desc:e.s||'',alarm:/^Lease ends/.test(e.t)?'-P30D':e.tm?'-PT1H':'PT9H'})}
+  icsSave('larenta-calendar.ics',L);toast('Calendar file ready. Open it to add your dates.')}
+
+/* ---------- on a computer: a side menu and wide pages. Phones keep the bottom menu. ---------- */
+const DK={on:document.documentElement.classList.contains('desk')};
+const dkWide=()=>innerWidth/(document.documentElement.classList.contains('easy')?1.14:1)>=960;
+const dkHomeOn=()=>DK.on&&(route.v||'home')==='home';
+/* what sits where on Home, for each view */
+const DK_H={all:{top:['rent','props'],main:['cal'],rail:['todo'],foot:['money','quick','inbox']},
+  landlord:{top:['rent','flow'],main:['cal','plist'],rail:['todo','quick'],foot:[]},
+  pm:{top:[],main:['units','cal'],rail:['todo','quick'],foot:[]},
+  taxes:{top:[],main:['car','money','inbox'],rail:['todo','quick'],foot:[]},
+  portfolio:{top:['props'],main:['money','cal'],rail:['todo','quick'],foot:[]}};
+function dkBox(cls,id){const d=document.createElement('div');d.className=cls;d.id=id;return d}
+/* Home is dealt into columns on a wide screen, and put back in one column on a narrow one */
+function dkHome(){const v=$('#v-home'),ref=$('#hIntro');if(!v||!ref)return;
+  for(const g of $$('#v-home .dk-g'))while(g.firstChild)v.append(g.firstChild);
+  let T=$('#dkTop');if(T){for(const x of $$('#dkTop,#dkMid,#dkFoot'))x.remove()}
+  mdHome();if(!DK.on)return;
+  T=dkBox('dk-top','dkTop');const mid=dkBox('dk-mid','dkMid'),main=dkBox('dk-main','dkMain'),rail=dkBox('dk-rail','dkRail'),foot=dkBox('dk-foot','dkFoot'),L=DK_H[mdCur()]||DK_H.all;mid.append(main,rail);ref.after(T,mid,foot);
+  const put=(box,L)=>{for(const g of L){const c=dkBox('dk-g g-'+g,'dkg-'+g);box.append(c);for(const id of g==='cal'||g==='todo'?[]:HG[g]||[]){const e=document.getElementById(id);if(e)c.append(e)}}box.dataset.n=L.length;box.hidden=!L.length};
+  put(T,L.top);put(main,L.main);put(rail,L.rail);put(foot,L.foot);dkPlace()}
+/* the month and the list are one of each: they move between Home and their own pages */
+function dkPlace(){const c=$('#calBody'),t=$('#todoBody'),h=dkHomeOn(),a=h&&$('#dkg-cal')||$('#v-calendar'),b=h&&$('#dkg-todo')||$('#v-todo');if(c&&c.parentNode!==a)a.append(c);if(t&&t.parentNode!==b)b.append(t)}
+function dkNav(){const v=route.v||'home',P={folder:'add',clean:'ledger',property:'property'},L=$$('#side a[data-v]'),k=L.some(a=>a.dataset.v===v)?v:P[v]||'tools';for(const a of L){const on=a.dataset.v===k;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+function dkRoute(){dkNav();if(!DK.on)return;dkPlace();if(dkHomeOn())calPaint()}
+function dkBadge(n){const e=$('#sdN');if(e){e.hidden=!n;e.textContent=n>99?'99+':String(n)}}
+function dkSync(){const w=dkWide();if(w===DK.on&&w===document.documentElement.classList.contains('desk'))return;DK.on=w;document.documentElement.classList.toggle('desk',w);dkHome();dkPlace();dkNav();try{calPaint();if(route.v==='tools')renderHub()}catch(e){console.warn(e)}}
+let dkT=0;addEventListener('resize',()=>{clearTimeout(dkT);dkT=setTimeout(dkSync,120)});
+/* drop a file anywhere: it goes where that page reads files, or to Add */
+{let deep=0;const has=e=>DK.on&&e.dataTransfer&&[...e.dataTransfer.types||[]].includes('Files'),box=()=>{let d=$('#dkDrop');if(!d){d=document.createElement('div');d.id='dkDrop';d.innerHTML='<b>Drop it to add it</b><span>Receipts, bills, statements and tax papers. You check each one before it’s saved.</span>';document.body.append(d)}return d},off=()=>{deep=0;const d=$('#dkDrop');if(d)d.classList.remove('on')},
+  busy=()=>$$('.imp').some(x=>!x.hidden)||document.documentElement.classList.contains('gated');
+ addEventListener('dragenter',e=>{if(!has(e)||busy())return;e.preventDefault();deep++;box().classList.add('on')});
+ addEventListener('dragleave',e=>{if(!has(e))return;if(--deep<=0)off()});
+ addEventListener('dragover',e=>{if(has(e)){e.preventDefault();e.dataTransfer.dropEffect=busy()?'none':'copy'}});
+ addEventListener('drop',e=>{if(!has(e))return;e.preventDefault();const F=[...e.dataTransfer.files||[]];off();if(busy()||!F.length)return;
+  const bank=f=>/\.(csv|xlsx?|ofx|qfx|qbo)$/i.test(f.name),pic=f=>/^image\/|^application\/pdf$/.test(f.type)||/\.pdf$/i.test(f.name),v=['import','f1098'].includes(route.v)?route.v:F.some(bank)?'import':'add',O=v==='import'?F.filter(f=>bank(f)||pic(f)):F.filter(pic);
+  if(!O.length){toast('Larenta reads photos, PDFs and bank files. Drop one of those.');return}
+  const go=()=>{const i=$({import:'#ibFile',f1098:'#fFile',add:'#file'}[v]);if(!i)return;const d=new DataTransfer();for(const f of i.multiple?O:O.slice(0,1))d.items.add(f);i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))};
+  if(route.v===v)go();else{location.hash=v;setTimeout(go,150)}})}
 /* ---------- this month's rent tiles ---------- */
 function rtHtml(){const ym=ymNow();let exp=0,got=0,owe=0,rented=0,vac=0,late=0;
   for(const u of S.profile.units||[]){if(u.active===false)continue;const s=unitStatus(u,ym);
@@ -6111,7 +6467,7 @@ document.addEventListener('click',async ev=>{const c=ev.target.closest('[data-ag
 addEventListener('hashchange',()=>{if(location.hash==='#advisor')agRemote()});
 
 /* ---------- Ask Larenta: an AI agent that reads your records, shows its sources and only suggests actions you approve ---------- */
-const AG_SCREENS={rent:'Rent tracker',bills:'Monthly bills',audit:'Check my books',clean:'Clean up my ledger',folder:'A whole folder of bills',tenants:'Tenant files',repair:'Repair or improvement?',ledger:'Ledger',yearend:'Year-end checklist',trips:'Mileage tracker',hours:'Hours log',packet:'CPA packet',property:'Homes',import:'Bank import'};
+const AG_SCREENS={todo:'To do',calendar:'Calendar',rent:'Rent tracker',bills:'Monthly bills',audit:'Check my books',clean:'Clean up my ledger',folder:'A whole folder of bills',tenants:'Tenant files',repair:'Repair or improvement?',ledger:'Ledger',yearend:'Year-end checklist',trips:'Mileage tracker',hours:'Hours log',packet:'CPA packet',property:'Homes',import:'Bank import'};
 let AGREF=null;
 function agData(maxE){ensure();const ym=ymNow(),pv=naAddM(ym,-1),T=totals(),Y=S.year,R={P:{},U:{},E:{},rev:{}};
   const P=props().map((p,i)=>{const k='P'+(i+1);R.P[k]=p.id;R.rev[p.id]=k;return{p,k}}),U=(S.profile.units||[]).map((u,i)=>{const k='U'+(i+1);R.U[k]=u.id;R.rev[u.id]=k;return{u,k}});
@@ -6132,6 +6488,7 @@ function agData(maxE){ensure();const ym=ymNow(),pv=naAddM(ym,-1),T=totals(),Y=S.
     properties,units,needsAttention,
     cashFlow:P.map(({p,k})=>{try{const w=cfWhy(p);return{property:k,months:w.c.months,perMonth:{rent:Math.round(w.c.rent),mortgage:Math.round(w.c.pm),otherCosts:Math.round(w.c.ops),now:Math.round(w.c.cf),normalMonth:Math.round(w.norm),fullyRented:Math.round(w.full)},pullingItDown:w.why.map(x=>x.t+'. '+x.d),ideas:w.moves.map(x=>({idea:x.t,addsPerMonth:Math.round(x.a),onPaperOnly:!!x.paper,note:x.d}))}}catch(e){return{property:k}}}),
     recurringBills:(S.profile.bills||[]).filter(b=>!b.off).map(b=>({name:b.name,property:pk(b.prop),amount:N(b.amount),sameEveryMonth:!!b.fixed,dayOfMonth:N(b.day)||1})),
+    calendarNext60Days:(()=>{try{return calEvents(today(),dAdd(today(),60)).slice(0,60).map(e=>({date:e.d,time:e.tm||'',what:e.t,detail:e.s||'',done:!!e.dn}))}catch(e){return[]}})(),toDoList:tdOpenL().slice(0,60).map(x=>({what:x.t,date:x.d||'any time',repeats:x.rep?REPN[x.rep]:'',note:x.n||''})),
     entries,entriesNote:`Entries from the last 120 days plus the 30 largest expenses of ${Y}. Older entries are summed in properties.cashByMonth and the year totals.`,
     documentsOnFile:S.entries.filter(e=>e.kind==='doc').slice(0,30).map(e=>(e.docKind||'Document')+' '+e.date),
     rentalHoursLoggedThisYear:S.hours.filter(h=>yOf(h.date)===Y).reduce((a,h)=>a+(+h.hours||0),0)}}
@@ -6153,6 +6510,7 @@ Reply with JSON only, in exactly this shape:
   {"type":"draft_reminder","unit":"U#","month":"YYYY-MM","lang":"en"} for a rent reminder the landlord reviews before sending. Only for a unit whose stillOwed is above 0 for that month. Use "es" when the landlord asks for Spanish or the unit's preferredLanguage is Spanish.
   {"type":"open","screen":"one of ${Object.keys(AG_SCREENS).join(', ')}","unit":"U# (optional, only with tenants)"}
   {"type":"review_entry","entry":"E#"} opens one entry so the landlord can check or fix it.
+  {"type":"add_todo","title":"short and plain","date":"YYYY-MM-DD or empty","time":"HH:MM or empty","repeat":"none, week, month, 3months, 6months or year","property":"P# or empty"} adds a to-do to the landlord's list and calendar after they tap to approve. Use it when they ask to be reminded, to plan something, or to add something to the calendar. Work out dates from today.
 
 Their data (JSON): ${JSON.stringify(data)}`}
 function agParse(text){const raw=String(text||''),t=raw.replace(/```(?:json)?/g,'');let j=null;const a=t.indexOf('{');
@@ -6165,15 +6523,16 @@ function agParse(text){const raw=String(text||''),t=raw.replace(/```(?:json)?/g,
     if(x.type==='draft_reminder'){const u=(S.profile.units||[]).find(v=>v.id===R.U[x.unit]),m=String(x.month||'');if(u&&/^\d{4}-\d{2}$/.test(m)&&m>=lo&&m<=hi&&rmOwed(u,m).owed>0)o={type:'draft_reminder',unit:u.id,month:m,lang:x.lang==='es'?'es':'en'}}
     else if(x.type==='open'&&Object.prototype.hasOwnProperty.call(AG_SCREENS,x.screen)){o={type:'open',screen:x.screen};if(x.screen==='tenants'&&R.U[x.unit])o.unit=R.U[x.unit]}
     else if(x.type==='review_entry'&&R.E[x.entry])o={type:'review_entry',entry:R.E[x.entry]};
+    else if(x.type==='add_todo'&&String(x.title||'').trim()){const d=isD(x.date)&&!isNaN(dObj(x.date))&&x.date>=today()?x.date:'';o={type:'add_todo',t:String(x.title).trim().slice(0,140),d,tm:d&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time||'')?x.time:'',rep:d&&{week:'w',month:'m','3months':'q','6months':'h',year:'y'}[x.repeat]||'',prop:R.P[x.property]||''}}
     if(o){const k=JSON.stringify(o);if(!ak.has(k)){ak.add(k);acts.push(o)}}if(acts.length>=3)break}
   return{role:'assistant',content:j.answer.trim().slice(0,4000),src,acts}}
 function agActLabel(a){if(a.type==='draft_reminder'){const u=(S.profile.units||[]).find(x=>x.id===a.unit);return`Draft ${a.lang==='es'?'Spanish ':''}reminder · ${u?u.name+(props().length>1?', '+propName(u.prop):''):'unit'}`}
-  if(a.type==='open')return'Open '+AG_SCREENS[a.screen];
+  if(a.type==='open')return'Open '+AG_SCREENS[a.screen];if(a.type==='add_todo')return`Add to-do: ${a.t}${a.d?' · '+naDate(a.d):''}`;
   if(a.type==='review_entry'){const e=S.entries.find(x=>x.id===a.entry);return'Review '+(e?(e.vendor||CATN[e.cat]||'entry')+' '+money(N(e.amount)):'entry')}return'Open'}
 function agTurnHtml(t,i){if(t.role==='user')return`<div class="msg u">${esc(t.content)}</div>`;
   const src=Array.isArray(t.src)?t.src:[],acts=(Array.isArray(t.acts)?t.acts:[]).filter(a=>a.type!=='review_entry'||S.entries.some(e=>e.id===a.entry));
   const E=src.filter(s=>s.t==='e').map(s=>S.entries.find(e=>e.id===s.id)).filter(Boolean),Pp=src.filter(s=>s.t==='p').map(s=>propById(s.id)).filter(Boolean),Uu=src.filter(s=>s.t==='u').map(s=>(S.profile.units||[]).find(u=>u.id===s.id)).filter(Boolean),A=src.some(s=>s.t==='a');
-  const parts=[E.length?`${E.length} entr${E.length>1?'ies':'y'}`:'',...Pp.map(p=>p.name),Uu.length?`${Uu.length} unit${Uu.length>1?'s':''}`:'',A?'Needs attention':''].filter(Boolean);
+  const parts=[E.length?`${E.length} entr${E.length>1?'ies':'y'}`:'',...Pp.map(p=>p.name),Uu.length?`${Uu.length} unit${Uu.length>1?'s':''}`:'',A?'To-do list':''].filter(Boolean);
   const srcH=parts.length?`<details class="ag-src"><summary>Sources: ${esc(parts.join(' · '))}</summary>${Uu.map(u=>`<div class="ag-u">${esc(u.name)} · ${esc(propName(u.prop))}${u.tenant?' · '+esc(u.tenant):''}</div>`).join('')}${E.map(e=>`<div class="ag-e" data-edit="${esc(e.id)}" role="button" tabindex="0">${rowHtml(e)}</div>`).join('')}<p class="small mut" style="margin:8px 0 2px">The numbers come from your records. The AI wrote the words.</p></details>`:'';
   const actH=acts.length?`<div class="ag-acts">${acts.map(a=>`<button class="na-b pri" type="button" data-agact="${esc(JSON.stringify(a))}">${esc(agActLabel(a))}</button>`).join('')}</div>`:'';
   const UP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4V10zM7 10l4-8a3 3 0 0 1 3 3v4h5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/></svg>',DN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(180deg)"><path d="M7 10v11H4V10zM7 10l4-8a3 3 0 0 1 3 3v4h5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/></svg>',mk=t.esc?'esc':t.model;
@@ -6182,6 +6541,7 @@ function agTurnHtml(t,i){if(t.role==='user')return`<div class="msg u">${esc(t.co
   return`<div class="msg a">${mdLite(t.content)}${srcH}${actH}${dmH}${metaH}</div>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-agact]');if(!b)return;let a=null;try{a=JSON.parse(b.dataset.agact)}catch(e){}if(!a)return;
   if(a.type==='draft_reminder'){rmOpen(a.unit,a.month,a.lang,'ai');return}
+  if(a.type==='add_todo'&&a.t){if(b.disabled)return;b.disabled=true;calS().todos.push({id:uid('td'),t:String(a.t).slice(0,140),d:isD(a.d)?a.d:'',tm:a.tm||'',prop:a.prop||'',rep:REPN[a.rep]?a.rep:'',n:'',day:isD(a.d)?+a.d.slice(8,10):0,done:'',at:Date.now()});calSave();actLog('Added a to-do','Suggested by Larenta AI · approved by you');b.textContent='Added';toast(isD(a.d)?`Added for ${naDate(a.d)}`:'Added to your list');return}
   if(a.type==='open'&&AG_SCREENS[a.screen]){actLog('Opened '+AG_SCREENS[a.screen],'Suggested by Larenta AI · approved by you');if(a.screen==='tenants'&&a.unit){const s=$('#tnUnit');if(s)s.innerHTML=`<option value="${esc(a.unit)}" selected></option>`}location.hash=a.screen;return}
   if(a.type==='review_entry'&&S.entries.some(e=>e.id===a.entry)){actLog('Opened an entry to review','Suggested by Larenta AI · approved by you');startEdit(a.entry)}});
 
@@ -7520,7 +7880,7 @@ $('#v-import').addEventListener('click',e=>{const I=ibState(),t=e.target;
     r.st=a==='skip'?'skip':'add';r.act=a==='replace'?'replace':a==='add'?'add':'';r.ed=1;ibRow(I,r,false);ibRefresh(I,true);ibSave()}});
 
 
-function renderTool(v){v=v||location.hash.slice(1);const sec=document.getElementById('v-'+v),op=sec?[...sec.querySelectorAll('details.ed')].map(d=>d.open):[];try{({tools:renderHub,yearend:renderYE,trips:renderTrips,hours:renderHours,rent:renderRent,bills:renderBills,project:renderProject,tenants:renderTenants,play:renderPlay,paydown:renderPaydown,f1098:renderF1098,packet:renderPacket,audit:renderAudit,clean:renderClean,folder:renderFolder,import:renderImport,savings:renderSavings,auto:renderAuto,finder:renderFinder,crew:renderCrew,coach:renderCoach,watch:renderWatch,help:renderHelp,crewhq:renderCrewHQ,hub:()=>{if(window.__hubRender)window.__hubRender();else{const b=document.getElementById('hubBody');if(b)b.innerHTML='<p class="small mut">Loading…</p>'}},repair:()=>{const el=$('#rpProp'),v=el.value,ok=v&&(v==='general'||props().some(p=>p.id===v));el.innerHTML=propOpts(ok?v:(props()[0]&&props()[0].id))}}[v]||(()=>{}))()}catch(x){console.warn(x)}if(sec)[...sec.querySelectorAll('details.ed')].forEach((d,i)=>{if(op[i])d.open=true})}
+function renderTool(v){v=v||location.hash.slice(1);const sec=document.getElementById('v-'+v),op=sec?[...sec.querySelectorAll('details.ed')].map(d=>d.open):[];try{({todo:renderTodo,calendar:renderCalendar,tools:renderHub,yearend:renderYE,trips:renderTrips,hours:renderHours,rent:renderRent,bills:renderBills,project:renderProject,tenants:renderTenants,play:renderPlay,paydown:renderPaydown,f1098:renderF1098,packet:renderPacket,audit:renderAudit,clean:renderClean,folder:renderFolder,import:renderImport,savings:renderSavings,auto:renderAuto,finder:renderFinder,crew:renderCrew,coach:renderCoach,watch:renderWatch,help:renderHelp,crewhq:renderCrewHQ,hub:()=>{if(window.__hubRender)window.__hubRender();else{const b=document.getElementById('hubBody');if(b)b.innerHTML='<p class="small mut">Loading…</p>'}},repair:()=>{const el=$('#rpProp'),v=el.value,ok=v&&(v==='general'||props().some(p=>p.id===v));el.innerHTML=propOpts(ok?v:(props()[0]&&props()[0].id))}}[v]||(()=>{}))()}catch(x){console.warn(x)}if(sec)[...sec.querySelectorAll('details.ed')].forEach((d,i)=>{if(op[i])d.open=true})}
 
 
 document.getElementById('gShow').addEventListener('click',()=>{const i=document.getElementById('gPass'),b=document.getElementById('gShow'),on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Hide password':'Show password');i.focus()});
