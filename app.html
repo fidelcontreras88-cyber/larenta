@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Fg5UEQ+9TmnjMR+5G4aKtBMgU3wpTrlTiZoQFTu/oIA=' 'sha256-f3Y/ba35pfXDw/huZt6H+vW2TPCTL13M1GpV6xFSlwE=' 'sha256-UCr7geswFHXuCnALTmwAa0Ac18POvncH2Deb/2D4dqc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Fg5UEQ+9TmnjMR+5G4aKtBMgU3wpTrlTiZoQFTu/oIA=' 'sha256-tSND5KEh5EAsQiEPuAPrmq2iY3y7iDcTJ9U3vECTqOI=' 'sha256-M73ObPw1ZO1/gA/G1zcuGWwY9WnB5x+YsBkrFCi7UGM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta: The all-in-one app for self-managing landlords</title>
@@ -464,6 +464,7 @@ html .cseg a[role=tab][aria-selected=true]{background:color-mix(in srgb,var(--in
 @media(max-width:350px){.tdw{grid-template-columns:minmax(0,1fr)}}
 html.easy #hYou [data-easy]{display:none}html.easy #hYou [data-inst]{grid-column:1/-1}
 a[href='#calendar']{text-decoration:none!important}
+#pwait{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:28px;text-align:center}#pwait[hidden]{display:none}#pwait>div{max-width:340px}#pwait svg{color:var(--acc)}#pwait h2{margin:14px 0 8px}#pwait p{margin:0 0 10px}#pwait .btn{margin-top:12px;min-width:160px}
 </style>
 </head>
 <body>
@@ -1956,6 +1957,7 @@ button.ibleft{display:flex;align-items:center;gap:12px;width:100%;text-align:lef
 <div id="naSheet" class="imp" style="z-index:25" hidden><div class="imp-bg" data-nax></div><div class="imp-sheet" role="dialog" aria-modal="true" aria-labelledby="naH"><div id="naBody"></div></div></div>
 <div id="tdSheet" class="imp" style="z-index:26" hidden><div class="imp-bg" data-tdx></div><div class="imp-sheet" role="dialog" aria-modal="true" aria-labelledby="tdH"><div id="tdBody"></div></div></div>
 <div id="rmSheet" class="imp" style="z-index:26" hidden><div class="imp-bg" data-rmx></div><div class="imp-sheet" role="dialog" aria-modal="true" aria-labelledby="rmH"><div id="rmBody"></div></div></div>
+<div id="pwait" role="alertdialog" aria-modal="true" aria-labelledby="pwT" hidden><div><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><h2 id="pwT">Loading your homes</h2><p id="pwS">This is taking longer than usual. Your signal may be weak.</p><p class="small mut">Your records are saved. Nothing changes until they finish loading.</p><button class="btn pri" type="button" id="pwGo">Try again</button></div></div>
 <div id="cu" class="imp" style="z-index:24" hidden><div class="imp-bg" data-cux></div><div class="imp-sheet" role="dialog" aria-modal="true" style="max-height:90vh;max-height:min(90vh,calc(100dvh - 12px))"><div id="cuBody"></div></div></div>
 <div id="lk" class="imp" style="z-index:25" hidden><div class="imp-bg"></div><div class="imp-sheet" role="dialog" aria-modal="true" style="max-height:92vh;max-height:min(92vh,calc(100dvh - 12px))"><div id="lkBody"></div></div></div>
 <div id="legal" class="imp" style="z-index:60" hidden><div class="imp-bg" data-legalx></div><div class="imp-sheet" role="dialog" aria-modal="true" style="max-height:90vh;max-height:min(90vh,calc(100dvh - 12px))">
@@ -2998,19 +3000,21 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* ---- database: one "docs" table, shaped like the document calls the app already makes ---- */
 const where=p=>{const a=p.split('/');return a.length===2?{coll:'root',id:a[1]}:{coll:a[2]}};
-const cache=new Map(),subs=new Map(); // coll -> Map(id->data) ; coll -> [fn]
+const cache=new Map(),inOK=new Set(),subs=new Map(); // coll -> Map(id->data) ; coll -> [fn]
 const fail=e=>{const x=new Error(e.message||'database error');x.code=e.code||'db';return x};
-async function load(coll){const m=new Map();for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('id,data').eq('coll',coll).range(from,from+999);if(error)throw fail(error);data.forEach(r=>m.set(r.id,r.data));if(data.length<1000)break}cache.set(coll,m);return m}
+async function load(coll){const m=new Map();for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('id,data').eq('coll',coll).range(from,from+999);if(error)throw fail(error);data.forEach(r=>m.set(r.id,r.data));if(data.length<1000)break}cache.set(coll,m);inOK.add(coll);return m}
 const fire=coll=>(subs.get(coll)||[]).forEach(f=>f());
 function listen(coll,f,onErr){if(!subs.has(coll))subs.set(coll,[]);subs.get(coll).push(f);load(coll).then(f,e=>onErr&&onErr(e))}
-async function put(coll,id,body){if(plRO()){plNag();return}if(plPropLock(coll,body)||plPropLock(coll,cache.get(coll)&&cache.get(coll).get(id))){plLockNag();throw plErr()}const data=JSON.parse(JSON.stringify(body));if(!cache.has(coll))cache.set(coll,new Map());cache.get(coll).set(id,data);fire(coll);
+const upBlank=p=>!!p&&!(p.units||[]).length&&(p.properties||[]).length===1&&p.properties[0].name==='My first rental'&&!p.properties[0].address&&!(+p.properties[0].price>0),upReal=p=>!!p&&((p.units||[]).length>0||(p.properties||[]).some(x=>x.address||+x.price>0));
+async function put(coll,id,body){if(coll==='root'&&id==='profile'){const r=cache.get('root'),old=r&&r.get('profile');if(!inOK.has('root')||(upReal(old)&&upBlank(body))){const e=new Error('setup kept');e.code='kept';throw e}}if(plRO()){plNag();return}if(plPropLock(coll,body)||plPropLock(coll,cache.get(coll)&&cache.get(coll).get(id))){plLockNag();throw plErr()}const data=JSON.parse(JSON.stringify(body));if(!cache.has(coll))cache.set(coll,new Map());cache.get(coll).set(id,data);fire(coll);
   const{error}=await sb.from('docs').upsert({user_id:uid,coll,id,data,updated_at:new Date().toISOString()},{onConflict:'user_id,coll,id'});if(error)throw fail(error)}
 async function putMany(coll,list){if(plRO()){plNag();return}{const ok=list.filter(b=>!plPropLock(coll,b)&&!plPropLock(coll,cache.get(coll)&&cache.get(coll).get(b.id)));if(ok.length<list.length)plLockNag();if(!ok.length)throw plErr();list=ok}if(!cache.has(coll))cache.set(coll,new Map());const now=new Date().toISOString(),rows=list.map(b=>{const data=JSON.parse(JSON.stringify(b));cache.get(coll).set(data.id,data);return{user_id:uid,coll,id:data.id,data,updated_at:now}});fire(coll);
   for(let i=0;i<rows.length;i+=200){const{error}=await sb.from('docs').upsert(rows.slice(i,i+200),{onConflict:'user_id,coll,id'});if(error)throw fail(error)}}
 async function del(coll,id){if(plRO()){plNag();return}if(plPropLock(coll,cache.get(coll)&&cache.get(coll).get(id))){plLockNag();throw plErr()}if(cache.has(coll)){cache.get(coll).delete(id);fire(coll)}const{error}=await sb.from('docs').delete().eq('coll',coll).eq('id',id);if(error)throw fail(error)}
 const meta={fromCache:false};
 const db={
-  doc(p){const{coll,id}=where(p);const snap=()=>{const d=cache.get(coll)&&cache.get(coll).get(id);return{exists:d!==undefined,data:()=>d,metadata:meta}};
+  again(p){const{coll}=where(p);return load(coll).then(()=>fire(coll))},
+  doc(p){const{coll,id}=where(p);const snap=()=>{const d=cache.get(coll)&&cache.get(coll).get(id);return{exists:d!==undefined,data:()=>d,metadata:{fromCache:!inOK.has(coll)}}};
     return{set:b=>put(coll,id,b),get:async()=>{await load(coll);return snap()},onSnapshot(cb,onErr){listen(coll,()=>cb(snap()),onErr)}}},
   collection(p){const{coll}=where(p);
     return{doc:id=>({set:b=>put(coll,id,b),delete:()=>del(coll,id)}),setMany:list=>putMany(coll,list),
@@ -3051,7 +3055,7 @@ sample.limits=async()=>({images:{maxCount:4}});
 window.claude={use:async name=>{await ready;if(name==='db')return db;if(name==='assets')return assets;if(name==='sample')return sample;throw new Error('not connected yet')}};
 /* Signing out. "here" ends this device only. "all" ends every device, including connected AI apps. */
 const KEEP=/^(tl-theme|lr-easy|lr-mode|lr-mode-seen|lr-swipe|lr-3d|lr-raised|lr-known|lr-lang|lr-nocount|lr-you-x|lr-od-.*|hub-.*|lr-hub-auth)$/;   // looks and settings stay, and the tenant app looks after its own
-function wipePhone(){try{Object.keys(localStorage).forEach(k=>{if(!KEEP.test(k))localStorage.removeItem(k)})}catch(e){}uid=null;cache.clear()}
+function wipePhone(){try{Object.keys(localStorage).forEach(k=>{if(!KEEP.test(k))localStorage.removeItem(k)})}catch(e){}uid=null;cache.clear();inOK.clear()}
 const bye=why=>{wipePhone();try{sessionStorage.setItem('lr-bye',why)}catch(e){}location.reload()};
 window.__signOut=async()=>{if(DEMO){window.__demoExit(false);return}await sb.auth.signOut({scope:'local'});location.reload()};
 window.__signOutAll=async b=>{if(DEMO){window.__demoExit(false);return}
@@ -3140,13 +3144,20 @@ function totals(){
 
 /* ---------- persistence ---------- */
 let saveChain=Promise.resolve(),profT;
-function saveProfileNow(){clearTimeout(profT);const body=structuredClone(S.profile);const run=saveChain.then(()=>db?db.doc('books/profile').set(body):saveLocal());saveChain=run.catch(()=>{}).finally(()=>{profPending=0});return run}
+/* Until the saved setup (homes, units, tenants, loans, settings) has been read from the server, S.profile is only the blank starter.
+   Saving it then would wipe the real one, so every save waits for S.profOK. */
+const profHold=()=>!!db&&!S.profOK;
+function saveProfileNow(){clearTimeout(profT);if(profHold()){profPending=0;profWait(true);return Promise.reject(Object.assign(new Error('setup not loaded'),{code:'loading'}))}const body=structuredClone(S.profile);const run=saveChain.then(()=>db?db.doc('books/profile').set(body):saveLocal());saveChain=run.catch(()=>{}).finally(()=>{profPending=0});return run}
 addEventListener('pagehide',()=>{if(profPending)saveProfileNow().catch(()=>{})});document.addEventListener('visibilitychange',()=>{if(document.hidden&&profPending)saveProfileNow().catch(()=>{})});
 let profPending=0;window.__setFreeProp=v=>{S.profile.freeProp=v;saveProfile()};
-function saveProfile(){clearTimeout(profT);profPending++;profT=setTimeout(()=>{const body=structuredClone(S.profile);
+function saveProfile(){if(profHold()){profWait(true);return}clearTimeout(profT);profPending++;profT=setTimeout(()=>{const body=structuredClone(S.profile);
   saveChain=saveChain.then(()=>db?db.doc('books/profile').set(body):saveLocal()).catch(err).finally(()=>{profPending=0})},700)}
 const saveLocal=()=>{try{localStorage.setItem('ttl-local',JSON.stringify({profile:S.profile,entries:S.all,turns:S.turns,past:S.past||[],inbox:S.inbox,hours:S.hours,files:S.files,leads:S.leads||[]}))}catch(e){}};
-function err(e){console.warn(e);if(e&&e.code==='plan')return;if(e&&e.code==='quota_exceeded')toast('Storage is full — delete old entries');else if(e&&e.code)toast('Could not save ('+e.code+')')}
+function err(e){console.warn(e);if(e&&(e.code==='plan'||e.code==='loading'||e.code==='kept'))return;if(e&&e.code==='quota_exceeded')toast('Storage is full — delete old entries');else if(e&&e.code)toast('Could not save ('+e.code+')')}
+/* the screen that stands in while the setup is still on its way */
+function profWait(bad){const w=document.getElementById('pwait');if(!w||S.profOK||window.__demo||!db)return;w.hidden=false;document.getElementById('pwS').textContent=bad?'Larenta couldn’t reach your saved homes. It keeps trying by itself.':'This is taking longer than usual. Your signal may be weak.'}
+function profWaitOff(){const w=document.getElementById('pwait');if(w)w.hidden=true}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pwGo');if(!b)return;b.disabled=true;setTimeout(()=>{b.disabled=false},2500);window.__loadAgain&&window.__loadAgain()});
 async function putEntry(e){if(!(window.__propLocked&&window.__propLocked(e.prop)))impactStart(yOf(e.date),e);if(db){await db.collection('books/main/entries').doc(e.id).set(e)}else{const i=S.all.findIndex(x=>x.id===e.id);if(i>=0)S.all[i]=e;else S.all.push(e);S.entries=S.all.filter(x=>!x.superseded);saveLocal();renderAll()}}
 async function putEntries(L){if(!L.length)return;if(db)await db.collection('books/main/entries').setMany(L);else for(const e of L)await putEntry(e)}
 async function delEntry(id){{const x=S.entries.find(z=>z.id===id);if(x)impactStart(yOf(x.date),x,true)}if(/^bill-/.test(id)&&S.profile.billSkip&&!S.profile.billSkip.includes(id)){S.profile.billSkip.push(id);saveProfile()}if(db)await db.collection('books/main/entries').doc(id).delete();else{S.all=S.all.filter(x=>x.id!==id);S.entries=S.all.filter(x=>!x.superseded);saveLocal();renderAll()}}
@@ -4694,7 +4705,7 @@ $('#stop').addEventListener('click',()=>ctl&&ctl.abort());
 const AG_STALE=12*3600*1000;
 const agTitle=T=>{const u=(T||[]).find(t=>t.role==='user');return String(u?u.content:'Conversation').replace(/\s+/g,' ').slice(0,80)};
 const agLast=T=>{for(let i=(T||[]).length-1;i>=0;i--){const t=Date.parse((T[i]||{}).at||'');if(t)return t}return 0};
-function agSave(){S.past=(S.past||[]).slice(0,20);if(db)db.doc('books/chat').set({turns:S.turns,past:S.past}).catch(err);else saveLocal()}
+function agSave(){S.past=(S.past||[]).slice(0,20);if(db&&!S.chatOK)return;if(db)db.doc('books/chat').set({turns:S.turns,past:S.past}).catch(err);else saveLocal()}
 function agArchive(){if(!S.turns.length)return;const at=agLast(S.turns);S.past=[{id:uid('c'),t:agTitle(S.turns),at:at?new Date(at).toISOString():'',turns:S.turns.slice(-40)},...(S.past||[])].slice(0,20);S.turns=[]}
 function agFresh(){if(S.turns.length&&!ctl&&Date.now()-agLast(S.turns)>AG_STALE){agArchive();agSave();return true}return false}
 function agQ(x){const k=String(x.k||'');if(x.ask)return x.ask;
@@ -8239,19 +8250,21 @@ fillSelects();setKind('expense');resetForm();route();renderAll();renderChat();
   try{sample=await claude.use('sample');if(sample){const l=await sample.limits().catch(()=>null);imgOK=!!(l&&l.images)}}catch(e){sample=null}
   if(!db){clearTimeout(to);setMode('local','Cloud sync isn’t available in this view, so entries are saved on this device only. Check your connection and reload to sync across devices.');
     try{const L=JSON.parse(localStorage.getItem('ttl-local')||'null');if(L){if(L.profile)S.profile=L.profile;S.all=L.entries||[];S.entries=S.all.filter(x=>!x.superseded);S.turns=L.turns||[];S.past=L.past||[];S.inbox=L.inbox||[];S.hours=L.hours||[];S.files=L.files||[];S.leads=L.leads||[]}}catch(e){}S.loaded=true;renderAll();renderChat();renderInbox();autoBills();return}
-  let firstE=true;
+  let firstE=true,entIn=false;const bothIn=()=>{if(S.loaded||!entIn||!S.profOK)return;S.loaded=true;setTimeout(autoBills,1500);setTimeout(()=>{try{syncSince()}catch(x){}},2500);renderAll()};
+  const tries={};const retry=p=>{if(!db.again)return;clearTimeout(tries[p]&&tries[p].t);const n=((tries[p]&&tries[p].n)||0)+1;tries[p]={n,t:setTimeout(()=>db.again(p).catch(()=>retry(p)),Math.min(20000,1500*n))}};window.__loadAgain=()=>{for(const p of ['books/profile','books/main/entries'])db.again&&db.again(p).catch(()=>retry(p))};
+  setTimeout(()=>{if(!S.profOK)profWait(false)},6000);
   db.doc('books/profile').onSnapshot(s=>{if(profPending&&S.loaded)return;if(s.exists){const d=s.data();S.profile=Object.assign(structuredClone(TEMPLATE),d,{properties:d.properties||[],settings:Object.assign({},TEMPLATE.settings,d.settings||{})})}
-      if(!s.metadata.fromCache){clearTimeout(to);setMode('cloud')}
-      fillSelectsKeep();renderHome();renderCalcs();renderStrats();safeTool();if(location.hash==='#property'&&!document.activeElement?.dataset?.p&&!document.activeElement?.dataset?.s)renderProps()},
-    e=>{clearTimeout(to);setMode('cloud',e.code==='revoked'?'This view lost access to your saved ledger.':'Couldn’t load your saved settings right now.')});
-  db.collection('books/main/entries').onSnapshot(s=>{S.all=s.docs.map(d=>d.data());S.entries=S.all.filter(e=>!e.superseded);if(!s.metadata.fromCache){clearTimeout(to);setMode('cloud');if(!S.loaded){S.loaded=true;setTimeout(autoBills,1500);setTimeout(()=>{try{syncSince()}catch(x){}},2500)}}
+      if(!s.metadata.fromCache){clearTimeout(to);setMode('cloud');S.profOK=true;profWaitOff()}
+      bothIn();fillSelectsKeep();renderHome();renderCalcs();renderStrats();safeTool();if(location.hash==='#property'&&!document.activeElement?.dataset?.p&&!document.activeElement?.dataset?.s)renderProps()},
+    e=>{clearTimeout(to);setMode('cloud',e.code==='revoked'?'This view lost access to your saved ledger.':'');if(!S.profOK)profWait(true);retry('books/profile')});
+  db.collection('books/main/entries').onSnapshot(s=>{S.all=s.docs.map(d=>d.data());S.entries=S.all.filter(e=>!e.superseded);if(!s.metadata.fromCache){clearTimeout(to);setMode('cloud');entIn=true;bothIn()}
       if(firstE){firstE=false;const ys=S.entries.map(e=>yOf(e.date)).filter(Boolean);if(ys.length&&!ys.includes(S.year))S.year=Math.max(...ys)}renderAll()},
-    e=>{clearTimeout(to);setMode('cloud','Couldn’t load your entries right now ('+e.code+').')});
+    e=>{clearTimeout(to);setMode('cloud',S.profOK?'Couldn’t load your entries. Trying again…':'');retry('books/main/entries')});
   db.collection('books/main/hours').onSnapshot(s=>{S.hours=s.docs.map(d=>d.data());safeTool();renderHome()},e=>{});
   db.collection('books/main/leads').onSnapshot(s=>{S.leads=s.docs.map(d=>d.data());safeTool();try{naBell()}catch(x){}},e=>{});
   db.collection('books/main/files').onSnapshot(s=>{S.files=s.docs.map(d=>d.data());safeTool()},e=>{});
   db.collection('books/main/inbox').onSnapshot(s=>{S.inbox=s.docs.map(d=>d.data());renderInbox();renderHome()},e=>{});
-  db.doc('books/chat').get().then(s=>{if(!s.exists)return;const d=s.data()||{};if(Array.isArray(d.turns)&&!S.turns.length)S.turns=d.turns;if(Array.isArray(d.past))S.past=d.past;agFresh();renderChat()}).catch(()=>{});
+  const chatIn=()=>db.doc('books/chat').get().then(s=>{S.chatOK=true;if(!s.exists)return;const d=s.data()||{};if(Array.isArray(d.turns)&&!S.turns.length)S.turns=d.turns;if(Array.isArray(d.past))S.past=d.past;agFresh();renderChat()}).catch(()=>{setTimeout(chatIn,5000)});chatIn();
 })();
 try{window.__lr={pdfRead,delEntry,sameName,tenantSwap,tnFile:u=>{const o={};['tenant',...TN_KEEP,...TN_CLEAR].forEach(k=>{if(u[k]!=null&&u[k]!=='')o[k]=JSON.parse(JSON.stringify(u[k]))});return o},get editing(){return location.hash==='#tenants'?TNE.id:null},rentSet,get S(){return S},saveProfile,saveProfileNow,putEntry,toast,uid,today,ymNow,ymAdd,props,propById,rentAt,unitStatus,unitInc,rentYm,lmrFor,billDoc,billEntry,tnCo,tnNames,TN:{NUM:TN_NUM,PETS:TN_PETS,LEASE:TN_LEASE,INS:TN_INS,PARK:TN_PARK,UTIL:TN_UTIL}}}catch(e){console.warn('tenant hub bridge',e)}
 }
