@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9ZmlxnL9XE5DqawEPnpc7Rx+ma2/yM3ELnQXZ0Pgg0o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-X8oBvKGzOx+otEf/w64eOa2xUIQPH36R+hDexuP8m5M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -1314,10 +1314,13 @@ function rentInfo() {
   }
   return { mode: day > due ? 'late' : 'due', month: ym, amount: Math.max(0, N(cur.rent) - N(cur.paid)), rent: N(cur.rent), paid: N(cur.paid), due: ym + '-' + pad(due), earlier, claims };
 }
+/* rent paid early for a month that hasn't started. Last month's rent paid up front (pre) isn't early rent. */
+const early = m => m.ym > ymNow() && !m.pre && N(m.paid) > 0;
 function streak() {
-  const M = (U().months || []).filter(m => m.ym <= ymNow()).sort((a, b) => b.ym.localeCompare(a.ym));
+  const A = U().months || [], M = A.filter(m => m.ym <= ymNow()).sort((a, b) => b.ym.localeCompare(a.ym));
   let i = 0, n = 0; if (M[0] && M[0].st !== 'p') i = 1;
   for (; i < M.length; i++) { if (M[i].st === 'p' && M[i].on !== false) n++; else break; }
+  if (!M[0] || M[0].st === 'p') for (let y = ymAdd(ymNow(), 1), x; (x = A.find(m => m.ym === y)) && early(x) && x.st === 'p' && x.on !== false; y = ymAdd(y, 1)) n++;   // the months already paid ahead count too
   return n;
 }
 function leaseInfo() {
@@ -1556,7 +1559,7 @@ function payMethods() {
   return L;
 }
 function vRent() {
-  const r = rentInfo(), s = U(), M = (s.months || []).filter(m => m.ym <= ymNow()).sort((a, b) => b.ym.localeCompare(a.ym)), st = streak(), ll = LL(), PM = payMethods();
+  const r = rentInfo(), s = U(), M = (s.months || []).filter(m => m.ym <= ymNow() || early(m)).sort((a, b) => b.ym.localeCompare(a.ym)), st = streak(), ll = LL(), PM = payMethods();
   const rc = H.items.filter(i => i.kind === 'receipt');
   let h = `<div class="page">${ph('Rent', I('pin', 14, 2) + esc((s.street || '') + (s.unit ? ' · ' + s.unit : '')))}<div style="margin-top:12px">${rentCard(true)}</div>`;
   if (PM.length) h += `<div class="eyebrow">Pay with</div><div class="chips">${PM.map(([k, l, c, g]) => `<button class="chip" data-act="pay" data-m="${k}"><span class="logo" style="background:${c}">${g}</span>${l}</button>`).join('')}</div><div class="note">${esc(s.pay && s.pay.note || 'Opens the app with your rent filled in.')}</div>`;
