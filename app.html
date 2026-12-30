@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Fg5UEQ+9TmnjMR+5G4aKtBMgU3wpTrlTiZoQFTu/oIA=' 'sha256-f3Y/ba35pfXDw/huZt6H+vW2TPCTL13M1GpV6xFSlwE=' 'sha256-2G3SbDjaMFexsPUVUjP1PDlo8fCuyK/tkAdaocIplpU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Fg5UEQ+9TmnjMR+5G4aKtBMgU3wpTrlTiZoQFTu/oIA=' 'sha256-f3Y/ba35pfXDw/huZt6H+vW2TPCTL13M1GpV6xFSlwE=' 'sha256-UCr7geswFHXuCnALTmwAa0Ac18POvncH2Deb/2D4dqc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta: The all-in-one app for self-managing landlords</title>
@@ -3744,8 +3744,8 @@ function calcReturn(withRental){const st=S.profile.settings,f=st.filing==='mfj'?
 function projection(){const now=new Date(),TY=now.getMonth()===11?NOW_YEAR+1:NOW_YEAR,st=S.profile.settings;
   const REC=['mortgage','insurance','taxes','utilities','management','advertising','interest'];let rent=0,exp=0;
   for(const p of [...props(),{id:'general'}]){const pe=S.entries.filter(e=>run12(e)&&(e.prop===p.id||(p.id==='general'&&!propById(e.prop))));
-    const inc=pe.filter(e=>e.kind==='income').sort((a,b)=>String(b.date).localeCompare(String(a.date)));const lm=inc.length?String(inc[0].date).slice(0,7):null;
-    {const mr=m=>inc.filter(e=>String(e.date).slice(0,7)===m).reduce((a,e)=>a+(+e.amount||0),0);let r0=lm?mr(lm):0;if(lm===ymNow()&&now.getDate()<=10)r0=Math.max(r0,mr(ymAdd(lm,-1)));const nr=p.nextRent;rent+=nr!==undefined&&nr!==''&&nr!=null?(+nr||0):r0}
+    const inc=pe.filter(e=>e.kind==='income').sort((a,b)=>rentYm(b).localeCompare(rentYm(a)));let lm=inc.length?rentYm(inc[0]):null;if(lm&&lm>ymNow()&&inc.some(e=>rentYm(e)<=ymNow()))lm=ymNow();
+    {const mr=m=>inc.filter(e=>rentYm(e)===m).reduce((a,e)=>a+(+e.amount||0),0);let r0=lm?mr(lm):0;if(lm===ymNow()&&now.getDate()<=10)r0=Math.max(r0,mr(ymAdd(lm,-1)));const nr=p.nextRent;rent+=nr!==undefined&&nr!==''&&nr!=null?(+nr||0):r0}
     {const X=pe.filter(e=>e.kind==='expense'&&REC.includes(e.cat)&&(e.treat==='expense'||e.treat==='dm'||!e.treat)),g=runRate(X,runMonths(X,p),share);for(const k in g)exp+=g[k]}if(p.nextUtil!==undefined&&p.nextUtil!==''&&p.nextUtil!=null)exp+=((+p.nextUtil||0)-(+p.utilNow||0))*rentalPct(p)}
   const autoRent=Math.round(rent),autoExp=Math.round(exp),num=v=>v!==''&&v!=null&&!isNaN(+v);
   const mRent=num(st.projRent)?+st.projRent:autoRent,mExp=num(st.projExp)?+st.projExp:autoExp;
@@ -4458,7 +4458,7 @@ $('#entryForm').addEventListener('submit',async ev=>{ev.preventDefault();const k
   if(k==='mileage'){e.miles=+$('#fMiles').value||0;if(!e.miles){toast('Enter the miles');return}}
   else if(k!=='doc'&&!(+e.amount)){toast('Enter the amount');return}
   if(k==='expense'){e.scope=$('#fScope').value;e.cat=$('#fCat').value;e.treat=$('#fTreat').value;const pj=$('#fProject').value;if(pj){e.project=pj;const rd=S.profile.projects&&S.profile.projects[pj]&&S.profile.projects[pj].ready;if(rd&&['b27','p5','l15'].includes(e.treat)&&rd>e.date)e.inService=rd}}
-  {const old0=S.editId&&ent(S.editId);if(old0){for(const kk of ['unit','bill','util','billAmt','billYm','billDate','facts','svc','paidOn','superseded','forUnit','parts','partsAll','partsUnit','billStart','billEnd'])if(old0[kk]&&e[kk]==null)e[kk]=old0[kk];if(old0.inService&&!e.inService&&!e.project)e.inService=old0.inService}}
+  {const old0=S.editId&&ent(S.editId);if(old0){for(const kk of ['unit','rentYm','src','bill','util','billAmt','billYm','billDate','facts','svc','paidOn','superseded','forUnit','parts','partsAll','partsUnit','billStart','billEnd'])if(old0[kk]&&e[kk]==null)e[kk]=old0[kk];if(old0.inService&&!e.inService&&!e.project)e.inService=old0.inService;if(e.rentYm&&e.date.slice(0,4)===e.rentYm.slice(0,4)&&e.date!==old0.date)delete e.rentYm}}
   if(k==='doc')e.docKind=$('#fDocKind').value;
   const old=S.editId&&S.entries.find(x=>x.id===S.editId);if(old&&old.created)e.created=old.created;
   let dupHit=null;if(!S.editId&&k!=='doc'){dupHit=dupOf(e);const sig=dupHit?dupHit.id+'|'+e.date+'|'+(e.amount??e.miles)+'|'+e.vendor+'|'+e.prop:'';
@@ -4966,7 +4966,7 @@ function icsLease(){const L=(S.profile.units||[]).filter(u=>u.active!==false&&u.
 function wkSnap(){const ym=ymNow(),T=totals(),Y=S.year,mo=naMon(ym),units=[],owe=[];let got=0,exp=0,paid=0,due=0;
   for(const u of S.profile.units||[]){if(u.active===false)continue;const st=unitStatus(u,ym),r=rentAt(u,ym);if(!r||st.k==='v')continue;due++;exp+=r;got+=Math.min(r,N(st.paid));if(st.k==='p')paid++;
     units.push({n:u.name,p:propName(u.prop),r:Math.round(r),d:Math.min(28,Math.max(1,N(u.due)||1))});if(st.k==='m'||st.k==='h')owe.push({n:u.name,p:propName(u.prop),t:String(u.tenant||'').split(/\s+/)[0],a:Math.round(Math.max(0,r-N(st.paid))),f:st.k==='f'})}
-  const ME=S.entries.filter(e=>String(e.date).slice(0,7)===ym&&e.scope!=='owner'),mi=ME.filter(e=>e.kind==='income').reduce((a,e)=>a+N(e.amount),0),mx=ME.filter(e=>e.kind==='expense').reduce((a,e)=>a+N(e.amount),0);
+  const ME=S.entries.filter(e=>rentYm(e)===ym&&e.scope!=='owner'),mi=ME.filter(e=>e.kind==='income').reduce((a,e)=>a+N(e.amount),0),mx=ME.filter(e=>e.kind==='expense').reduce((a,e)=>a+N(e.amount),0);
   const soon=[];for(const u of S.profile.units||[]){if(u.active===false||!u.leaseEnd)continue;const n=naDays(u.leaseEnd);if(n>=0&&n<=autoGet('leaseDays'))soon.push({t:`${u.name}’s lease ends ${naDate(u.leaseEnd)}`,s:n})}
   for(const l of S.leads||[])if(l.status==='showing'&&l.show){const h=(new Date(l.show).getTime()-Date.now())/36e5;if(h>0&&h<24*8)soon.push({t:`Showing ${unitName(l.unit)} to ${String(l.name||'a renter').split(/\s+/)[0]}, ${fdWhen(l.show)}`,s:h/24})}
   try{const B=alerts().bills;if(B.length)soon.push({t:`${B.length} bill${B.length>1?'s':''} to log for ${mo}`,s:0})}catch(e){}
@@ -6162,7 +6162,7 @@ function naFind(){ensure();const out=[],st=naSt(),t=today(),ym=ymNow(),pv=naAddM
   for(const u of S.profile.units||[]){if(u.active===false||!u.leaseEnd)continue;const n=naDays(u.leaseEnd);if(isNaN(n)||n>(+autoGet('leaseDays')||60)||n<-14)continue;
     add({k:'lease|'+u.id+'|'+u.leaseEnd,pr:n<=30?65:40,sev:n<=30?2:1,amt:N(u.rent),ic:'doc',t:n>0?`${u.name}’s lease ends in ${n} day${n>1?'s':''}`:n===0?`${u.name}’s lease ends today`:`${u.name}’s lease ended ${-n} day${n<-1?'s':''} ago`,d:`${propName(u.prop)}${u.tenant?' · '+u.tenant:''} · ${naDate(u.leaseEnd)}`,go:{tenant:u.id,lab:'Open tenant file'},okLab:'Handled'})}
   // a property that lost money last month
-  for(const p of props()){const E=S.entries.filter(e=>e.prop===p.id&&e.scope!=='owner'&&String(e.date).slice(0,7)===pv&&(e.kind==='income'||e.kind==='expense'));if(!E.length)continue;
+  for(const p of props()){const E=S.entries.filter(e=>e.prop===p.id&&e.scope!=='owner'&&rentYm(e)===pv&&(e.kind==='income'||e.kind==='expense'));if(!E.length)continue;
     const inc=E.filter(e=>e.kind==='income').reduce((a,e)=>a+N(e.amount),0),X=E.filter(e=>e.kind==='expense').sort((a,b)=>N(b.amount)-N(a.amount)),exp=X.reduce((a,e)=>a+N(e.amount),0);if(exp-inc<100)continue;
     const nm=e=>(e.vendor||CATN[e.cat]||'expense')+' '+money(N(e.amount));
     add({k:'loss|'+p.id+'|'+pv,pr:55,sev:1,amt:exp-inc,ic:'down',t:`${p.name} lost ${money(exp-inc)} in ${naMon(pv)}`,d:`Rent ${money(inc)} · expenses ${money(exp)}${X[0]?' · biggest: '+nm(X[0]):''}`,
@@ -6193,7 +6193,7 @@ function naItem(x){const A=[],g=x.go;
   return`<div class="na-it s${x.sev}"><span class="na-ic">${naSvg(x.ic)}</span><div class="na-t"><b>${esc(x.t)}</b><span>${esc(x.d)}</span><div class="na-acts">${A.join('')}</div></div></div>`}
 function naHtml(all){let L=[];try{L=mdSortNA(naFind())}catch(e){console.warn(e);return''}const MAX=all?99:4,sh=naAll||all?L:L.slice(0,MAX),hid=naHidN,ym=ymNow();
   const hidB=hid?`<button class="na-hid" type="button" data-naunhide>${hid} hidden · bring ${hid>1?'them':'it'} back</button>`:'';
-  if(!L.length){const inc=S.entries.filter(e=>e.kind==='income'&&String(e.date).slice(0,7)===ym).reduce((a,e)=>a+N(e.amount),0);
+  if(!L.length){const inc=S.entries.filter(e=>e.kind==='income'&&rentYm(e)===ym).reduce((a,e)=>a+N(e.amount),0);
     return`<div class="lcard na-card"><div class="na-it na-clear"><span class="na-ic">${naSvg('check')}</span><div class="na-t"><b>All clear</b><span>Nothing needs you right now.${inc>0?` Your rentals have brought in ${esc(money(inc))} so far in ${esc(naMon(ym))}.`:''}</span></div></div></div>${hidB}`}
   return`<div class="lcard na-card">${sh.map(naItem).join('')}${L.length>MAX?`<button class="na-more" type="button" data-namore>${naAll?'Show less':`Show ${L.length-MAX} more`}</button>`:''}</div>${hidB}`}
 function naBell(){let L=[];try{L=naFind()}catch(e){}const b=$('#naBell'),g=$('#naBadge');if(!b)return;const n=L.length+tdDue().length,urg=L.some(x=>x.sev===3);
@@ -6473,7 +6473,7 @@ function agData(maxE){ensure();const ym=ymNow(),pv=naAddM(ym,-1),T=totals(),Y=S.
   const P=props().map((p,i)=>{const k='P'+(i+1);R.P[k]=p.id;R.rev[p.id]=k;return{p,k}}),U=(S.profile.units||[]).map((u,i)=>{const k='U'+(i+1);R.U[k]=u.id;R.rev[u.id]=k;return{u,k}});
   const pk=id=>R.rev[id]||(id==='general'?'all properties':''),months=[];for(let i=12;i>=0;i--)months.push(naAddM(ym,-i));
   const properties=P.map(({p,k})=>{const b=bldg(p,Y),r=T.per[p.id]||{},mon={};
-    for(const m of months){const E=S.entries.filter(e=>e.prop===p.id&&e.scope!=='owner'&&String(e.date).slice(0,7)===m),inc=E.filter(e=>e.kind==='income').reduce((a,e)=>a+N(e.amount),0),exp=E.filter(e=>e.kind==='expense').reduce((a,e)=>a+N(e.amount),0);if(inc||exp)mon[m]={rent:Math.round(inc),expenses:Math.round(exp),net:Math.round(inc-exp)}}
+    for(const m of months){const E=S.entries.filter(e=>e.prop===p.id&&e.scope!=='owner'&&rentYm(e)===m),inc=E.filter(e=>e.kind==='income').reduce((a,e)=>a+N(e.amount),0),exp=E.filter(e=>e.kind==='expense').reduce((a,e)=>a+N(e.amount),0);if(inc||exp)mon[m]={rent:Math.round(inc),expenses:Math.round(exp),net:Math.round(inc-exp)}}
     return{ref:k,name:p.name,address:p.address||'',units:N(p.units)||1,unitsOwnerLivesIn:N(p.ownerUnits),purchasePrice:N(p.price),firstRented:p.inService||'',buildingDepreciationThisYear:Math.round(b.dep),rentLoggedThisYear:Math.round(r.inc||0),expensesDeductedThisYear:Math.round(r.exp||0),expensesByCategoryThisYear:Object.fromEntries(Object.entries(r.cats||{}).map(([c,v])=>[CATN[c]||c,Math.round(v)])),cashByMonth:mon}});
   const st=(u,m)=>{const s=unitStatus(u,m),r=rentAt(u,m);return{status:s.t,rentDue:r,paid:Math.round(N(s.paid)),stillOwed:(s.k==='m'||s.k==='h')?Math.max(0,r-N(s.paid)):0}};
   const units=U.map(({u,k})=>({ref:k,property:pk(u.prop),name:u.name,tenant:tnNames(u).slice(0,90),rentNow:rentAt(u,ym),dueDay:N(u.due)||1,leaseStart:u.leaseStart||'',leaseEnd:u.leaseEnd||'',vacant:!!u.notRented,inactive:u.active===false,phoneOnFile:!!rmPh(u)||tnCo(u).some(c=>String(c.phone||'').replace(/\D/g,'').length>=7),emailOnFile:[u].concat(tnCo(u)).some(c=>String(c.email||'').includes('@')),paysWith:PAYN[u.pay]||'',preferredLanguage:u.lang==='es'?'Spanish':'English',['rent '+ym]:st(u,ym),['rent '+pv]:st(u,pv)}));
@@ -6724,8 +6724,10 @@ $('#rpOut').addEventListener('click',e=>{const L=S.rpLast,E=L&&L.est;if(!E)retur
 $('#rpOut').addEventListener('click',e=>{if(e.target.id!=='rpLog'||!S.rpLast)return;const L=S.rpLast;location.hash='add';S.kind='expense';resetForm();$('#fProp').value=L.prop;$('#fScope').value=L.prop==='general'?'rental':'common';$('#fTreat').value=L.treat;$('#fCat').value=L.treat==='expense'||L.treat==='dm'?'repairs':'improvement';$('#fDesc').value=L.desc;if(L.amount)$('#fAmt').value=L.amount;treatWarn()});
 
 /* ---------- rent tracker ---------- */
-const unitInc=(u,ym)=>S.entries.filter(e=>e.kind==='income'&&String(e.date).slice(0,7)===ym&&(e.unit===u.id||(!e.unit&&e.prop===u.prop&&u.match&&String(e.vendor||'').startsWith(u.match))));
-function firstRent(u){const L=(S.entries||[]).filter(e=>e.kind==='income'&&(e.unit===u.id||(!e.unit&&e.prop===u.prop&&u.match&&String(e.vendor||'').startsWith(u.match)))&&e.date&&!/late fee|deposit/i.test(e.vendor||'')&&N(e.amount)>0).map(e=>e.date).sort();return L[0]?L[0].slice(0,7)+'-01':''}
+/* the month a payment is for. Rent that comes in on Dec 30 for January is dated Dec 30, so taxes count it that year, and carries rentYm for the rent tracker. */
+function rentYm(e){return e.rentYm||String(e.date).slice(0,7)}
+const unitInc=(u,ym)=>S.entries.filter(e=>e.kind==='income'&&rentYm(e)===ym&&(e.unit===u.id||(!e.unit&&e.prop===u.prop&&u.match&&String(e.vendor||'').startsWith(u.match))));
+function firstRent(u){const L=(S.entries||[]).filter(e=>e.kind==='income'&&(e.unit===u.id||(!e.unit&&e.prop===u.prop&&u.match&&String(e.vendor||'').startsWith(u.match)))&&e.date&&!/late fee|deposit/i.test(e.vendor||'')&&N(e.amount)>0).map(rentYm).sort();return L[0]?L[0]+'-01':''}
 function unitSince(u){return u.since||firstRent(u)}
 function dedupUnits(){let ch=0;const has=u=>u.since||u.tenant||N(u.askRent)||(S.entries||[]).some(e=>e.kind==='income'&&e.unit===u.id);
   for(const p of props()){const U=(S.profile.units||[]).filter(u=>u.prop===p.id&&u.active!==false),G={};for(const u of U){const k=String(u.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');(G[k]=G[k]||[]).push(u)}
@@ -6764,7 +6766,7 @@ function rentFix(){let ch=rentGo();const now=ymNow();for(const u of S.profile.un
 function rentAt(u,ym){if(u.rentNext&&ym>=u.rentNext.from)return N(u.rentNext.amt);const h=(u.rentHist||[]).filter(x=>x.from<=ym).sort((a,b)=>a.from.localeCompare(b.from)).pop();return h?N(h.amt):N(u.rent)}
 function lmrMonth(u){const e=String(u.leaseEnd||'');if(!e)return'';const m=e.slice(0,7);return +e.slice(8,10)<=3?ymAdd(m,-1):m}
 function lmrFor(u,ym){return N(u.lmr)&&ym===lmrMonth(u)?N(u.lmr):0}
-function unitStatus(u,ym){if(u.active===false)return{k:'v',t:'Inactive'};if(u.notRented&&!unitInc(u,ym).length)return{k:'v',t:'Vacant'};{const pr=propById(u.prop),first=S.entries.filter(e=>e.kind==='income'&&(e.unit===u.id||(!e.unit&&e.prop===u.prop&&u.match&&String(e.vendor||'').startsWith(u.match)))).map(e=>String(e.date).slice(0,7)).sort()[0],st=(pr&&pr.inService?pr.inService.slice(0,7):'')||(first&&!u.from?first:'');if(st&&ym<st)return{k:'v',t:'Before rent started'}}if(u.from&&ym<u.from.slice(0,7))return{k:'v',t:'Vacant until '+ymName(u.from.slice(0,7)).split(' ')[0]};
+function unitStatus(u,ym){if(u.active===false)return{k:'v',t:'Inactive'};if(u.notRented&&!unitInc(u,ym).length)return{k:'v',t:'Vacant'};{const pr=propById(u.prop),first=S.entries.filter(e=>e.kind==='income'&&(e.unit===u.id||(!e.unit&&e.prop===u.prop&&u.match&&String(e.vendor||'').startsWith(u.match)))).map(rentYm).sort()[0],st=(pr&&pr.inService?pr.inService.slice(0,7):'')||(first&&!u.from?first:'');if(st&&ym<st)return{k:'v',t:'Before rent started'}}if(u.from&&ym<u.from.slice(0,7))return{k:'v',t:'Vacant until '+ymName(u.from.slice(0,7)).split(' ')[0]};
   const L=unitInc(u,ym),paid=L.filter(e=>!/late fee/i.test(e.vendor||'')).reduce((a,e)=>a+N(e.amount),0)+lmrFor(u,ym),fees=L.filter(e=>/late fee/i.test(e.vendor||'')).reduce((a,e)=>a+N(e.amount),0);
   if(paid>=rentAt(u,ym)&&rentAt(u,ym))return{k:'p',t:'Paid',paid,fees};if(paid>0)return{k:'h',t:'Partial',paid,fees};
   const now=ymNow();if(ym>now||(ym===now&&new Date().getDate()<N(u.due||1)))return{k:'f',t:'Not due yet',paid,fees};return{k:'m',t:'Not paid',paid,fees}}
@@ -6798,7 +6800,8 @@ function renderRent(){ensure();const ym=$('#rnMonth').value||ymNow();if(!$('#rnM
   $('#rnSum').innerHTML=`<div class="big2">${esc(money(got))} <span style="font-size:22px">of ${esc(money(exp))}</span></div><div class="small mut">collected for ${esc(ymName(ym))}</div>`;
   const was=new Set([...$('#rnUnits').querySelectorAll('details[data-dk]')].filter(d=>d.open).map(d=>d.dataset.dk));$('#rnUnits').innerHTML=cards;$('#rnUnits').querySelectorAll('details[data-dk]').forEach(d=>{if(was.has(d.dataset.dk))d.open=true})}
 async function rentEntry(u,amt,ym,late){const e={id:uid(late?'late-':'rent-'),kind:'income',date:ym+'-'+pad(Math.min(28,N(u.due||1))),prop:u.prop,unit:u.id,amount:Math.round(amt*100)/100,vendor:u.name+(late?' late fee':' rent'),desc:(late?'Late fee, ':'Rent, ')+ymName(ym),note:u.tenant?'Tenant: '+u.tenant:'',created:Date.now()};
-  if(ym===ymNow()&&!late)e.date=today();await putEntry(e);toast(late?'Late fee logged':'Rent logged')}
+  const early=!late&&ym>ymNow()&&ym.slice(0,4)!==today().slice(0,4);if(early){e.date=today();e.rentYm=ym}
+  if(ym===ymNow()&&!late)e.date=today();await putEntry(e);toast(late?'Late fee logged':early?`Rent logged. It counts for ${today().slice(0,4)}, the year it came in.`:'Rent logged')}
 $('#v-rent').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const ym=$('#rnMonth').value||ymNow();
   if(b.dataset.rmon){$('#rnMonth').value=b.dataset.rmon;renderRent();return}
   if(b.dataset.rnp!==undefined){RNP.p=b.dataset.rnp;renderRent();return}
@@ -8093,7 +8096,7 @@ function suMonthGrid(k){const u=suUnit(k);if(!u)return'';const Y=NOW_YEAR,cm=new
     ed=`<div class="medit"><b>${esc(ymName(me.ym))}</b> <span class="small mut" style="margin-left:6px">${a?'Logged: '+esc(money(a)):'Nothing logged'}</span><div class="inl" style="margin-top:6px"><input id="su-me" type="number" inputmode="decimal" placeholder="Rent collected" value="${a||''}" aria-label="Rent collected in ${esc(ymName(me.ym))}"><button class="btn sm pri" type="button" data-sumsave>Save</button></div><div class="actions" style="margin-top:6px">${a?'<button class="btn sm" type="button" data-sumdel>Remove this month</button>':''}<button class="btn sm" type="button" data-sumx>Close</button></div></div>`}
   return`<div class="small mut" style="margin-top:12px">Logged in ${Y}: tap a month to change or remove it</div><div class="mgrid">${cells}</div>${ed}`}
 async function suMonthSet(amt){const me=SU.d.medit;if(!me)return;const u=suUnit(me.k);if(!u)return;const L=unitInc(u,me.ym).filter(e=>!/late fee/i.test(e.vendor||''));
-  S.quiet=true;try{for(const e of L)await delEntry(e.id);if(amt>0)await putEntry({id:uid('rent-'),kind:'income',date:me.ym+'-'+pad(Math.min(28,N(u.due||1))),prop:u.prop,unit:u.id,amount:amt,vendor:u.name+' rent',desc:'Rent, '+ymName(me.ym),note:'Edited in Rent & utilities.',created:Date.now()})}catch(x){err(x)}finally{S.quiet=false}
+  const early=L.find(e=>e.rentYm);S.quiet=true;try{for(const e of L)await delEntry(e.id);if(amt>0)await putEntry({id:uid('rent-'),kind:'income',...(early?{rentYm:me.ym}:{}),date:early?early.date:me.ym+'-'+pad(Math.min(28,N(u.due||1))),prop:u.prop,unit:u.id,amount:amt,vendor:u.name+' rent',desc:'Rent, '+ymName(me.ym),note:'Edited in Rent & utilities.',created:Date.now()})}catch(x){err(x)}finally{S.quiet=false}
   u.skipMonths=(u.skipMonths||[]).filter(x=>x!==me.ym);if(!(amt>0))u.skipMonths.push(me.ym);saveProfile();
   toast(amt>0?ymName(me.ym)+' set to '+money(amt):ymName(me.ym)+' removed');SU.d.medit=null;suRender()}
 function suRentHtml(names){const d=SU.d,Y=NOW_YEAR,cm=new Date().getMonth()+1;let tot=0;
@@ -8250,7 +8253,7 @@ fillSelects();setKind('expense');resetForm();route();renderAll();renderChat();
   db.collection('books/main/inbox').onSnapshot(s=>{S.inbox=s.docs.map(d=>d.data());renderInbox();renderHome()},e=>{});
   db.doc('books/chat').get().then(s=>{if(!s.exists)return;const d=s.data()||{};if(Array.isArray(d.turns)&&!S.turns.length)S.turns=d.turns;if(Array.isArray(d.past))S.past=d.past;agFresh();renderChat()}).catch(()=>{});
 })();
-try{window.__lr={pdfRead,delEntry,sameName,tenantSwap,tnFile:u=>{const o={};['tenant',...TN_KEEP,...TN_CLEAR].forEach(k=>{if(u[k]!=null&&u[k]!=='')o[k]=JSON.parse(JSON.stringify(u[k]))});return o},get editing(){return location.hash==='#tenants'?TNE.id:null},rentSet,get S(){return S},saveProfile,saveProfileNow,putEntry,toast,uid,today,ymNow,ymAdd,props,propById,rentAt,unitStatus,unitInc,lmrFor,billDoc,billEntry,tnCo,tnNames,TN:{NUM:TN_NUM,PETS:TN_PETS,LEASE:TN_LEASE,INS:TN_INS,PARK:TN_PARK,UTIL:TN_UTIL}}}catch(e){console.warn('tenant hub bridge',e)}
+try{window.__lr={pdfRead,delEntry,sameName,tenantSwap,tnFile:u=>{const o={};['tenant',...TN_KEEP,...TN_CLEAR].forEach(k=>{if(u[k]!=null&&u[k]!=='')o[k]=JSON.parse(JSON.stringify(u[k]))});return o},get editing(){return location.hash==='#tenants'?TNE.id:null},rentSet,get S(){return S},saveProfile,saveProfileNow,putEntry,toast,uid,today,ymNow,ymAdd,props,propById,rentAt,unitStatus,unitInc,rentYm,lmrFor,billDoc,billEntry,tnCo,tnNames,TN:{NUM:TN_NUM,PETS:TN_PETS,LEASE:TN_LEASE,INS:TN_INS,PARK:TN_PARK,UTIL:TN_UTIL}}}catch(e){console.warn('tenant hub bridge',e)}
 }
 </script>
 <script src="hub-admin.js" defer></script>

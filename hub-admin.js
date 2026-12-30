@@ -64,7 +64,7 @@ function shownFrom(u, hu) {
   return { d: (day(hu && hu.created_at) || today()).slice(0, 7) + '-01', how: '' };
 }
 /* a payment from before that day stays out, unless you said it was theirs */
-const isTheirPay = (u, F, e) => String(e.date).slice(0, 10) >= F.d || (u.mine || []).includes(e.id);
+const isTheirPay = (u, F, e) => String(e.date).slice(0, 10) >= F.d || (e.rentYm && e.rentYm > String(e.date).slice(0, 7) && e.rentYm >= F.d.slice(0, 7)) || (u.mine || []).includes(e.id);
 const heldPays = (u, F) => { const lo = new Date(Date.parse(F.d + 'T00:00:00Z') - 62 * 864e5).toISOString().slice(0, 10); return LR().S.entries.filter(e => e.kind === 'income' && e.unit === u.id && !/late fee/i.test(e.vendor || '') && !isTheirPay(u, F, e) && String(e.date) >= lo).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3); };
 /* The name on a unit changed, and the old name's home is still open in the app. Nothing is shared until you say who this is. */
 const nameNow = u => [u.tenant, ...((LR().tnCo ? LR().tnCo(u) : []).map(c => c.name))].filter(Boolean).join(', ');
@@ -105,7 +105,7 @@ function unitSnap(u) {
     let rent = part && E.length ? paid : rentAt(m); if (part && E.length) st.k = 'p';
     // a rent that changed in their first 3 months is what they started at. The amount before it was the last tenant's, unless it is exactly what they paid.
     else if (chg && m < chg.from && Math.abs(paid - rent) >= 1) { rent = N(chg.amt); if (paid > 0) st.k = paid >= rent ? 'p' : 'h'; else if (st.k === 'p' || st.k === 'h') st.k = 'm'; }
-    let on = null; if (st.k === 'p') { let c = pre; if (c >= rent) on = true; else for (const e of E) { c += N(e.amount); if (c >= rent) { on = +String(e.date).slice(8, 10) <= (N(u.due) || 1) + 5; break; } } }
+    let on = null; if (st.k === 'p') { let c = pre; if (c >= rent) on = true; else for (const e of E) { c += N(e.amount); if (c >= rent) { const dm = String(e.date).slice(0, 7); on = dm < m || (dm === m && +String(e.date).slice(8, 10) <= (N(u.due) || 1) + 5); break; } } }
     months.push(Object.assign({ ym: m, rent, paid, st: st.k, on }, pre ? { pre } : {}));
   }
   const pays = S.entries.filter(e => e.kind === 'income' && e.unit === u.id && !/late fee/i.test(e.vendor || '') && isTheirPay(u, F, e)).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 24)
@@ -622,6 +622,8 @@ window.__hubCal = () => { if (!HB.loaded || window.__demo) return []; const out 
 window.__hubNA = add => { if (!HB.loaded || window.__demo) return; const L = need(), un = i => (who(i).u || {}).name || '', nm = i => first(who(i).name) || 'Your tenant', go = { go: 'hub', lab: 'Open Tenant hub' };
   const T = i => { const d = i.data || {}, n = nm(i); return i.kind === 'paid' ? `${n} says they paid ${money(d.amount)}` : i.kind === 'repair' ? (d.urgent ? `Urgent repair, ${un(i) || n}` : `Repair request, ${un(i) || n}`) : i.kind === 'message' ? `Message from ${n}` : i.kind === 'renewal' ? `${n} answered about the lease` : i.kind === 'plan' ? `${n} asked for a payment plan` : `${n} updated their details`; };
   const D = i => { const d = i.data || {}; return [i.kind === 'repair' ? '' : un(i), i.kind === 'paid' ? d.method : i.kind === 'repair' ? d.cat : '', ago(i.created_at)].filter(Boolean).join(' · '); };
+  twins().forEach(t => add({ k: 'hub|tw|' + t.claim, pr: 97, sev: 3, amt: 0, ic: 'user', t: `${first(t.w.name)} got ${t.extra.length + 1} receipts for one payment`, d: [t.w.unit, money(t.keep.data.amount)].filter(Boolean).join(' · '), go, noOk: 1 }));
+  offYear().forEach(x => add({ k: 'hub|yr|' + x.e.id, pr: 72, sev: 1, amt: 0, ic: 'user', t: `Rent from ${first(x.w.name)} came in during ${x.i.data.date.slice(0, 4)}`, d: [x.w.unit, money(x.e.amount)].filter(Boolean).join(' · '), go, noOk: 1 }));
   if (L.length <= 3) L.forEach(i => add({ k: 'hub|' + i.id + '|' + i.status, pr: i.data && i.data.urgent ? 98 : 88, sev: i.data && i.data.urgent ? 3 : 2, amt: 0, ic: 'user', t: T(i), d: D(i), go, noOk: 1 }));
   else { const u = L.filter(i => i.kind === 'repair' && i.data && i.data.urgent), r = L.filter(i => !u.includes(i)); u.forEach(i => add({ k: 'hub|' + i.id + '|' + i.status, pr: 98, sev: 3, amt: 0, ic: 'user', t: T(i), d: D(i), go, noOk: 1 })); if (r.length) add({ k: 'hub|n|' + r.map(i => i.id.slice(0, 4)).join(''), pr: 88, sev: 2, amt: 0, ic: 'user', t: r.length > 1 ? `${r.length} things from your tenants` : T(r[0]), d: r.length > 1 ? [...new Set(r.map(nm))].slice(0, 3).join(', ') : D(r[0]), go, noOk: 1 }); }
   for (const i of schedL()) { const v = visitDay(i.data || {}, i.created_at); if (v && v.d < today()) add({ k: 'hub|v|' + i.id + '|' + v.d, pr: 60, sev: 1, amt: 0, ic: 'user', t: `Was the repair finished? ${un(i) || nm(i)}`, d: [i.data.cat, fDay(v.d)].filter(Boolean).join(' · '), go, noOk: 1 }); } };
@@ -650,7 +652,7 @@ async function load(force) {
     await sign();
   } catch (e) { HB.err = /hub_|relation|schema cache|does not exist|PGRST20/i.test((e && (e.message || e.code)) || '') ? 'setup' : 'net'; console.warn('hub load', e); }
   HB.busy = false;
-  window.__hubN = need().length + byes().length + changes().length + swaps().length;
+  window.__hubN = need().length + byes().length + changes().length + swaps().length + twins().length + offYear().length;
   if (window.__calPaint) window.__calPaint();
 }
 async function sign() {
@@ -697,12 +699,12 @@ async function sync() {
   try {
     for (const hp of HB.props) { const p = propById(hp.prop_key); if (p) await ensureProp(p); }
     for (const hu of HB.units.filter(x => !x.archived_at)) { const u = unitOf(hu); if (u) await ensureUnit(u); }
-    trackTold(); window.__hubN = need().length + byes().length + changes().length + swaps().length;
+    trackTold(); window.__hubN = need().length + byes().length + changes().length + swaps().length + twins().length + offYear().length;
   } catch (e) { console.warn('hub sync', e); }
   syncing = false;
   if (!HW.busy) { HW.busy = true; let got = false; try { for (const hp of HB.props) { const p = propById(hp.prop_key); if (p && await loadWx(p)) got = true; } } catch (e) {} HW.busy = false; if (got) { await sync(); if (location.hash === '#hub' && !HB.bill && !typed() && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) render(); } }
 }
-async function addItem(unit_id, kind, data) { const row = await q(sb().from('hub_items').insert({ unit_id, kind, data }).select().single()); HB.items.unshift(row); return row; }
+async function addItem(unit_id, kind, data) { const row = await q(sb().from('hub_items').insert({ unit_id, kind, data }).select().single()); HB.items = [row, ...HB.items.filter(x => x.id !== row.id)]; return row; }
 /* email the tenants that a notice is waiting. The server checks everything; if it isn't set up yet, the notice is still in the app. */
 async function mailNote(rows) {
   rows = rows.filter(Boolean); if (!rows.length || window.__demo) return null;
@@ -716,7 +718,7 @@ async function mailNote(rows) {
 const mailSaid = (o, nm, many) => !o ? '' : o.sent ? (many ? 'They get an email too' : nm + ' gets an email too') : o.failed ? 'It’s in the app, but the email didn’t go through' : o.off ? (many ? 'It’s in the app. They have emails turned off' : 'It’s in the app. ' + nm + ' has emails turned off') : '';
 /* a message or a receipt: send the email in the background and only speak up when it went */
 const tell = (row, nm, ms) => { mailNote([row]).then(o => { if (o && o.sent) setTimeout(() => toast((nm || 'Your tenant') + ' gets an email too'), ms || 1400); }); return row; };
-async function setItem(it, patch) { const row = await q(sb().from('hub_items').update(patch).eq('id', it.id).select().single()); Object.assign(it, row); return row; }
+async function setItem(it, patch) { const row = await q(sb().from('hub_items').update(patch).eq('id', it.id).select().single()); Object.assign(it, row); const c = HB.items.find(x => x.id === row.id); if (c && c !== it) Object.assign(c, row); return row; }
 async function upload(blob, scope, id) {
   const path = `${scope}/${id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.jpg`;
   const { error } = await sb().storage.from('hub').upload(path, blob, { contentType: blob.type || 'image/jpeg' }); if (error) throw error; return path;
@@ -820,7 +822,7 @@ function render() {
   if (!HB.loaded && !HB.err) { el.innerHTML = '<p class="small mut">Loading your tenant hub…</p>'; load(true).then(() => { render(); sync().then(() => { if (location.hash === '#hub' && !typed()) render(); }); }); return; }
   if (HB.err === 'setup') { el.innerHTML = `<div class="card"><h3>One step left</h3><p class="small">Run the <b>hub SQL</b> once in Supabase (SQL Editor > New query > paste > Run). Then come back here.</p><div class="actions"><button class="btn sm pri" type="button" data-hb="reload">I ran it</button></div></div>`; return; }
   if (HB.err === 'net') { el.innerHTML = `<div class="card"><p class="small" style="margin:0">Couldn’t reach the tenant hub. Check your connection.</p><div class="actions"><button class="btn sm" type="button" data-hb="reload">Try again</button></div></div>`; return; }
-  const n = need().length + byes().length + changes().length + swaps().length;
+  const n = need().length + byes().length + changes().length + swaps().length + twins().length + offYear().length;
   if (!HB.tab) HB.tab = n ? 'inbox' : 'homes';
   const T = [['inbox', 'Inbox', n], ['homes', 'Homes', 0], ['board', 'Bulletin', 0], ['set', 'Settings', 0]];
   el.innerHTML = (HB.units.length ? '' : heroCard()) + `<div class="hb-tabs" role="group" aria-label="Tenant hub sections">${T.map(([k, l, c]) => `<button type="button" data-hbtab="${k}" aria-pressed="${HB.tab === k}">${l}${c ? `<b>${c}</b>` : ''}</button>`).join('')}</div><div id="hbPane">${({ inbox: paneInbox, homes: paneHomes, board: paneBoard, set: paneSet }[HB.tab] || paneHomes)()}</div>`;
@@ -937,7 +939,7 @@ function ratePanel() {
     ${(R.notes || []).length ? `<div class="small" style="margin-top:14px"><b>Anonymous notes</b></div>${R.notes.map(n => q(n)).join('')}` : ''}${(R.named || []).length ? `<div class="small" style="margin-top:14px"><b>With their name</b></div>${R.named.map(x => `<div class="hb-nr"><b data-nt>${esc(x.name || LrX('A former tenant'))}</b><span class="small mut">${x.unit ? `<span data-nt>${esc(x.unit)}</span> · ` : ''}${x.home} and ${x.care} stars</span>${x.note ? q(x.note) : ''}</div>`).join('')}` : ''}
     <p class="small mut" style="margin:14px 0 0"><span>${how}</span> <span>Only you see ratings. Please don’t treat anyone differently because of one. In many places that’s against the law.</span></p>` : ''}</div>`;
 }
-function paneInbox() { const g = swaps().map(swapCard).join('') + changes().map(chgCard).join('') + byes().map(byeCard).join(''), h = inboxHtml(); return g && !need().length ? g + h.replace('<div class="hb-empty"><b>All caught up</b></div>', '').replace(/^<div class="hb-empty"><b>Nothing yet<\/b>[\s\S]*$/, '') : g + h; }
+function paneInbox() { const g = twins().map(twinCard).join('') + offYear().map(yearCard).join('') + swaps().map(swapCard).join('') + changes().map(chgCard).join('') + byes().map(byeCard).join(''), h = inboxHtml(); return g && !need().length ? g + h.replace('<div class="hb-empty"><b>All caught up</b></div>', '').replace(/^<div class="hb-empty"><b>Nothing yet<\/b>[\s\S]*$/, '') : g + h; }
 function inboxHtml() {
   const L = need(), SC = schedL(), done = HB.items.filter(i => !i.by_owner && TENANT_KINDS.includes(i.kind) && !L.includes(i) && !SC.includes(i)).slice(0, 12);
   if (!L.length && !done.length && !SC.length) return `<div class="hb-empty"><b>Nothing yet</b><p class="small">When tenants tell you they paid, ask for a repair or send a message, it shows up here.</p></div>`;
@@ -960,8 +962,10 @@ function itemCard(i) {
     const m = d.month || ymNow();
     return `<div class="hb-it k-paid">${head('pay', `Says they paid ${money(d.amount)}`)}
       <div class="hb-q"${S.box}>For ${mon(m)} ${String(m).slice(0, 4)} rent · ${esc(d.method || 'Other')} · paid ${d.date ? fDay(d.date) : 'recently'}${d.note ? `\n“${S.w('note')}”${S.btn}` : ''}</div>${photos(d.photo ? [d.photo] : [])}
-      <p class="small mut" style="margin:10px 0 0">Check your ${esc(d.method || 'account')}. Confirming adds it to your rent tracker and sends ${esc(first(w.name))} a receipt.</p>
-      <div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" data-hb="confirm" data-id="${i.id}">Confirm and send receipt</button><button class="btn sm" type="button" data-hb="notyet" data-id="${i.id}">I don’t see it yet</button></div></div>`;
+      ${GO.has(i.id) ? `<p class="small mut" style="margin:10px 0 0">This can take a moment on a weak signal.</p><div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" disabled>Saving…</button></div></div>`
+      : HB.twice && HB.twice[i.id] ? `<p class="small" style="margin:10px 0 0"><b>${mon(m)} is already marked paid.</b> Your books have ${money(HB.twice[i.id])} for it. Is this the same payment?</p><div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" data-hb="confirm" data-same="1" data-id="${i.id}">Same payment, send the receipt</button><button class="btn sm" type="button" data-hb="confirm" data-same="0" data-id="${i.id}">No, add this one too</button></div></div>`
+      : `<p class="small mut" style="margin:10px 0 0">Check your ${esc(d.method || 'account')}. Confirming adds it to your rent tracker and sends ${esc(first(w.name))} a receipt.</p>
+      <div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" data-hb="confirm" data-id="${i.id}">Confirm and send receipt</button><button class="btn sm" type="button" data-hb="notyet" data-id="${i.id}">I don’t see it yet</button></div></div>`}`;
   }
   if (i.kind === 'repair') {
     const st = i.status;
@@ -1498,31 +1502,97 @@ const busy = (b, on) => { if (!b) return; b.disabled = on; if (on) { b.dataset.t
 const BADP = 'Larenta couldn’t open that photo. It may be damaged. Pick it again, or take a new one.';
 const err = e => { console.warn(e); toast(e && e.badPhoto ? BADP : /demo/.test(e && e.message) ? 'Not in the demo' : 'Couldn’t save. Check your connection and try again.'); };
 const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
-async function confirmPaid(it, btn) {
-  const L = LR(), d = it.data || {}, w = who(it), u = w.u; if (!u) { toast('That unit isn’t in your books anymore.'); return; }
-  busy(btn, true);
+/* One payment, one ledger entry, one receipt, no matter how often Confirm is tapped or how weak the signal is.
+   The entry is named after the tenant's payment, so saving it again replaces it, and the server is asked for a receipt before one is made. */
+const GO = new Set(), wait = ms => new Promise(r => setTimeout(r, ms));
+const rentIn = (u, m, not) => (LR().unitInc ? LR().unitInc(u, m) : []).filter(x => !/late fee/i.test(x.vendor || '') && x.id !== not), addUp = L => Math.round(L.reduce((a, x) => a + N(x.amount), 0) * 100) / 100;
+const receiptsFor = it => q(sb().from('hub_items').select('*').eq('unit_id', it.unit_id).eq('kind', 'receipt').eq('data->>claim', it.id).order('created_at', { ascending: true }));
+async function confirmPaid(it, btn, same) {
+  const L = LR(), w = who(it), u = w.u; if (GO.has(it.id)) return; if (!u) { toast('That unit isn’t in your books anymore.'); return; }
+  let d = it.data || {}; const ym = ymNow(), m = d.month || ym, due = N(u.due) || 1, amt = Math.round(N(d.amount) * 100) / 100, rent = L.rentAt ? L.rentAt(u, m) : N(u.rent), eid = 'rent-hub-' + it.id;
+  const had = rentIn(u, m, eid); HB.twice = HB.twice || {};
+  if (same == null && rent > 0 && addUp(had) > rent - .5 && !HB.items.some(i => i.kind === 'receipt' && i.data && i.data.claim === it.id)) { HB.twice[it.id] = addUp(had); render(); return; }
+  GO.add(it.id); delete HB.twice[it.id]; render();
   try {
-    const ym = ymNow(), m = d.month || ym, due = N(u.due) || 1, amt = Math.round(N(d.amount) * 100) / 100;
-    const date = m === ym ? (d.date && d.date.slice(0, 7) === ym ? d.date : today()) : m + '-' + pad(Math.min(28, due));
-    const e = { id: (L.uid ? L.uid('rent-') : 'rent-' + Date.now().toString(36)), kind: 'income', date, prop: u.prop, unit: u.id, amount: amt, vendor: (u.name || 'Unit') + ' rent', desc: 'Rent, ' + mon(m) + ' ' + m.slice(0, 4), note: [u.tenant ? 'Tenant: ' + u.tenant : '', d.date ? 'Paid ' + d.date : '', d.method ? 'By ' + d.method : '', 'Confirmed in tenant hub'].filter(Boolean).join(' · '), created: Date.now(), src: 'hub' };
-    await L.putEntry(e);
-    const rent = L.rentAt ? L.rentAt(u, m) : N(u.rent), paidM = (L.unitInc ? L.unitInc(u, m) : []).filter(x => !/late fee/i.test(x.vendor || '')).reduce((a, x) => a + N(x.amount), 0) + (L.S.entries.some(x => x.id === e.id) ? 0 : amt);
-    const p = propById(u.prop) || {}, [street, city] = splitAddr(p.address);
-    const rc = await addItem(it.unit_id, 'receipt', { no: 'R-' + m.replace('-', '').slice(2) + '-' + String(Math.floor(1000 + Math.random() * 9000)), amount: amt, method: d.method || '', date: d.date || today(), month: m, tenant: w.name, unit: u.name || '', street, city, landlord: llName(), rent, balance: Math.max(0, Math.round((rent - paidM) * 100) / 100), claim: it.id, entry: e.id }); tell(rc, first(w.name), 2600);
-    await setItem(it, { status: 'confirmed', data: Object.assign({}, d, { entry: e.id, receipt: rc.id }) });
-    await ensureUnit(u); setTimeout(() => ensureUnit(u).catch(() => {}), 3000);
+    const [now, got] = await Promise.all([q(sb().from('hub_items').select('*').eq('id', it.id).single()), receiptsFor(it)]); Object.assign(it, now); d = it.data || {};
+    let rc = got[0], e = (rc && L.S.entries.find(x => x.id === rc.data.entry)) || (same ? had.find(x => Math.abs(N(x.amount) - amt) < .5) || had[had.length - 1] : null);
+    if (!e) {
+      const paid = /^\d{4}-\d\d-\d\d$/.test(d.date || '') && d.date <= today() ? d.date : today(), other = paid.slice(0, 4) !== m.slice(0, 4);
+      const date = other ? paid : m === ym ? (paid.slice(0, 7) === ym ? paid : today()) : m + '-' + pad(Math.min(28, due));
+      e = { id: eid, kind: 'income', date, prop: u.prop, unit: u.id, amount: amt, vendor: (u.name || 'Unit') + ' rent', desc: 'Rent, ' + mon(m) + ' ' + m.slice(0, 4), note: [u.tenant ? 'Tenant: ' + u.tenant : '', d.date ? 'Paid ' + d.date : '', d.method ? 'By ' + d.method : '', 'Confirmed in tenant hub'].filter(Boolean).join(' · '), created: Date.now(), src: 'hub' };
+      if (other) e.rentYm = m;   // taxes go by the day it came in; the rent tracker goes by the month it's for
+      await L.putEntry(e);
+    }
+    if (!rc) {
+      const paidM = addUp(rentIn(u, m, e.id)) + N(e.amount), p = propById(u.prop) || {}, [street, city] = splitAddr(p.address);
+      const data = { no: 'R-' + m.replace('-', '').slice(2) + '-' + String(Math.floor(1000 + Math.random() * 9000)), amount: amt, method: d.method || '', date: d.date || today(), month: m, tenant: w.name, unit: u.name || '', street, city, landlord: llName(), rent, balance: Math.max(0, Math.round((rent - paidM) * 100) / 100), claim: it.id, entry: e.id };
+      try { rc = await addItem(it.unit_id, 'receipt', data); }
+      catch (x) { await wait(1200); rc = (await receiptsFor(it))[0]; if (!rc) throw x; HB.items = [rc, ...HB.items.filter(i => i.id !== rc.id)]; }   // it was saved, only the answer got lost
+      tell(rc, first(w.name), 2600);
+    }
+    if (it.status !== 'confirmed' || d.receipt !== rc.id) { const P = { status: 'confirmed', data: Object.assign({}, d, { entry: e.id, receipt: rc.id }) }; try { await setItem(it, P); } catch (x) { await wait(1200); await setItem(it, P); } }
+    try { await ensureUnit(u); } catch (x) {} setTimeout(() => ensureUnit(u).catch(() => {}), 3000);
     toast(`Confirmed. ${first(w.name)} has the receipt.`);
-  } catch (x) { err(x); }
-  busy(btn, false); render();
+  } catch (x) { console.warn(x); toast(/demo/.test(x && x.message) ? 'Not in the demo' : 'That didn’t finish saving. Tap Confirm again. It won’t count twice.'); }
+  GO.delete(it.id); render();
 }
+/* two receipts for the same payment: keep one, and take the extra out of the books too */
+function twins() {
+  if (!HB.loaded || !LR() || !LR().S || !LR().S.profile) return [];
+  const G = {}, ok = new Set(cfg().twinOk || []); HB.items.forEach(i => { const c = i.kind === 'receipt' && i.data && i.data.claim; if (c && !ok.has(c)) (G[c] = G[c] || []).push(i); });
+  return Object.entries(G).filter(([, L]) => L.length > 1).map(([claim, L]) => { L.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))); const c = HB.items.find(i => i.id === claim), keep = L.find(i => c && c.data && c.data.receipt === i.id) || L[0]; return { claim, c, keep, extra: L.filter(i => i !== keep), w: who(keep) }; });
+}
+function twinCard(t) {
+  const d = t.keep.data, n = first(t.w.name), m = d.month || ymNow(), u = t.w.u, sum = u ? addUp(rentIn(u, m)) : 0, one = N(d.amount), busyNow = GO.has(t.claim);
+  return `<div class="hb-it k-paid" data-twin="${esc(t.claim)}"><b>${esc(n)} got ${t.extra.length + 1} receipts for one payment</b>
+    <div class="hb-q">${mon(m)} ${String(m).slice(0, 4)} rent · ${money(one)} · ${t.w.u ? esc(t.w.u.name) : ''}</div>
+    ${sum > one + .5 ? `<p class="small" style="margin:10px 0 0">Your books count it as ${money(sum)}.</p>` : ''}<p class="small mut" style="margin:6px 0 0">Removing the extra leaves one receipt for them and one payment in your books.</p>
+    <div class="actions" style="margin-top:10px">${busyNow ? '<button class="btn sm pri" type="button" disabled>Saving…</button>' : `<button class="btn sm pri" type="button" data-hb="twinFix" data-c="${esc(t.claim)}">Remove the extra receipt</button><button class="btn sm" type="button" data-hb="twinKeep" data-c="${esc(t.claim)}">They paid twice, keep both</button>`}</div></div>`;
+}
+async function twinFix(claim) {
+  const t = twins().find(x => x.claim === claim); if (!t || GO.has(claim)) return; GO.add(claim); render();
+  try {
+    const S = LR().S, inBooks = id => id && S.entries.some(x => x.id === id); let keepE = t.keep.data.entry;
+    for (const x of t.extra) {
+      const id = x.data.entry; if (!inBooks(keepE) && inBooks(id)) keepE = id; else if (id !== keepE && inBooks(id)) await LR().delEntry(id);
+      await q(sb().from('hub_items').delete().eq('id', x.id)); if ((await q(sb().from('hub_items').select('id').eq('id', x.id))).length) throw new Error('still there');
+      HB.items = HB.items.filter(y => y.id !== x.id);
+    }
+    if (keepE !== t.keep.data.entry) await setItem(t.keep, { data: { ...t.keep.data, entry: keepE } });
+    if (t.c && (t.c.data.receipt !== t.keep.id || t.c.data.entry !== keepE)) await setItem(t.c, { data: { ...t.c.data, entry: keepE, receipt: t.keep.id } });
+    if (t.w.u) { try { await ensureUnit(t.w.u); } catch (x) {} setTimeout(() => ensureUnit(t.w.u).catch(() => {}), 2500); }
+    toast(`Fixed. ${first(t.w.name)} has one receipt.`);
+  } catch (x) { console.warn(x); toast('That didn’t finish. Check your connection and tap it again.'); }
+  GO.delete(claim); render();
+}
+/* rent that came in during one year for a month in another: taxes go by the day it came in */
+const offYear = () => { if (!HB.loaded || !LR() || !LR().S || !LR().S.profile) return []; const T = new Set(twins().map(t => t.claim)), ok = new Set(cfg().yearOk || []), seen = new Set(); return HB.items.filter(i => i.kind === 'receipt' && i.data && i.data.entry && !T.has(i.data.claim) && /^\d{4}-\d\d-\d\d$/.test(i.data.date || '') && i.data.date <= today()).map(i => ({ i, e: LR().S.entries.find(x => x.id === i.data.entry), w: who(i) })).filter(x => x.e && x.w.u && !x.e.rentYm && x.e.src === 'hub' && !ok.has(x.e.id) && x.i.data.date.slice(0, 4) !== String(x.e.date).slice(0, 4) && !seen.has(x.e.id) && seen.add(x.e.id)); };
+function yearCard(x) {
+  const d = x.i.data, y = d.date.slice(0, 4), was = String(x.e.date).slice(0, 4), m = d.month || String(x.e.date).slice(0, 7), run = GO.has(x.e.id);
+  return `<div class="hb-it k-paid" data-yr="${esc(x.e.id)}"><b>This rent came in during ${y}</b>
+    <div class="hb-q">${esc(first(x.w.name))} · ${money(x.e.amount)} for ${mon(m)} ${m.slice(0, 4)} · paid ${fDay(d.date)}, ${y}</div>
+    <p class="small" style="margin:10px 0 0">Your books have it in ${was}. The IRS counts rent in the year you receive it, even when it’s for a month in another year.</p><p class="small mut" style="margin:6px 0 0">${mon(m)} stays marked paid either way.</p>
+    <div class="actions" style="margin-top:10px">${run ? '<button class="btn sm pri" type="button" disabled>Saving…</button>' : `<button class="btn sm pri" type="button" data-hb="yrMove" data-c="${esc(x.e.id)}">Move it to ${y}</button><button class="btn sm" type="button" data-hb="yrKeep" data-c="${esc(x.e.id)}">Leave it in ${was}</button>`}</div></div>`;
+}
+async function yearMove(id) {
+  const x = offYear().find(z => z.e.id === id); if (!x || GO.has(id)) return; GO.add(id); render();
+  try { const d = x.i.data; await LR().putEntry({ ...x.e, date: d.date, rentYm: d.month || String(x.e.date).slice(0, 7) }); try { await ensureUnit(x.w.u); } catch (z) {} toast(`Moved. It counts for ${d.date.slice(0, 4)} now.`); } catch (z) { err(z); }
+  GO.delete(id); render();
+}
+const RUN = new Set();
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-hbtab],[data-hb]'); if (!t || !$('#v-hub') || !$('#v-hub').contains(t)) return;
   if (t.dataset.hbtab) { HB.tab = t.dataset.hbtab; render(); return; }
   const a = t.dataset.hb, id = t.dataset.id, it = id && HB.items.find(x => x.id === id);
   if (t.tagName === 'INPUT' || t.tagName === 'SELECT') return;
+  const run = [a, id, t.dataset.u, t.dataset.p, t.dataset.c, t.dataset.v].join('|'); if (RUN.has(run)) return; RUN.add(run);
   try {
     if (a === 'reload') { HB.err = ''; HB.loaded = false; render(); return; }
-    if (a === 'confirm' && it) return confirmPaid(it, t);
+    if (a === 'confirm' && it) return await confirmPaid(it, t, t.dataset.same == null ? null : t.dataset.same === '1');
+    if (a === 'twinFix') return await twinFix(t.dataset.c);
+    if (a === 'twinKeep') { cfg().twinOk = [...new Set([...(cfg().twinOk || []), t.dataset.c])]; LR().saveProfile(); toast('Kept both'); render(); return; }
+    if (a === 'yrMove') return await yearMove(t.dataset.c);
+    if (a === 'yrKeep') { cfg().yearOk = [...new Set([...(cfg().yearOk || []), t.dataset.c])]; LR().saveProfile(); toast('OK. Nothing changed.'); render(); return; }
     if (a === 'notyet' && it) { const w = who(it); const msg = prompt('Message to ' + first(w.name) + ':', `Hi ${first(w.name)}, I don’t see the ${money(it.data.amount)} payment yet. Can you check that it went through?`); if (msg == null) return; busy(t, true); await setItem(it, { status: 'declined' }); if (msg.trim()) tell(await addItem(it.unit_id, 'message', { text: msg.trim() }), first(w.name)); toast('Sent'); render(); return; }
     if (a === 'rpst' && it) { $$(`[data-hb="rpst"][data-id="${id}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === t))); return; }
     if (a === 'rpopen' && it) { HB.open[id] = true; render(); return; }
@@ -1563,7 +1633,7 @@ document.addEventListener('click', async e => {
     if (a === 'billCancel') { HB.bill = null; PT.bind(null); render(); return; }
     if (a === 'billType') { billBlank(HB.bill); render(); const f = $('#hbB-a'); if (f) f.focus({ preventScroll: true }); return; }
     if (a === 'billMode') { const B = HB.bill; B.mode = t.dataset.v; if (B.mode === 'unit' && !B.st.parts.length) B.st.parts = PT.blank(B.pid); B.st.unit = B.d.usageUnit || ''; render(); return; }
-    if (a === 'billShare') return billShare(t);
+    if (a === 'billShare') return await billShare(t);
     if (a === 'endhome') { const u = units().find(x => x.id === t.dataset.u), hu = u && hubUnit(u); if (!hu || !confirm(`Close ${first(u.tenant) || 'this tenant'}’s access to ${u.name}? They can still see their receipts for 90 days. Your next tenant gets a fresh start.`)) return; busy(t, true); await closeHome(hu, 'ended'); HB.open['u' + u.id] = false; toast('Closed. When the new tenant is in Tenant files, tap Invite.'); render(); return; }
     if (a === 'llPhotoDel') { const h = cfg(); h.photos = {}; LR().saveProfile(); await sync(); toast('Photo removed'); render(); return; }
     if (a === 'unit') { HB.open['u' + t.dataset.u] = !HB.open['u' + t.dataset.u]; render(); return; }
@@ -1626,7 +1696,7 @@ document.addEventListener('click', async e => {
       h.pay = { venmo: val('hbs-v').replace(/^@/, ''), cashapp: val('hbs-c') ? '$' + val('hbs-c').replace(/^\$/, '') : '', zelle: val('hbs-z'), paypal: val('hbs-pp').replace(/^.*paypal\.me\//i, ''), note: val('hbs-note') };
       LR().saveProfile(); busy(t, true); await sync(); busy(t, false); toast('Saved. Tenants see it next time they open the app.'); render(); return;
     }
-  } catch (x) { busy(t, false); err(x); }
+  } catch (x) { busy(t, false); err(x); } finally { RUN.delete(run); }
 });
 document.addEventListener('change', async e => {
   const t = e.target; if (!$('#v-hub') || !$('#v-hub').contains(t)) return;
@@ -1655,7 +1725,7 @@ document.addEventListener('change', async e => {
 /* ---------------- keep tenants up to date ---------------- */
 window.__hubRent = async id => { location.hash = 'hub'; if (!HB.loaded) await load(true); rcOpen(id); setTimeout(() => { const el = document.getElementById('rcBox'); if (el) el.scrollIntoView({ block: 'start' }); }, 500); };
 /* right after saving a tenant file: offer to tell them, without leaving the page */
-window.__hubAsk = id => { const old = document.getElementById('hbAsk'); if (old) old.remove(); if (!HB.loaded || window.__demo) return; const w = swaps().find(x => x.u.id === id), c = w || changes().find(x => x.id === id); if (!c) return; window.__hubN = need().length + byes().length + changes().length + swaps().length;
+window.__hubAsk = id => { const old = document.getElementById('hbAsk'); if (old) old.remove(); if (!HB.loaded || window.__demo) return; const w = swaps().find(x => x.u.id === id), c = w || changes().find(x => x.id === id); if (!c) return; window.__hubN = need().length + byes().length + changes().length + swaps().length + twins().length + offYear().length;
   const d = document.createElement('div'); d.id = 'hbAsk'; d.setAttribute('role', 'status'); d.innerHTML = `<span>${w ? `Is ${esc(first(w.now))} a new tenant?` : `Tell ${esc(first(c.u.tenant) || 'your tenant')} what changed?`}</span><button class="btn sm pri" type="button" data-y>Review</button><button class="btn sm" type="button" data-n>Later</button>`; document.body.appendChild(d); const t = setTimeout(() => d.remove(), 15000); window.addEventListener('hashchange', () => d.remove(), { once: true });
   d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; clearTimeout(t); d.remove(); if (b.hasAttribute('data-y')) { HB.tab = 'inbox'; location.hash = 'hub'; setTimeout(() => { render(); scrollTo(0, 0); }, 60); } }); };
 /* tenants a by-unit bill can reach, joined or not, once this landlord uses the tenant app */
