@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-X8oBvKGzOx+otEf/w64eOa2xUIQPH36R+hDexuP8m5M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eUGs2TkZnZjfFZrO3EilGbb91DgosAxKvLX9ZMGWo28='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -139,6 +139,8 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
 
 /* tiles */
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.ln-m .ln-i{animation:none}.ln-m.busy .ln-i svg circle+path{transform-origin:12px 13.8px;animation:lnsp 2.6s linear infinite}@keyframes lnsp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.ln-m.busy .ln-i svg circle+path{animation:none}}
+.ln-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.ln-r:first-of-type{border-top:0}.ln-r .t2{margin:0}
 .tile{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:650;position:relative;padding:4px 0;background:none;border:0;color:var(--ink)}
 .tile .ti{width:52px;height:52px;border-radius:16px;background:linear-gradient(160deg,#16233A,#111C2E);border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);transition:transform .15s,border-color .2s}
 .tile:active .ti{transform:scale(.94)}
@@ -565,6 +567,7 @@ const IP = {
   out: '<path d="M7 17 17 7M8 7h9v9"/>',
   wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  washer: '<rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 5.8h.01M11 5.8h2"/><circle cx="12" cy="13.8" r="4.8"/><path d="M8 14.6c1.3-1.2 2.7 1 4 0s2.7-1 4 0"/>',
   drop: '<path d="M12 2.7S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.7 12 2.7z"/>',
   mailbox: '<path d="M4 10a4 4 0 0 1 8 0v10H4z"/><path d="M8 6h8a4 4 0 0 1 4 4v10h-8M16 14v-3h2"/>',
   mega: '<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>',
@@ -679,7 +682,7 @@ const live = {
     H.prop = pr.data || null; const mv = (H.unit.snap || {}).moved; H.items = (it.data || []).filter(i => !(i.kind === 'bill' && mv && i.data && i.data.meter && i.data.end && i.data.end <= mv));   // a bill that ended before they moved in was the last tenant's
      H.board = bd.data || []; H.counts = ct.data || []; H.mine = rx.data || [];
     try { const { data, error } = await H.sb.from('hub_rated').select('on_day').order('on_day', { ascending: false }).limit(1); H.rate = error ? null : { last: data && data[0] ? data[0].on_day : '' }; } catch (e) { H.rate = null; }
-    await mailLoad();
+    await mailLoad(); await lnLoad(true);
     H.faces = {}; try { const { data } = await H.sb.rpc('hub_faces', { p: H.unit.prop_id }); (data || []).forEach(f => { H.faces[f.user_id] = f.photo; }); } catch (e) {}
   },
   removeFile(p) { if (p && !/^(demo|local):/.test(p)) H.sb.storage.from('hub').remove([p]).catch(() => {}); },
@@ -699,6 +702,8 @@ const live = {
     H.mine = H.mine.filter(r => !(r.board_id === board_id && r.kind === kind)); if (on) H.mine.push({ board_id, kind, choice });
     const { data } = await H.sb.rpc('hub_board_counts', { p: H.prop.id }); H.counts = data || H.counts;
   },
+  async laundry() { if (!H.prop) return null; const { data, error } = await H.sb.rpc('hub_laundry_get', { p: H.prop.id }); if (error) throw error; return data; },
+  async laundryAct(m, a, mi) { const { data, error } = await H.sb.rpc('hub_laundry_act', { m, a, mi: mi || null }); if (error) throw error; return data; },
   async rate(d) { const { error } = await H.sb.rpc('hub_rate', { p_unit: H.unit.id, p_home: d.home, p_care: d.care, p_good: d.good, p_better: d.better, p_note: d.note, p_anon: d.anon }); if (error) throw error; },
   async seenMany(ids) { if (!ids.length) return; await H.sb.from('hub_reacts').upsert(ids.map(board_id => ({ board_id, user_id: H.user.id, kind: 'seen', choice: 0 })), { onConflict: 'board_id,user_id,kind', ignoreDuplicates: true }); },
   async upload(blob, scope) {
@@ -803,7 +808,15 @@ function demoSeed() {
   H.mine = [];
 }
 const demo = {
-  async load() { demoSeed(); H.rate = { last: '' }; },
+  async load() { demoSeed(); lnSeed(); H.rate = { last: '' }; },
+  async laundry() { return H.laun; },
+  async laundryAct(id, a, mi) {
+    const L = JSON.parse(JSON.stringify(H.laun)), m = L.machines.find(x => x.id === id), T = Date.now(), iso = x => new Date(x).toISOString(); L.now = iso(T);
+    if (a === 'start') Object.assign(m, { state: 'busy', mine: true, taken: true, started_at: iso(T), until: iso(T + (mi || m.mins) * 6e4) });
+    if (a === 'mine') Object.assign(m, { mine: true, taken: true }); if (a === 'empty') Object.assign(m, { state: 'free', mine: false, taken: false, started_at: null, ended_at: null });
+    if (a === 'watch') L.watching = [...new Set([...L.watching, m.kind])]; if (a === 'unwatch') L.watching = L.watching.filter(k => k !== m.kind); L.notes = [];
+    if (a === 'empty' && L.watching.includes(m.kind)) { L.watching = L.watching.filter(k => k !== m.kind); L.notes = [{ what: 'free', name: m.name }]; } return L;
+  },
   async addItem(kind, data) { const row = { id: 'x' + rid(), unit_id: 'demo-unit', kind, data, status: 'open', by_owner: false, created_at: new Date().toISOString() }; H.items.unshift(row); demoReply(row); return row; },
   async addBoard(kind, data) { const row = { id: 'x' + rid(), prop_id: 'demo-prop', kind, data, by_owner: false, author: 'demo-me', author_name: first(myName()) + ' · ' + U().unit, created_at: new Date().toISOString() }; H.board.unshift(row); return row; },
   async delBoard(id) { H.board = H.board.filter(b => b.id !== id); },
@@ -851,10 +864,11 @@ const blocked = async () => { throw new Error('view'); };
 const viewing = {
   async load() {
     const v = JSON.parse(JSON.stringify(VIEW.data()));
-    Object.assign(H, { user: v.user, unit: v.unit, units: [v.unit], prop: v.prop, items: v.items, board: v.board, counts: v.counts, mine: [], mates: v.mates, faces: v.faces, none: false, closed: false }); Object.assign(H.urls, v.urls);
+    Object.assign(H, { user: v.user, unit: v.unit, units: [v.unit], prop: v.prop, items: v.items, board: v.board, counts: v.counts, mine: [], mates: v.mates, laun: v.laundry || null, faces: v.faces, none: false, closed: false }); Object.assign(H.urls, v.urls);
     if (v.seen) MEMO['seen-msg-' + v.unit.id] = v.seen;
   },
   async sign(paths) { const need = paths.filter(p => p && !H.urls[p]); if (need.length) Object.assign(H.urls, await VIEW.sign(need)); },
+  async laundry() { return H.laun; }, laundryAct: blocked,
   addItem: blocked, addBoard: blocked, delBoard: blocked, react: blocked, upload: blocked, setPhoto: blocked, rename: blocked, leave: blocked, join: blocked, ai: blocked, preview: blocked,
   async seen() {}, async seenMany() {}, removeFile() {}, listen() {}, rate: blocked,
 };
@@ -1520,7 +1534,7 @@ function vHome() {
     <a class="tile" href="#repairs"><span class="ti">${I('wrench', 22)}</span>Repairs${rp.length ? `<span class="bd">${rp.length}</span>` : ''}</a>
     <a class="tile" href="#messages"><span class="ti">${I('chat', 22)}</span>Messages${un ? `<span class="bd">${un}</span>` : ''}</a>
     <a class="tile" href="#utilities"><span class="ti">${I('drop', 22)}</span>Utilities${bi.high ? '<span class="bd a" aria-label="Bill running high">!</span>' : ''}</a>
-    <a class="tile" href="#mail"><span class="ti">${I('mail', 22)}</span>Mail${ml ? `<span class="bd" aria-label="${ml} new">${ml}</span>` : ''}</a></div>` + weekCard();
+    <a class="tile" href="#mail"><span class="ti">${I('mail', 22)}</span>Mail${ml ? `<span class="bd" aria-label="${ml} new">${ml}</span>` : ''}</a></div>` + lnCard() + weekCard();
   const posts = b.posts.filter(p => p.by_owner);
   const show = boardOn() || posts.length || b.reminders.length || b.alerts.length;
   if (show) {
@@ -1670,6 +1684,52 @@ function pollCard(p) {
   return `<div class="card poll" style="margin-top:10px"${S.box}><div class="row"><span class="ico g">${I('poll')}</span><div class="grow"><div class="t1">${S.w('q')}</div><div class="t2">${tot} ${tot === 1 ? 'vote' : 'votes'}${p.data.closes ? ' · closes ' + fShort(p.data.closes) : ''}${my ? ' · tap to change' : ''}</div></div></div>
     ${opts.map((o, i) => { const c = cnt(p.id, 'vote', i), pc = tot ? Math.round(c / tot * 100) : 0; return `<button class="opt${my && my.choice === i ? ' mine' : ''}" data-act="vote" data-id="${esc(p.id)}" data-i="${i}">${my ? `<i style="width:${pc}%"></i>` : ''}<span>${S.w('opts', i)}${my && my.choice === i ? ' ' + I('check', 14, 3) : ''}</span>${my ? `<b>${pc}%</b>` : ''}</button>`; }).join('')}${S.btn}</div>`;
 }
+
+/* ============ laundry room ============ */
+/* H.laun: { now, machines, watching, notes }. Nothing shows until the landlord adds a machine. */
+function lnSeed() {
+  const t = Date.now(), iso = m => new Date(t - m * 6e4).toISOString(), M = (id, kind, name, mins, o) => ({ id, kind, name, mins, price: 2, out: false, state: 'free', started_at: null, ended_at: null, until: null, mine: false, taken: false, auto: true, lost: false, ...o });
+  H.laun = { now: iso(0), watching: [], notes: [], machines: [M('lw', 'washer', 'Washer', 35, { state: 'busy', started_at: iso(18) }), M('ld', 'dryer', 'Dryer', 60, {})] };
+}
+const lnOn = () => !!(H.laun && H.laun.machines && H.laun.machines.length) && !OWN() && !H.closed;
+const lnGap = () => H.laun && H.laun.at ? H.laun.at - new Date(H.laun.now) : 0;   // a phone clock can be off, so count from the server's
+const lnMin = iso => Math.max(0, Math.round((Date.now() - lnGap() - new Date(iso)) / 6e4));
+function lnSay(m) {   // [words, second line, pill class, state]
+  if (m.out) return ['Out of order', `${esc(LL())} knows about it.`, 'c', 'out'];
+  if (m.lost) return ['Not sure right now', 'The sensor is offline, so check in person.', '', 'lost'];
+  if (m.state === 'done') { const n = lnMin(m.ended_at); return ['Finished', (n < 1 ? 'Just now' : `${n} min ago`) + ' · clothes may still be inside', 'a', 'done']; }
+  if (m.state === 'busy') { const left = m.until ? Math.round((new Date(m.until) - (Date.now() - lnGap())) / 6e4) : m.mins - lnMin(m.started_at); return ['In use', left > 0 ? `About ${left} min left` : 'Should be done soon', 's', 'busy']; }
+  return ['Available', N(m.price) ? `${money(m.price)} a load` : 'Ready to use', 'e', 'free'];
+}
+function lnCard() {
+  if (!lnOn()) return '';
+  return `<a class="card tight" id="lnCard" href="#laundry" style="display:block;margin-top:12px"><div class="row" style="margin-bottom:4px"><span class="ico g">${I('washer', 21)}</span><div class="t1 grow">Laundry room</div>${I('chev', 18, 2)}</div>${H.laun.machines.map(m => { const S = lnSay(m); return `<div class="ln-r"><div class="grow"><b data-nt style="font-size:15px">${esc(lnName(m))}</b><div class="t2">${S[1]}</div></div><span class="pill ${S[2]}">${S[0]}</span></div>`; }).join('')}</a>`;
+}
+/* "Washer" and "Dryer" are our words, so they get translated. A name the landlord made up stays as typed. */
+const lnName = m => /^(Washer|Dryer)$/.test(m.name) ? ({ es: { Washer: 'Lavadora', Dryer: 'Secadora' }, zh: { Washer: '洗衣机', Dryer: '烘干机' }, vi: { Washer: 'Máy giặt', Dryer: 'Máy sấy' }, tl: { Washer: 'Washer', Dryer: 'Dryer' } }[LG.cur] || {})[m.name] || m.name : m.name;
+function lnBody() {
+  const L = H.laun, W = L.watching || [], b = (a, m, l, c = '') => `<button class="btn ${c} full" style="margin-top:12px" data-act="ln" data-a="${a}" data-id="${esc(m.id)}">${l}</button>`;
+  return L.machines.map(m => {
+    const S = lnSay(m), st = S[3], same = L.machines.filter(x => x.kind === m.kind), anyFree = same.some(x => lnSay(x)[3] === 'free'), w = W.includes(m.kind), isFirst = same.find(x => lnSay(x)[3] !== 'free') === m;
+    let act = '';
+    if (st === 'free' && !m.auto) act = `<button class="btn pri full" style="margin-top:12px" data-act="lnStart" data-id="${esc(m.id)}">Start my load</button>`;
+    if (st === 'lost') act = '';
+    if (st === 'busy' && m.auto && !m.taken) act += b('mine', m, `${I('bell', 17)} This is my load. Tell me when it’s done`);
+    if (st === 'busy' && m.mine && !m.auto) act += b('empty', m, 'I took my clothes out');
+    if (st === 'done') act += b('empty', m, `${I('check', 17, 2.4)} ${m.mine ? 'I got my clothes' : 'It’s empty'}`, 'pri');
+    if ((st === 'busy' || st === 'done') && !m.mine && !anyFree && isFirst) act += w ? `<div class="pend" style="margin-top:12px"><span class="grow">${m.kind === 'washer' ? 'We’ll tell you when a washer is free.' : 'We’ll tell you when a dryer is free.'}</span><button class="btn link" data-act="ln" data-a="unwatch" data-id="${esc(m.id)}">Stop</button></div>` : b('watch', m, `${I('bell', 17)} Tell me when it’s free`);
+    return `<div class="card ln-m ${st}" style="margin-top:12px"><div class="row"><span class="ico ln-i ${S[2]}">${I('washer', 23)}</span><div class="grow"><div class="t1" data-nt>${esc(lnName(m))}</div><div class="t2">${S[1]}</div></div><span class="pill ${S[2]}">${S[0]}</span></div>${m.mine && (st === 'busy' || st === 'done') ? `<div class="t2" style="margin-top:10px;color:var(--em);font-weight:600">${st === 'busy' ? 'Your load. We’ll tell you when it’s done.' : 'Your load is ready.'}</div>` : ''}${act}</div>`;
+  }).join('') + `<p class="note" style="margin-top:16px">Nobody can see whose load is running. A finished machine shows as available after 15 minutes.</p>`;
+}
+function vLaundry() { return lnOn() ? `<div class="page">${back()}${ph('Laundry room', esc(P().street || U().street || ''))}<div id="lnBody">${lnBody()}</div></div>${navHTML('home')}` : vHome(); }
+function lnTake(d) {
+  if (!d || !d.machines) return; d.at = Date.now(); H.laun = d;
+  (d.notes || []).forEach((n, i) => setTimeout(() => toast(`${I('bell', 18)} <span>${n.what === 'free' ? `${esc(n.name)} is free now` : `Your load is done: ${esc(n.name)}`}</span>`), i * 3200)); d.notes = [];
+}
+async function lnLoad(quiet) { try { lnTake(await api.laundry()); } catch (e) { if (quiet) H.laun = null; } }   // not set up yet: no laundry, no error
+function lnPaint() { const c = $('#lnCard'), b = $('#lnBody'), put = (el, h, k) => { if (el && el.dataset.h !== h) { if (k) el.outerHTML = h; else el.innerHTML = h; const n = k ? $('#lnCard') : el; if (n) n.dataset.h = h; } }; if (!lnOn()) return; if (c) put(c, lnCard(), 1); if (b) put(b, lnBody()); }
+setInterval(async () => { if (document.hidden || !H.ready || !lnOn() || !($('#lnCard') || $('#lnBody') || (H.laun.watching || []).length || H.laun.machines.some(m => m.mine))) return; if (!DEMO && !VIEW) await lnLoad(); lnPaint(); }, 20000);
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && H.ready && lnOn() && !DEMO && !VIEW) { await lnLoad(); lnPaint(); } });
 
 /* ============ Ask ============ */
 function vAsk() {
@@ -2907,6 +2967,7 @@ function answer(q) {
   if (has('deposit')) return { text: s.deposit ? `Your security deposit is ${money(s.deposit)}.` : `${ll} hasn’t added your deposit amount here.` };
   if (has('utilit', 'electric', 'water bill', 'heat', 'gas bill', 'included')) { const inc = (s.utilsIn || []).map(u => (UT[u] || u).toLowerCase()); return { text: inc.length ? `${ll} pays for ${inc.join(', ').replace(/, ([^,]*)$/, ' and $1')}. Those come with your rent.` : `Your utilities info isn’t on file yet.`, acts: [{ label: 'Utilities', href: '#utilities' }] }; }
   if (has('wifi', 'wi-fi', 'internet password', 'router')) return { text: `I don’t have the Wi-Fi details. Want me to ask ${ll}?`, acts: [{ label: 'Ask ' + ll, act: 'askLL', q, pri: true }] };
+  if (lnOn() && has('laundry', 'washer', 'dryer', 'washing machine') && !has('broken', 'leak', 'not working', "doesn't work", 'repair', 'fix')) return { text: H.laun.machines.map(m => { const S = lnSay(m); return `${m.name}: ${S[0].toLowerCase()}${S[3] === 'busy' ? ', ' + S[1].toLowerCase() : ''}.`; }).join(' '), acts: [{ label: 'Open laundry', href: '#laundry', pri: true }] };
   if (has('broken', 'leak', 'not working', "doesn't work", 'repair', 'fix', 'clog', 'drip', 'no heat', 'no hot water', 'mold', 'bug', 'mice', 'roach')) return { text: `Sorry about that. Send a repair request with a photo and ${ll} gets it right away.`, acts: [{ label: 'Report a repair', href: '#repair-new', pri: true }] };
   if (has('receipt')) { const rc = H.items.find(i => i.kind === 'receipt'); return rc ? { text: `Your latest receipt is for ${money2(rc.data.amount)} (${mon(rc.data.month)}).`, acts: [{ label: 'Open receipt', href: '#receipt/' + rc.id, pri: true }, { label: 'All receipts', href: '#rent' }] } : { text: 'No receipts yet. When ' + ll + ' confirms a payment, it shows up on the Rent tab.' }; }
   if (has('streak', 'on time', 'on-time', 'badge')) { const st = streak(); return { text: st ? `You’ve paid on time ${st} ${st === 1 ? 'month' : 'months'} in a row.${st < 12 ? ' ' + (12 - st) + ' more for the Gold Tenant badge.' : ' You’re a Gold Tenant!'}` : 'Your on-time streak starts with your next payment.' }; }
@@ -3002,7 +3063,7 @@ function viewer(src) { const v = document.createElement('div'); v.className = 'v
 /* ============ routing ============ */
 // While a landlord is looking, moving around leaves no trail, so their Back button closes the view instead of stepping through it.
 const go = h => { if (VIEW) location.replace(h); else location.hash = h; };
-const ROUTES = { home: vHome, rent: vRent, ask: vAsk, board: vBoard, me: vMe, lease: vLease, utilities: vUtil, repairs: vRepairs, 'repair-new': vRepairNew, messages: vMsgs, mail: vMail, alerts: vAlerts, paid: vPaid, 'paid-done': vPaidDone, rentcheck: vRentCheck, news: vNews };
+const ROUTES = { home: vHome, rent: vRent, ask: vAsk, board: vBoard, me: vMe, lease: vLease, utilities: vUtil, repairs: vRepairs, 'repair-new': vRepairNew, messages: vMsgs, mail: vMail, alerts: vAlerts, paid: vPaid, 'paid-done': vPaidDone, rentcheck: vRentCheck, news: vNews, laundry: vLaundry };
 /* ============ motion between pages, and a small cheer for good news ============ */
 /* data-go says which way the page came in; --in keeps an entrance on time if the page redraws halfway through it. */
 const NAV = { t: 0, dir: '' }, TABS = { home: 0, rent: 1, ask: 2, board: 3, repairs: 3, me: 4 };
@@ -3046,7 +3107,7 @@ function dkMenu(k) {
   }
   const dot = H.board.some(b => b.by_owner && !mineR(b.id, 'seen') && (b.kind === 'post' || b.kind === 'poll'));
   return [[it('home', 'home', 'Home'), it('rent', 'rent', 'Rent'), it('repairs', 'wrench', 'Repairs', openRepairs().length), it('messages', 'chat', 'Messages', k === 'messages' ? 0 : unreadMsgs())],
-    [it('mail', 'mail', 'Mail', mailCount()), it('board', 'board', boardOn() ? 'Bulletin board' : 'Board', 0, { dot: dot && k !== 'board' }), it('utilities', 'drop', 'Utilities', billsInfo().high ? '!' : 0), it('me', 'key', 'My home')], [it('ask', 'spark', 'Ask Larenta')]];
+    [it('mail', 'mail', 'Mail', mailCount()), it('board', 'board', boardOn() ? 'Bulletin board' : 'Board', 0, { dot: dot && k !== 'board' }), it('utilities', 'drop', 'Utilities', billsInfo().high ? '!' : 0), ...(lnOn() ? [it('laundry', 'washer', 'Laundry')] : []), it('me', 'key', 'My home')], [it('ask', 'spark', 'Ask Larenta')]];
 }
 function dkSide(k) {
   let s = $('#side'); if (!s) { s = document.createElement('nav'); s.id = 'side'; s.className = 'side'; s.setAttribute('aria-label', 'Main'); document.body.prepend(s); }
@@ -3186,6 +3247,12 @@ function paySheet(k0) {
   });
 }
 const ACT = {
+  async ln(el) { busy(el, true, 'Saving…'); try { lnTake(await api.laundryAct(el.dataset.id, el.dataset.a)); const a = el.dataset.a; if (a === 'watch') toast(`${I('bell', 18)} <span>${H.mail === null || DEMO ? 'We’ll tell you here' : 'We’ll tell you here and by email'}</span>`); if (a === 'empty') toast(`${I('check', 18)} <span>Thanks. It shows as available now.</span>`); lnPaint(); render(true); } catch (e) { busy(el, false); if (/busy/.test(e.message || '')) { toast('Someone just changed that. Here’s the latest.'); await lnLoad(); render(true); } else fail(e); } },
+  lnStart(el) {
+    const m = H.laun.machines.find(x => x.id === el.dataset.id); if (!m) return; const T = [...new Set([30, 45, 60, m.mins])].sort((a, b) => a - b);
+    sheet(`<h2>Start my load</h2><div class="t2">Pick how long the machine says. Your neighbors see that it’s in use, not who is using it.</div><div class="field"><span class="lab">Minutes</span><div class="chips" id="lnT">${T.map(x => `<button class="chip" aria-pressed="${x === m.mins}" data-act="chipPick" data-v="${x}">${x} min</button>`).join('')}</div></div><div class="err" id="lnErr"></div><button class="btn pri full" style="height:52px" data-act="lnGo" data-id="${esc(m.id)}">Start</button>`);
+  },
+  async lnGo(el) { const mi = +($('#lnT [aria-pressed="true"]') || { dataset: {} }).dataset.v || 45; busy(el, true, 'Saving…'); try { lnTake(await api.laundryAct(el.dataset.id, 'start', mi)); closeSheet(); render(true); } catch (e) { busy(el, false); if (/busy/.test(e.message || '')) { closeSheet(); toast('Someone just changed that. Here’s the latest.'); await lnLoad(); render(true); } else fail(e, $('#lnErr')); } },
   async suLang(el) { const v = el.dataset.v; $$('.lgb').forEach(b => { b.disabled = true; }); el.classList.add('on'); const ok = await LG.set(v); SU.langOk = true; if (!ok) toast('Couldn’t load that language. You can pick it again in Settings.'); if (/^#setup/.test(location.hash)) ACT.suNext(); else render(); },
   suPick(el) { const k = el.dataset.k, v = el.dataset.v; SU.d[k] = SU.d[k] === v ? '' : v; SU.err = ''; suSave(); render(true); const b = $(`.su [data-k="${k}"][data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); },
   suGo(el) { go('#setup/' + el.dataset.v); },

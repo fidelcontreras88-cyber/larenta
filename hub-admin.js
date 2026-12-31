@@ -34,7 +34,7 @@ const IC = {
 };
 
 /* ---------------- state ---------------- */
-const HB = { tab: '', loaded: false, busy: false, err: '', props: [], units: [], members: [], invites: [], items: [], board: [], counts: {}, urls: {}, open: {}, draft: { kind: 'post', photos: [] }, pubHash: {}, lastLoad: 0 };
+const HB = { ln: {}, lnErr: '', lnP: '', lnKey: null, tab: '', loaded: false, busy: false, err: '', props: [], units: [], members: [], invites: [], items: [], board: [], counts: {}, urls: {}, open: {}, draft: { kind: 'post', photos: [] }, pubHash: {}, lastLoad: 0 };
 const cfg = () => { const S = LR().S; S.profile.hub = S.profile.hub || {}; const h = S.profile.hub; h.pay = h.pay || {}; h.units = h.units || {}; h.board = h.board || {}; return h; };
 const props = () => LR().S.profile.properties || [];
 const units = () => (LR().S.profile.units || []).filter(u => u.active !== false);
@@ -648,12 +648,60 @@ async function load(force) {
     await Promise.all(HB.props.map(async p => { try { (await q(sb().rpc('hub_board_counts', { p: p.id }))).forEach(c => { (HB.counts[c.board_id] = HB.counts[c.board_id] || []).push(c); }); } catch (e) {} }));
     try { const g = await sb().rpc('hub_ratings_mine'); HB.rate = g && !g.error && g.data ? g.data : null; } catch (e) { HB.rate = null; }
     try { const g = await sb().from('hub_goodbyes').select('id,at,kind,name,place').neq('kind', 'landlord_deleted').order('at', { ascending: false }).limit(20); HB.bye = g.error ? [] : g.data || []; } catch (e) { HB.bye = []; }
+    await lnLoad();
     HB.err = ''; HB.loaded = true; HB.lastLoad = Date.now();
     await sign();
   } catch (e) { HB.err = /hub_|relation|schema cache|does not exist|PGRST20/i.test((e && (e.message || e.code)) || '') ? 'setup' : 'net'; console.warn('hub load', e); }
   HB.busy = false;
   window.__hubN = need().length + byes().length + changes().length + swaps().length + twins().length + offYear().length;
   if (window.__calPaint) window.__calPaint();
+}
+/* laundry rooms, one per property. Without the laundry SQL everything else still works. */
+async function lnLoad() {
+  HB.lnErr = '';
+  await Promise.all(HB.props.map(async p => { try { HB.ln[p.id] = await q(sb().rpc('hub_laundry_get', { p: p.id })); if (HB.ln[p.id]) HB.ln[p.id].at = Date.now(); } catch (e) { HB.lnErr = /PGRST20|schema cache|does not exist/i.test((e.code || '') + (e.message || '')) ? 'setup' : 'net'; } }));
+}
+async function lnAdmin(pid, a, d) { const hp = await ensureProp(propById(pid)), r = await q(sb().rpc('hub_laundry_admin', { p: hp.id, a, d: d || {} })); r.at = Date.now(); if (r.key) { HB.lnKey = { p: hp.id, k: r.key }; delete r.key; } HB.ln[hp.id] = r; HB.lnErr = ''; return r; }
+/* what gets pasted into the Shelly: read both clamps every 30 seconds and send the watts */
+const lnScript = k => `// Larenta laundry sensor (Shelly EM Gen3 or Gen4)
+let URL = "${window.__sbUrl}/rest/v1/rpc/laundry_ping";
+let KEY = "${window.__sbKey}";
+let CODE = "${k}";
+function watts(i) {
+  let s = Shelly.getComponentStatus("em1:" + i);
+  return s && typeof s.act_power === "number" ? s.act_power : null;
+}
+function send() {
+  Shelly.call("HTTP.Request", {
+    method: "POST", url: URL, timeout: 15,
+    headers: { "Content-Type": "application/json", "apikey": KEY },
+    body: JSON.stringify({ k: CODE, w1: watts(0), w2: watts(1) })
+  }, function (r, err, msg) {
+    print(err ? "No connection: " + msg : r.code === 200 ? "Larenta says " + r.body : "Error " + r.code);
+  });
+}
+Timer.set(30000, true, send);
+send();`;
+function lnPanel() {
+  const P = props(); if (!P.length) return '';
+  const pid = HB.lnP && propById(HB.lnP) ? HB.lnP : (P.find(p => { const h = hubProp(p), l = h && HB.ln[h.id]; return l && l.machines.length; }) || P[0]).id, p = propById(pid), hp = hubProp(p), L = (hp && HB.ln[hp.id]) || { machines: [] }, M = L.machines, sn = L.sensor, S_ = v => v ? Math.max(0, Math.round((Date.now() - new Date(v)) / 1000)) : 0, live = sn && sn.seen_at && S_(sn.seen_at) < 600;
+  const btn = (a, l, x = '', c = '') => `<button class="btn sm ${c}" type="button" data-hb="${a}" data-p="${esc(pid)}"${x}>${l}</button>`;
+  let h = `<div class="card" id="lnBox"><h3 style="font-size:19px">Laundry room</h3><p class="small mut" style="margin:4px 0 0">Tenants see which machines are available and can ask to be told when one is free.</p>`;
+  if (HB.lnErr === 'setup') return h + `<p class="small" style="margin:12px 0 0">One step left: run the <b>laundry SQL</b> once in Supabase (SQL Editor > New query > paste > Run). Then come back here.</p><div class="actions">${btn('lnReload', 'I ran it', '', 'pri')}</div></div>`;
+  if (P.length > 1) h += `<label for="lnP">Property</label><select id="lnP" data-hb="lnP">${P.map(x => `<option value="${esc(x.id)}"${x.id === pid ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
+  if (!M.length) return h + `<div class="actions">${btn('lnBoth', 'Add a washer and dryer', '', 'pri')}</div></div>`;
+  h += M.map(m => {
+    const id = ` data-id="${esc(m.id)}"`, k = 'ln' + m.id, st = m.out ? 'Out of order' : m.lost ? 'Sensor offline' : m.state === 'busy' ? 'In use' : m.state === 'done' ? 'Finished' : 'Available';
+    return `<div class="hb-u" style="flex-wrap:wrap"><div class="hb-n"><b data-nt>${esc(m.name)}</b><span>${m.loads7} ${m.loads7 === 1 ? 'load' : 'loads'} this week · ${m.loads30} in 30 days</span>${N(m.price) && m.loads30 ? `<span>About ${money(m.loads30 * m.price)} in 30 days. Check it against the coin box.</span>` : ''}</div><span class="hb-st ${st === 'Available' ? 'ok' : m.state === 'busy' ? 'wait' : ''}">${st}</span>${btn('lnEdit', HB.open[k] ? 'Close' : 'Edit', id)}</div>
+      ${HB.open[k] ? `<div class="hb-x" style="margin:0 0 12px"><label for="lnN-${esc(m.id)}">Name</label><input id="lnN-${esc(m.id)}" value="${esc(m.name)}" maxlength="40"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="lnM-${esc(m.id)}">Minutes per load</label><input id="lnM-${esc(m.id)}" inputmode="numeric" value="${N(m.mins)}"></div><div><label for="lnD-${esc(m.id)}">Price per load</label><input id="lnD-${esc(m.id)}" inputmode="decimal" value="${N(m.price) || ''}" placeholder="0"></div></div>
+        <label for="lnC-${esc(m.id)}">Sensor clamp</label><select id="lnC-${esc(m.id)}">${[['', 'No sensor, tenants use a timer'], [1, 'Clamp 1'], [2, 'Clamp 2']].map(([v, l]) => `<option value="${v}"${String(m.ch || '') === String(v) ? ' selected' : ''}>${l}</option>`).join('')}</select><label style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="lnO-${esc(m.id)}"${m.out ? ' checked' : ''}> Out of order</label>
+        <div class="actions">${btn('lnSave', 'Save', id, 'pri')}${btn('lnDel', 'Remove', id)}</div>${live && m.ch ? '' : `<p class="small mut" style="margin:14px 0 0">Try it: pretend the machine is running. Tenants see it too. It isn’t counted as a load.</p><div class="actions" style="margin-top:8px">${m.state === 'busy' ? btn('lnTry', 'Pretend it finished', id + ' data-s="done"') : m.state === 'done' ? btn('lnTry', 'Pretend it’s empty', id + ' data-s="free"') : btn('lnTry', 'Pretend it started', id + ' data-s="busy"')}</div>`}</div>` : ''}`;
+  }).join('') + `<div class="actions">${btn('lnAdd', 'Add a washer', ' data-k="washer"')}${btn('lnAdd', 'Add a dryer', ' data-k="dryer"')}</div>`;
+  const K = HB.lnKey && hp && HB.lnKey.p === hp.id ? HB.lnKey.k : '', w = M.filter(m => m.ch);
+  h += `<div class="hb-x"><b>Sensor</b>`;
+  if (!sn) h += `<p class="small mut" style="margin:4px 0 0">Until you add one, tenants start a timer themselves. A sensor does it for them. It works with a Shelly EM Gen3 or Gen4.</p><div class="actions">${btn('lnKey', 'Connect a sensor')}</div>`;
+  else h += `<p class="small" style="margin:4px 0 0">${live ? 'Connected' : sn.seen_at ? 'Offline. Check its power and Wi-Fi.' : 'Waiting for the sensor to check in.'}</p>${live ? w.map(m => `<p class="small mut" style="margin:2px 0 0"><span data-nt>${esc(m.name)}</span>: <b>${Math.round(N(m.watts))} watts</b></p>`).join('') : ''}${K ? `<ol class="small" style="margin:12px 0 0;padding-left:20px;display:grid;gap:6px"><li>Tap Copy script.</li><li>Open the sensor in the Shelly app, then Scripts, then Add script.</li><li>Paste, tap Save, then Start.</li><li>Turn on Run on startup.</li></ol><p class="small mut" style="margin:8px 0 0">The code shows only this once. Keep it private.</p><div class="actions">${btn('lnCopy', 'Copy script', '', 'pri')}</div>` : ''}<div class="actions">${btn('lnKey', 'Make a new code', ' data-again="1"')}${btn('lnUnkey', 'Remove sensor')}</div>`;
+  return h + '</div></div>';
 }
 async function sign() {
   const P = [];
@@ -1064,7 +1112,7 @@ function viewData(u, who) {
     mates: M.map(m => Object.assign({}, m, { photo: shown(m), show_photo: true })).concat(me_.m ? [] : (all.length ? all.filter(x => !x.m) : [me_]).map(x => ({ unit_id: id, user_id: x.id, name: x.name, email: x.email }))),
     unit: { id, prop_id: hp ? hp.id : 'view-prop', snap: hu && hu.snap && hu.snap.v ? hu.snap : unitSnap(u), updated_at: (hu && hu.updated_at) || new Date().toISOString(), archived_at: null },
     prop: { id: hp ? hp.id : 'view-prop', snap: hp && hp.snap && hp.snap.street ? hp.snap : propSnap(p), board_on: hp ? hp.board_on : boardOn(p) },
-    items: hu ? HB.items.filter(i => i.unit_id === hu.id && (i.kind !== 'contact' || i.author === me_.id)) : [], board, counts: board.flatMap(b => (HB.counts[b.id] || []).map(c => Object.assign({ board_id: b.id }, c))), faces, urls: HB.urls,
+    items: hu ? HB.items.filter(i => i.unit_id === hu.id && (i.kind !== 'contact' || i.author === me_.id)) : [], board, counts: board.flatMap(b => (HB.counts[b.id] || []).map(c => Object.assign({ board_id: b.id }, c))), faces, urls: HB.urls, laundry: hp && HB.ln[hp.id] ? { ...HB.ln[hp.id], watching: [], notes: [], machines: HB.ln[hp.id].machines.map(m => ({ ...m, mine: false })) } : null,
   };
 }
 async function openView(u, btn) {
@@ -1490,7 +1538,7 @@ function paneSet() {
   const h = cfg(), p = h.pay;
   const f = (id, l, v, ph, t = 'text', note = '') => `<label for="${id}">${l}</label><input id="${id}" type="${t}" value="${esc(v || '')}" placeholder="${esc(ph)}" autocomplete="off">${note ? `<p class="small mut" style="margin:4px 0 0">${note}</p>` : ''}`;
   const ph = Object.values(h.photos || {})[0], url = ph && HB.urls[ph];
-  return `<div class="card"><h3 style="font-size:19px">How tenants see you</h3><div style="display:flex;align-items:center;gap:12px;margin-top:10px">${url ? `<img src="${esc(url)}" alt="Your photo" style="width:64px;height:64px;border-radius:50%;object-fit:cover">` : face({ name: h.name || 'You' }, 64)}<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer;display:inline-flex;align-items:center">${url ? 'Change photo' : 'Add your photo'}<input type="file" accept="image/*" data-hb="llPhoto" hidden></label>${url ? '<button class="btn sm" type="button" data-hb="llPhotoDel">Remove</button>' : ''}</div></div><p class="small mut" style="margin:6px 0 0">Shows next to your messages and posts, so tenants know it’s you.</p>${f('hbs-n', 'Your name', h.name, 'Alex Morgan')}${f('hbs-p', 'Phone', h.phone, 'Optional', 'tel', 'Shows Call and Text buttons. Leave blank to keep it private.')}${f('hbs-e', 'Email', h.email, 'Optional', 'email')}</div>
+  return lnPanel() + `<div class="card"><h3 style="font-size:19px">How tenants see you</h3><div style="display:flex;align-items:center;gap:12px;margin-top:10px">${url ? `<img src="${esc(url)}" alt="Your photo" style="width:64px;height:64px;border-radius:50%;object-fit:cover">` : face({ name: h.name || 'You' }, 64)}<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer;display:inline-flex;align-items:center">${url ? 'Change photo' : 'Add your photo'}<input type="file" accept="image/*" data-hb="llPhoto" hidden></label>${url ? '<button class="btn sm" type="button" data-hb="llPhotoDel">Remove</button>' : ''}</div></div><p class="small mut" style="margin:6px 0 0">Shows next to your messages and posts, so tenants know it’s you.</p>${f('hbs-n', 'Your name', h.name, 'Alex Morgan')}${f('hbs-p', 'Phone', h.phone, 'Optional', 'tel', 'Shows Call and Text buttons. Leave blank to keep it private.')}${f('hbs-e', 'Email', h.email, 'Optional', 'email')}</div>
     <div class="card"><h3 style="font-size:19px">How tenants pay you</h3><p class="small mut" style="margin:4px 0 0">Tenants tap one and the app opens with the rent filled in. Leave any blank to hide it.</p>
       ${f('hbs-v', 'Venmo username', p.venmo, 'Alex-Morgan-Rentals')}${f('hbs-c', 'Cash App $cashtag', p.cashapp, '$AlexMRentals')}${f('hbs-z', 'Zelle email or phone', p.zelle, 'you@email.com')}${f('hbs-pp', 'PayPal.Me name', p.paypal, 'alexmrentals')}${f('hbs-note', 'Note for tenants', p.note, 'Put your unit number in the note')}</div>
     <div class="actions"><button class="btn pri" type="button" data-hb="saveSet">Save</button></div>
@@ -1677,6 +1725,16 @@ document.addEventListener('click', async e => {
       const u = unitById(t.dataset.u), n = u.rentNext, hu = hubUnit(u); if (!n) return; if (!confirm('Cancel the rent change? ' + (n.id ? (first(u.tenant) || 'Your tenant') + ' will be told the rent stays the same.' : ''))) return; busy(t, true);
       let off = null; if (n.id && hu && joined(hu)) off = await addItem(hu.id, 'note', { type: 'rentoff', from: n.old, start: n.from + '-01' }); delete u.rentNext; const c = cfg().units[u.id]; if (c && c.told) { c.told.rent = String(N(u.rent)); delete c.told.rentTo; } LR().saveProfile(); toast('Cancelled'); render(); sync(); mailNote([off]).then(o => { const m = mailSaid(o, first(u.tenant) || 'Your tenant'); if (m) setTimeout(() => toast(m), 1500); }); return;
     }
+    if (a === 'lnReload') { busy(t, true); await lnLoad(); render(); return; }
+    if (a === 'lnBoth') { busy(t, true); await lnAdmin(t.dataset.p, 'add', { kind: 'washer', name: 'Washer', mins: 35, ch: 1 }); await lnAdmin(t.dataset.p, 'add', { kind: 'dryer', name: 'Dryer', mins: 60, ch: 2 }); HB.lnP = t.dataset.p; toast('Added. Tenants can see it now.'); render(); return; }
+    if (a === 'lnAdd') { const k = t.dataset.k, l = (HB.ln[(hubProp(propById(t.dataset.p)) || {}).id] || { machines: [] }).machines, n = l.filter(x => x.kind === k).length; busy(t, true); await lnAdmin(t.dataset.p, 'add', { kind: k, name: (k === 'washer' ? 'Washer' : 'Dryer') + (n ? ' ' + (n + 1) : ''), mins: k === 'washer' ? 35 : 60 }); render(); return; }
+    if (a === 'lnEdit') { HB.open['ln' + id] = !HB.open['ln' + id]; render(); return; }
+    if (a === 'lnSave') { const mins = Math.round(N(val('lnM-' + id))), nm = val('lnN-' + id); if (!nm) { toast('Type a name first'); return; } if (mins < 5 || mins > 240) { toast('Minutes should be between 5 and 240'); return; } busy(t, true); await lnAdmin(t.dataset.p, 'save', { id, name: nm, mins, price: Math.max(0, N(val('lnD-' + id).replace(/[^\d.]/g, ''))), ch: N(val('lnC-' + id)) || null, out: document.getElementById('lnO-' + id).checked }); HB.open['ln' + id] = false; toast('Saved'); render(); return; }
+    if (a === 'lnDel') { if (!confirm('Remove this machine and its load count?')) return; busy(t, true); await lnAdmin(t.dataset.p, 'del', { id }); render(); return; }
+    if (a === 'lnTry') { busy(t, true); await lnAdmin(t.dataset.p, 'try', { id, s: t.dataset.s }); render(); return; }
+    if (a === 'lnKey') { if (t.dataset.again && !confirm('Make a new code? The old one stops working.')) return; busy(t, true); await lnAdmin(t.dataset.p, 'key'); render(); return; }
+    if (a === 'lnUnkey') { if (!confirm('Remove the sensor? Tenants go back to using a timer.')) return; busy(t, true); await lnAdmin(t.dataset.p, 'unkey'); HB.lnKey = null; render(); return; }
+    if (a === 'lnCopy') { await navigator.clipboard.writeText(lnScript(HB.lnKey.k)); toast('Script copied'); return; }
     if (a === 'byeOk') { busy(t, true); await q(sb().from('hub_goodbyes').delete().eq('id', t.dataset.id)); HB.bye = byes().filter(x => String(x.id) !== t.dataset.id); render(); return; }
     if (a === 'boardmode') { cfg().board[t.dataset.p] = t.dataset.v; LR().saveProfile(); const p = propById(t.dataset.p); if (hubProp(p)) await ensureProp(p); render(); return; }
     if (a === 'kind') { HB.draft.kind = t.dataset.v; render(); return; }
@@ -1701,6 +1759,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   const t = e.target; if (!$('#v-hub') || !$('#v-hub').contains(t)) return;
   if (t.dataset.hb === 'bp') { HB.bp = t.value; render(); }
+  if (t.dataset.hb === 'lnP') { HB.lnP = t.value; render(); }
   if (t.dataset.hb === 'billFile' && t.files[0]) { billRead(t.files); }
   if (t.dataset.hb === 'billPhoto' && HB.bill) HB.bill.show = t.checked; if (t.dataset.hb === 'billSec' && HB.bill) HB.bill.sec = t.checked;
   if (t.dataset.hb === 'billField' && HB.bill) {
