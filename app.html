@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Fg5UEQ+9TmnjMR+5G4aKtBMgU3wpTrlTiZoQFTu/oIA=' 'sha256-tSND5KEh5EAsQiEPuAPrmq2iY3y7iDcTJ9U3vECTqOI=' 'sha256-M73ObPw1ZO1/gA/G1zcuGWwY9WnB5x+YsBkrFCi7UGM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Fg5UEQ+9TmnjMR+5G4aKtBMgU3wpTrlTiZoQFTu/oIA=' 'sha256-tSND5KEh5EAsQiEPuAPrmq2iY3y7iDcTJ9U3vECTqOI=' 'sha256-iep84b2g0t24tG/myrnYEMwZzHyleu2VwAJXaLdEYIc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta: The all-in-one app for self-managing landlords</title>
@@ -1915,6 +1915,7 @@ button.ibleft{display:flex;align-items:center;gap:12px;width:100%;text-align:lef
 .imp-sheet .lab{font-weight:600;font-size:17px;margin-top:2px}
 @keyframes impup{from{transform:translateY(40px);opacity:0}}
 .imp-big{font-size:clamp(52px,16vw,80px);margin:2px 0}
+.iw{margin:14px 0 6px}.iw-o{display:flex;flex-direction:column;gap:3px;width:100%;box-sizing:border-box;text-align:left;font:inherit;font-size:15px;line-height:1.4;color:inherit;background:none;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin:9px 0 0;cursor:pointer}.iw-o.on{border-color:var(--acc)}.iw-o .mut{font-size:13.5px}.iw-t{display:flex;justify-content:space-between;gap:10px}.iw-t i{font-style:normal;font-size:13px;opacity:.8}.iw-o.on .iw-t i{color:var(--acc);opacity:1;font-weight:600}.iw>p{margin:10px 0 0}.iw-d summary{cursor:pointer;padding:12px 0;font-size:15px}
 .imp-t td{font-size:15px;padding:8px 4px}.imp-t td.n{font-weight:700}
 .rain{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
 .rain span{position:absolute;bottom:-70px;animation:rise 1.9s ease-out forwards;opacity:0}
@@ -4453,6 +4454,7 @@ function treatWarn(){const a=+$('#fAmt').value||0,t=$('#fTreat').value,sc=$('#fS
   if(t==='dm'&&a>2500)w='De minimis covers items or invoice lines of $2,500 or less. Split the invoice by item, or depreciate it.';
   else if(sc==='owner')w='Costs for your own unit are personal: not deductible, but keep them — they raise your basis when you sell.';
   else if(t==='expense'&&a>2500&&$('#fCat').value==='improvement')w='A remodel this size is usually an improvement. Check the Homes tab: the small-taxpayer safe harbor may still let you deduct it.';
+  else if(t==='b27'&&a>0&&a<=2500)w=`Spread over 27.5 years: about ${money(a/27.5)} a year. At $2,500 or less, you can choose “Deduct now” instead.`;
   $('#treatWarn').textContent=w}
 function resetForm(){$('#entryForm').reset();S.dupAsk=null;{const w=$('#dupWarn');if(w)w.style.display='none'}S.editId=null;S.fromInbox=null;S.pendingFile=null;S.pendingAsset=null;$('#rcForm').hidden=false;$('#rcForm').textContent='Add a receipt photo';$('#prev').hidden=true;$('#prev').innerHTML='';$('#aiNote').style.display='none';$('#fDate').value=today();$('#addTitle').textContent='Or enter by hand';$('#saveBtn').textContent='Save entry';$('#treatWarn').textContent='';setKind(S.kind)}
 $('#resetBtn').addEventListener('click',()=>{S.kind='expense';resetForm()});
@@ -4791,7 +4793,7 @@ function metrics(Y){const keep=S.year;S.year=Y;try{const T=totals(),st=S.profile
     has:(+st.wages||0)+(+st.otherIncome||0)+(+st.fedWithheld||0)>0,apt4:S.entries.filter(e=>e.project==='apt4').reduce((x,e)=>x+(+e.amount||0),0)}}finally{S.year=keep}}
 function impactStart(Y,e,del){if(S.quiet||S.profile.settings.impactOff)return;unlockAudio();Y=Y||S.year;
   if(!S.imp||S.imp.Y!==Y){if(S.imp)impactShow();S.imp={Y,m0:metrics(Y),items:[]}}
-  if(e)S.imp.items.push({what:e.vendor||e.desc||'Entry',amount:e.kind==='mileage'?(+e.miles||0)+' mi':money(+e.amount||0,2),del:!!del,treat:e.treat,kind:e.kind});
+  if(e)S.imp.items.push({id:e.id,what:e.vendor||e.desc||'Entry',amount:e.kind==='mileage'?(+e.miles||0)+' mi':money(+e.amount||0,2),del:!!del,treat:e.treat,kind:e.kind});
   clearTimeout(impT);impT=setTimeout(impactShow,5000)}
 /* many changes at once: remember the numbers before, then show one pop-up after the last one is saved */
 function impactHold(L,verb){L=(L||[]).filter(Boolean);if(S.profile.settings.impactOff||!L.length)return()=>{};unlockAudio();const c={};L.forEach(e=>{const y=yOf(e.date);c[y]=(c[y]||0)+1});const Y=+Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||S.year,I={Y,m0:metrics(Y),items:[],note:[verb,L.length,L.reduce((a,e)=>a+N(e.amount),0)]};return()=>setTimeout(()=>{clearTimeout(impT);S.imp=I;impactShow()},900)}
@@ -4803,6 +4805,13 @@ const impSay=(x,back)=>{if(!x)return'';const d=Math.round(back?-x.eff:x.eff),m=m
   if(!d)return x.susp>.5?`Your ${x.Y} refund estimate stays the same. The rental loss you carry forward changes by ${money(Math.abs(x.susp))}.`:`Your ${x.Y} refund estimate stays the same.`;
   if(x.has){const to=x.ref+(back?-x.eff:0),was=back?x.ref:x.ref-x.eff;if(to<0&&was<0)return`What you’d owe for ${x.Y} goes ${up?'down':'up'} about ${m}, to ${money(-to)}.`;if(to<0)return`Your ${x.Y} refund estimate turns into about ${money(-to)} owed.`}
   return x.has?`Your ${x.Y} refund estimate goes ${up?'up':'down'} about ${m}, to ${money(x.ref+(back?-x.eff:0))}.`:`Your ${x.Y} taxes go ${up?'down':'up'} about ${m}.`};
+/* one receipt, two legal ways: spread it out as an improvement, or deduct it now (de minimis, $2,500 or less). Works out both. */
+function twoWays(e,Y){try{if(!e||e.kind!=='expense'||!['b27','dm'].includes(e.treat)||!((+e.amount||0)>0)||e.amount>2500||!share(e))return null;
+  const all=S.entries,st=S.profile.settings,at=t=>{try{S.entries=all.filter(x=>x.id!==e.id).concat(t?[{...e,treat:t}]:[]);return metrics(Y)}finally{S.entries=all}},z=at(''),
+    one=t=>{const m=at(t);return{t,ded:m.dedF-z.dedF,eff:m.has?m.ref-z.ref:-((m.netF-z.netF)*(+st.fedRate||0)+(m.netW-z.netW)*(stHasTax()?+st.wiRate||0:0))/100}};
+  return{e,has:z.has,yr:(+e.amount||0)*share(e)/27.5,ways:[one('b27'),one('dm')]}}catch(x){console.warn(x);return null}}
+function twoWaysHtml(W,Y){const g=w=>{const n=Math.round(w.eff),m=money(Math.abs(n));return W.has?(n>0?`Refund: about ${m} more`:n<0?`Refund: about ${m} less`:'Refund: no change'):(n>0?`Tax: about ${m} less`:n<0?`Tax: about ${m} more`:'Tax: no change')};
+  return`<div class="iw" role="group" aria-labelledby="iwH"><b id="iwH">Two ways to deduct this</b>${W.ways.map(w=>{const on=W.e.treat===w.t,b=w.t==='b27';return`<button type="button" class="iw-o${on?' on':''}" data-iway="${w.t}" aria-pressed="${on}"><span class="iw-t"><b>${b?'Spread it out':'Deduct it now'}</b><i>${on?'Your choice':'Tap to switch'}</i></span><span>${esc(`${money(w.ded)} deducted in ${Y}`)}</span><span>${esc(g(w))}</span><span class="mut">${b?esc(`Then about ${money(W.yr)} a year, over 27.5 years in all. It starts when the work is done and in use.`):'Nothing left for later years. You make the de minimis election on your tax return, and it covers all your items of $2,500 or less that year.'}</span></button>`}).join('')}<p class="small mut">You can switch later by editing this entry. On a big remodel, ask a tax pro which one fits.</p></div>`}
 function impactTick(){if(S.imp){clearTimeout(impT);impT=setTimeout(impactShow,650)}}
 function impactShow(){clearTimeout(impT);const I=S.imp;S.imp=null;if(!I)return;const a=I.m0,b=metrics(I.Y),d=k=>b[k]-a[k],fr=(+S.profile.settings.fedRate||0)/100,wr=(+S.profile.settings.wiRate||0)/100;
   const rows=[],R=(label,x,y,good)=>{if(Math.abs(y-x)<.5)return;rows.push({label,x,y,good})};
@@ -4819,15 +4828,16 @@ function impactShow(){clearTimeout(impT);const I=S.imp;S.imp=null;if(!I)return;c
   else if(b.has){head=flat?'Your refund stays the same':taxEff>=0?'Your refund grew':'Your refund shrank';big=taxEff;sub=`Estimated ${I.Y} refund: ${money(b.ref)} (federal${stHasTax()?' + '+stName():''}).`}
   else{head=flat?'Your estimated tax stays the same':taxEff>=0?'Estimated tax savings':'Estimated tax added';big=taxEff;sub=`At your ${S.profile.settings.fedRate}% federal${stHasTax()?' + '+S.profile.settings.wiRate+'% '+stName():''} rates. Add your W-2 on Home to see the real refund.`}
   if(flat){big=0;if(Math.abs(d('susp'))>.5)sub+=' Your rental loss is over this year’s limit, so this changes the loss you carry to future years instead.'}
-  if(cap&&!cash)sub+=` Improvements are spread over years: you get ${money(d('depF'))} of it in ${I.Y}, the rest in later years.`;
+  const live=I.note?[]:I.items.filter(x=>!x.del),W=!cash&&I.items.length&&live.length===I.items.length&&new Set(live.map(x=>x.id)).size===1?twoWays(ent(live[0].id),I.Y):null;
+  if(cap&&!cash&&!W)sub+=` Improvements are spread over years: you get ${money(d('depF'))} of it in ${I.Y}, the rest in later years.`;
   const what=I.note?({del:I.note[1]===1?`Deleted 1 bill · ${money(I.note[2])}`:`Deleted ${I.note[1]} bills · ${money(I.note[2])}`,back:`Put back ${I.note[1]} · ${money(I.note[2])}`,aside:`Set aside ${I.note[1]} · ${money(I.note[2])}`,file:I.note[1]===1?'Filed 1 bill':`Filed ${I.note[1]} bills`})[I.note[0]]:I.items.length?(I.items.length===1?`${I.items[0].del?'Deleted':'Logged'}: ${I.items[0].what} · ${I.items[0].amount}`:`${I.items.length} changes logged`):'';
   const arrow=(r)=>{const up=r.y>r.x,ok=r.good===0?'':(up===(r.good>0))?'pos':'neg';return`<span class="${ok}">${up?'▲':'▼'} ${money(Math.abs(r.y-r.x))}</span>`};
   const el=$('#imp');el.innerHTML=`<div class="imp-bg" data-impx></div><div class="imp-sheet" role="dialog" aria-modal="true" aria-labelledby="impH">
     <div class="small mut">${esc(what)}</div><div class="lab" id="impH">${esc(head)}</div>
     <div class="num imp-big ${flat?'':big>=0?'pos':'neg'}" data-to="${Math.round(Math.abs(big))}">${flat?'':big>=0?'+':'−'}$0</div><p class="small" style="margin:4px 0 10px">${esc(sub)}</p>
-    <table class="imp-t">${rows.map(r=>`<tr><td>${esc(r.label)}<div class="small mut">${esc(money(r.x))} → ${esc(money(r.y))}</div></td><td class="n">${arrow(r)}</td></tr>`).join('')}</table>
+    ${W?twoWaysHtml(W,I.Y)+'<details class="iw-d"><summary>See every number that changed</summary>':''}<table class="imp-t">${rows.map(r=>`<tr><td>${esc(r.label)}<div class="small mut">${esc(money(r.x))} → ${esc(money(r.y))}</div></td><td class="n">${arrow(r)}</td></tr>`).join('')}</table>${W?'</details>':''}
     <div class="actions" style="margin:14px 0 0"><button class="btn pri" type="button" data-impx>Got it</button><button class="btn sm" type="button" id="impSnd">${S.profile.settings.soundOff?'Sound off':'Sound on'}</button><button class="btn sm" type="button" id="impOff">Stop these pop-ups</button></div></div>`;
-  el.hidden=false;document.body.style.overflow='hidden';el.querySelector('[data-impx].btn').focus({preventScroll:true});
+  el.dataset.iw=W?W.e.id:'';el.hidden=false;document.body.style.overflow='hidden';el.querySelector('[data-impx].btn').focus({preventScroll:true});
   const nEl=el.querySelector('.imp-big'),to=+nEl.dataset.to,sign=flat?'':big>=0?'+':'−',t0=performance.now(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const step=t=>{const p=still?1:Math.min(1,(t-t0)/900),v=Math.round(to*(1-Math.pow(1-p,3)));nEl.textContent=sign+'$'+v.toLocaleString();if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);
   if(good){chaChing();if(!still){const rain=document.createElement('div');rain.className='rain';rain.setAttribute('aria-hidden','true');
@@ -4835,6 +4845,7 @@ function impactShow(){clearTimeout(impT);const I=S.imp;S.imp=null;if(!I)return;c
     document.body.append(rain);setTimeout(()=>rain.remove(),2600)}}}
 function impactClose(){const el=$('#imp');el.hidden=true;el.innerHTML='';document.body.style.overflow=''}
 $('#imp').addEventListener('click',e=>{if(e.target.closest('[data-impx]')){impactClose();return}
+  {const w=e.target.closest('[data-iway]');if(w){const x=ent($('#imp').dataset.iw);if(!x||x.treat===w.dataset.iway)return;impactClose();toast('Switching…');putEntry({...x,treat:w.dataset.iway}).catch(err);return}}
   if(e.target.id==='impSnd'){S.profile.settings.soundOff=!S.profile.settings.soundOff;e.target.textContent=S.profile.settings.soundOff?'Sound off':'Sound on';saveProfile();if(!S.profile.settings.soundOff){unlockAudio();chaChing()}}
   else if(e.target.id==='impOff'){S.profile.settings.impactOff=true;saveProfile();impactClose();toast('Pop-ups off. Turn them back on in Homes → settings.')}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#imp').hidden)impactClose()});
