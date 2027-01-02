@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-stNrk8sUzb/y9dfimn3F/Zse9QZH6Kb1XfAzcqQ6xwc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Uzlb3ofXbfYJr5FputTbt0urgWcgH4Id7StIUZcRhes='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -1977,7 +1977,7 @@ function evLine(e) {
   if (e.kind === 'repair') return `${I('wrench', 14)} Repair: ${esc(d.cat || '')} · ${RLAB[e.status] || e.status}`;
   if (e.kind === 'renewal') return `${I('cal', 14)} You answered: ${esc((ANS[d.answer] || '').replace('I’d like to ', '').replace('I’m ', ''))}`;
   if (e.kind === 'plan') return `${I('clock', 14)} Payment plan request · ${e.status === 'approved' ? '<span class="em">approved</span>' : e.status === 'declined' ? 'declined' : 'waiting'}`;
-  if (e.kind === 'note') return `${I('mail', 14)} ${e.data.type === 'changes' ? esc(cap1(LL())) + ' updated your home' : 'Notice about your rent'}`;
+  if (e.kind === 'note') return `${I('mail', 14)} ${e.data.type === 'changes' ? (addOnly(noteL(e)) ? 'New way to pay' : esc(cap1(LL())) + ' updated your home') : 'Notice about your rent'}`;
   if (e.kind === 'contact') return `${I('user', 14)} ${e.data && e.data.setup ? e.data.upd ? 'You updated your details' : 'You sent your details' : 'You updated your info'}`;
   if (e.kind === 'offer') return `${I('gift', 14)} <a href="#lease" class="gold">${esc(ll)} sent a renewal offer</a>`;
   if (e.kind === 'bill') return `${I('receipt', 14)} <a href="#utilities" class="gold">${esc(ll)} shared ${/^[aeiou]/i.test(d.type || 'utility') ? 'an' : 'a'} ${esc((d.type || 'utility').toLowerCase())} bill</a>`;
@@ -2674,19 +2674,27 @@ const MONEYF = new Set(['rent', 'due', 'lease', 'deposit', 'lmr', 'pay']);
 /* Home stays calm: money is never spelled out there. The details are one tap away. */
 function noteCards() {
   return H.items.filter(i => isNote(i) && Date.now() - new Date(i.created_at) < 60 * 864e5 && !noteOk(i) && !noteOld(i)).slice(0, 2).map(i => {
-    const L = (i.data.list || []), plain = i.data.type === 'changes' && !L.some(x => MONEYF.has(x.k));
+    const L = noteL(i), plain = i.data.type === 'changes' && !L.some(x => MONEYF.has(x.k)), add = plain && addOnly(L);
+    if (add) return `<a class="card kg row" href="#notice/${esc(i.id)}" style="margin-top:12px"><span class="ico g">${I('rent')}</span><div class="grow"><div class="t1">New way to pay</div><div class="t2">${addSay(add)}</div></div>${I('chev', 18, 2)}</a>`;
     return `<a class="card kg row" href="#notice/${esc(i.id)}" style="margin-top:12px"><span class="ico g">${I(plain ? 'home2' : 'mail')}</span><div class="grow"><div class="t1">${plain ? esc(cap1(LL())) + ' updated your home' : 'A notice from ' + esc(LL())}</div><div class="t2">${plain ? L.map(x => esc(LG.T(x.l))).join(', ') : 'Tap to read it'}</div></div>${I('chev', 18, 2)}</a>`;
   }).join('');
 }
 const chgV = (x, v) => x.k === 'lease' ? String(v || '').split(' – ').map(p => `<span>${esc(p)}</span>`).join(' – ') : esc(v || '');
+/* Notices about ways to pay. Ones sent the morning cash arrived didn't say what had changed, and it was cash. */
+const noteL = i => { const at = Date.parse(i.created_at), P = U().pay || {}; return (i.data.list || []).map(x => x.k === 'pay' && x.hide && !x.w && P.cash && at > Date.UTC(2027, 0, 2, 12, 45) && at < Date.UTC(2027, 0, 2, 16, 5) ? { k: 'payadd', l: 'New way to pay', to: 'Cash' } : x); };
+const addOnly = L => L.length > 0 && L.every(x => x.k === 'payadd') ? L[0] : null, payNames = v => String(v || '').split(', ').map(x => LG.T(x)).join(', ');
+const addSay = x => x.to === 'Cash' ? 'You can now pay with cash too.' : `You can now pay with ${esc(payNames(x.to))} too.`;
 const cap1 = s => String(s)[0].toUpperCase() + String(s).slice(1);
 function vNotice(id) {
   const i = H.items.find(x => x.id === id && isNote(x)); if (!i) return `<div class="page">${back('#home', 'Home')}<div class="empty"><div class="t1">That notice isn’t here anymore</div></div></div>`;
   const d = i.data, ll = LL(), S = say('item', i, ['note']), ok = noteOk(i), when = 'Sent by ' + esc(ll) + ' · ' + fDayY(String(i.created_at).slice(0, 10));
   const words = d.note ? `<div class="card" style="margin-top:14px"${S.box}><div class="t2" style="margin:0 0 4px">${d.type === 'changes' ? 'Note from ' : 'What '}${esc(ll)}${d.type === 'changes' ? '' : ' says'}</div><div style="font-size:16.5px;line-height:1.5;white-space:pre-wrap">${S.w('note')}</div>${S.btn}</div>` : '';
-  if (d.type === 'changes') return `<div class="page">${back('#home', 'Home')}${ph('What changed', when)}<div class="card" style="margin-top:12px;padding:4px 16px">${(d.list || []).map(x => `<div class="kv"><span>${esc(LG.T(x.l))}</span><b>${x.hide ? 'Changed' : `${x.from ? `<s${x.k === 'lease' ? '' : ' data-nt'} style="display:inline-block;color:var(--dim);font-weight:500;margin-right:6px">${chgV(x, x.from)}</s> ` : ''}<bdi${x.k === 'lease' ? '' : ' data-nt'} style="display:inline-block">${chgV(x, x.to) || '–'}</bdi>`}</b></div>`).join('')}</div>
-    ${(d.list || []).some(x => x.k === 'pay') ? `<div class="card ka" style="margin-top:12px"><div class="t1">Before you pay a new account</div><div class="t2">Call ${esc(ll)} or ask in person to make sure it’s really theirs.</div></div>` : ''}${words}
-    <div class="btns c2" style="margin-top:16px"><a class="btn pri" href="${(d.list || []).some(x => x.k === 'pay') ? '#rent' : '#me'}" data-act="noteOk" data-id="${esc(i.id)}">See it</a><button class="btn" data-act="noteOk" data-id="${esc(i.id)}">OK</button></div></div>`;
+  const DL = d.type === 'changes' ? noteL(i) : [], add = addOnly(DL), P = U().pay || {}, toPay = DL.some(x => ['pay', 'payadd', 'payoff', 'paynote'].includes(x.k)), warn = DL.some(x => x.k === 'pay' || x.acct) ? `<div class="card ka" style="margin-top:12px"><div class="t1">Before you pay a new account</div><div class="t2">Call ${esc(ll)} or ask in person to make sure it’s really theirs.</div></div>` : '';
+  if (add) return `<div class="page">${back('#home', 'Home')}${ph('New way to pay', when)}<div class="card kg row" style="margin-top:12px"><span class="ico g">${I('rent')}</span><div class="grow"><div class="t1">${addSay(add)}</div>${[P.venmo, P.cashapp, P.zelle, P.paypal, P.cash].filter(Boolean).length > add.to.split(', ').length ? '<div class="t2">Your other ways to pay still work.</div>' : ''}</div></div>${/Cash$/.test(add.to) && P.cash && P.cashNote ? `<div class="card" style="margin-top:12px"><div class="t2" style="margin:0 0 4px">Where and when</div><div style="font-size:16.5px;line-height:1.5" data-nt>${esc(P.cashNote)}</div></div>` : ''}${warn}${words}
+    <div class="btns c2" style="margin-top:16px"><a class="btn pri" href="#rent" data-act="noteOk" data-id="${esc(i.id)}">See ways to pay</a><button class="btn" data-act="noteOk" data-id="${esc(i.id)}">OK</button></div></div>`;
+  if (d.type === 'changes') return `<div class="page">${back('#home', 'Home')}${ph('What changed', when)}<div class="card" style="margin-top:12px;padding:4px 16px">${DL.map(x => `<div class="kv"><span>${esc(LG.T(x.l))}</span><b>${x.k === 'payadd' || x.k === 'payoff' ? esc(payNames(x.to)) : x.hide ? `${x.w ? esc(x.w.join(', ')) + ' ' : ''}<span>Changed</span>` : `${x.from ? `<s${x.k === 'lease' ? '' : ' data-nt'} style="display:inline-block;color:var(--dim);font-weight:500;margin-right:6px">${chgV(x, x.from)}</s> ` : ''}<bdi${x.k === 'lease' ? '' : ' data-nt'} style="display:inline-block">${chgV(x, x.to) || '–'}</bdi>`}</b></div>`).join('')}</div>
+    ${warn}${words}
+    <div class="btns c2" style="margin-top:16px"><a class="btn pri" href="${toPay ? '#rent' : '#me'}" data-act="noteOk" data-id="${esc(i.id)}">See it</a><button class="btn" data-act="noteOk" data-id="${esc(i.id)}">OK</button></div></div>`;
   if (d.type === 'rentoff') return `<div class="page">${back('#home', 'Home')}${ph('Your rent stays the same', when)}<div class="card ke" style="margin-top:12px"><div class="t1">${money(d.from)} a month</div><div class="t2">${esc(cap1(ll))} cancelled the change planned for ${fDay(d.start)}.</div></div>${words}<button class="btn pri full" style="height:52px;margin-top:16px" data-act="noteOk" data-id="${esc(i.id)}">OK</button></div>`;
   const diff = N(d.to) - N(d.from), up = diff > 0, nw = noteOld(i);
   return `<div class="page">${back('#home', 'Home')}${ph(up ? 'Your rent changes on ' + fDay(d.start) : 'Your rent goes down on ' + fDay(d.start), when)}
@@ -2779,7 +2787,7 @@ function mailList() {
   if (M.length) add('messages', M[0], { key: '', fresh: un > 0, n: un, t: who, s: M[0].data.text ? `<span data-nt>${esc(M[0].data.text)}</span>` : 'Photo', href: '#messages', ic: 'chat' });
   for (const i of H.items) {
     const d = i.data || {}; if (!i.by_owner && i.kind !== 'repair') continue;
-    if (isNote(i)) add('notices', i, { t: d.type === 'changes' ? who + ' updated your home' : d.type === 'rentoff' ? 'Your rent stays the same' : 'Notice about your rent', s: d.type === 'changes' ? (d.list || []).map(x => esc(LG.T(x.l))).join(', ') : d.type === 'rentoff' ? 'The planned change was cancelled' : d.start ? 'Starting ' + fDay(d.start) : '', href: '#notice/' + i.id, ic: 'mail' });
+    if (isNote(i)) add('notices', i, { t: d.type === 'changes' ? (addOnly(noteL(i)) ? 'New way to pay' : who + ' updated your home') : d.type === 'rentoff' ? 'Your rent stays the same' : 'Notice about your rent', s: d.type === 'changes' ? (addOnly(noteL(i)) ? addSay(noteL(i)[0]) : noteL(i).map(x => esc(LG.T(x.l))).join(', ')) : d.type === 'rentoff' ? 'The planned change was cancelled' : d.start ? 'Starting ' + fDay(d.start) : '', href: '#notice/' + i.id, ic: 'mail' });
     else if (i.kind === 'offer') add('notices', i, { t: 'Renewal offer', s: 'See the new terms and answer', href: '#lease', ic: 'gift' });
     else if (i.kind === 'receipt') add('receipts', i, { t: 'Receipt for ' + money2(d.amount), s: d.month ? 'Rent for ' + mon(d.month) + ' ' + String(d.month).slice(0, 4) : '', href: '#receipt/' + i.id, ic: 'receipt' });
     else if (i.kind === 'bill') add('bills', i, { key: bKey(i), at: d.upd || i.created_at, t: esc(LG.T(d.type || 'Utility')) + ' bill', s: (d.upd ? 'Corrected · ' : '') + (d.ym ? mon(d.ym) + ' ' + d.ym.slice(0, 4) + ' · ' : '') + (N(d.units) > 1 ? 'Your share' : 'Amount') + ' ' + money2(N(d.share) || N(d.amount)), act: 'bill', ic: 'drop' });
