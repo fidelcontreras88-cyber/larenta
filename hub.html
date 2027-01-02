@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Uzlb3ofXbfYJr5FputTbt0urgWcgH4Id7StIUZcRhes='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gfWuogmMfqhP5Y7RUedAHQRml/5pbDyznmJQS6HX2Eo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -723,6 +723,9 @@ const live = {
   async leave() { const { error } = await H.sb.from('hub_members').delete().eq('unit_id', H.unit.id).eq('user_id', H.user.id); if (error) throw error; },
   async join(code, name) { const { data, error } = await H.sb.rpc('hub_join', { p_code: code, p_name: name || null }); if (error) throw error; store.set('unit', data); return data; },
   async preview(code) { const { data } = await H.sb.rpc('hub_preview', { p_code: code }); return data; },
+  // homes a landlord is holding for this email. Quietly empty until the SQL for it has run.
+  async waiting() { try { const { data, error } = await H.sb.rpc('hub_waiting'); return error || !Array.isArray(data) ? [] : data; } catch (e) { return []; } },
+  async take(id, name) { const { data, error } = await H.sb.rpc('hub_take', { p_unit: id, p_name: name || null }); if (error) throw error; store.set('unit', data); return data; },
   async ai(q, hist) {
     const s = await live.session(); if (!s) throw new Error('signed_out');
     const r = await fetch(SB_URL + '/functions/v1/hub-ai', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify({ unit: H.unit.id, q, history: hist.slice(-8) }) });
@@ -2248,7 +2251,7 @@ function oHome() {
     <a class="ibtn" href="#alerts" aria-label="Weather alerts${ac ? ', ' + ac + ' now' : ''}">${I('bell', 20)}${ac ? `<span class="dot">${ac}</span>` : ''}</a><a href="#me" aria-label="My home" style="display:flex">${avatar(d.tenant, '', 42)}</a>${gear()}</div></header>
   <div class="hello"><div><div class="t2" style="color:#c9d3e2">${festHi() || hi},</div><h1 class="h1" style="text-shadow:0 2px 18px rgba(0,0,0,.5)">${esc(first(d.tenant) || 'neighbor')}</h1>${nyLine() || `<div class="sub" style="color:#c9d3e2">${I('pin', 15, 2)}${esc(d.street || '')}${d.unit ? ' · ' + esc(d.unit) : ''}</div>`}</div></div>
   <div class="spacer-hero">${pill(al)}</div>
-  ${oRentCard()}
+  ${waitCard()}${oRentCard()}
   <div class="tiles"${REC_ON ? '' : ' style="grid-template-columns:repeat(3,minmax(0,1fr))"'}>${tile('#repairs', 'wrench', 'Repairs', rp.length)}${tile('#letter', 'mail', 'Rent letter')}${REC_ON ? tile('#record', 'receipt', 'My record') : ''}${tile('#bills', 'bolt', 'Bills')}</div>` + weekCard();
   const no = O.items.filter(i => i.home_id === O.home.id && ['no', 'wrong'].includes(oState(i).k));
   no.slice(0, 3).forEach(i => { const s = oState(i); h += `<a class="card kc tight row" href="#${i.kind}/${esc(i.id)}" style="margin-top:12px"><span class="ico c">${I('alert')}</span><div class="grow"><div class="t1">${s.k === 'wrong' ? 'That wasn’t your landlord’s contact' : esc(oLL()) + ' has a question about ' + mon(i.data.month)}</div><div class="t2">${s.l.note ? '“' + esc(s.l.note) + '”' : 'Tap to check it and send it again'}</div></div>${I('chev', 18, 2)}</a>`; });
@@ -2494,7 +2497,9 @@ const oItem = el => O.items.find(i => i.id === el.dataset.id);
 const oKeep = () => { const t = $('#oRt'); if (t && O.rp) { O.rp.text = t.value; O.rp.since = $('#oRs').value || O.rp.since; } };
 const oPayDoc = i => { const s = oState(i), h = oD(); return pdfPayment({ ...i.data, tenant: h.tenant, unit: h.unit, street: h.street, city: h.city, landlord: h.ll_name, rent: N(i.data.rent) || N(h.rent), recorded: oStamp(i.created_at), confirmed: s.k === 'yes' ? { name: s.l.name, at: oStamp(s.l.answered_at), day: fDayY(oYMD(new Date(s.l.answered_at))) } : null }); };
 const OACT = {
-  oOwn() { try { store.set('own-start', 1); } catch (e) {} O.d = null; O.step = 1; O.editing = null; go('#start'); render(); },
+  async takeHome(b) { busy(b, true, 'Joining…'); try { await live.take(b.dataset.id, store.get('pending-name', '') || ''); H.wait = []; H.joinErr = ''; clearJoin(); SU.auto = true; H.ready = false; render(); await boot2(); go('#home'); } catch (x) { busy(b, false); const e = b.closest('.card').querySelector('[data-terr]'); if (e) { e.textContent = joinErr(x); e.style.marginTop = '10px'; } } },
+  notHome(b) { store.set('wait-no', [...store.get('wait-no', []), b.dataset.id]); H.wait = H.wait.filter(w => w.id !== b.dataset.id); render(true); },
+  oOwn() { H.wait = []; try { store.set('own-start', 1); } catch (e) {} O.d = null; O.step = 1; O.editing = null; go('#start'); render(); },
   oStep1() { O.step = 1; render(); }, oTog(el) { el.setAttribute('aria-pressed', String(el.getAttribute('aria-pressed') !== 'true')); },
   oAdd(el, e) { if (e) e.preventDefault(); const r = (h, ic, t, s, c, a) => `<a href="${h}"${a ? ` data-act="${a}"` : ''}><span class="ico ${c}">${I(ic)}</span><div class="grow"><div class="t1">${t}</div><div class="t2">${s}</div></div>${I('chev', 18, 2)}</a>`; sheet(`<h2>Add to your record</h2><div class="list">${r('#paid', 'rent', 'I paid rent', 'Then ask ' + esc(oLL()) + ' to confirm it', 'g', 'oNewPay')}${r('#repair-new', 'wrench', 'Something’s broken', 'Photos, dates and a report', 'a')}${r('#letter', 'mail', 'My rent is going up', 'Write a friendly letter back', 's')}${r('#bills', 'bolt', 'A utility bill', 'Keep track of what you use', '', 'oBillFrom')}</div>`); },
   oNewPay(el, e) { e.preventDefault(); O.editPay = null; closeSheet(); if (location.hash === '#paid') render(); else go('#paid'); }, oBillFrom(el, e) { e.preventDefault(); closeSheet(); go('#bills'); setTimeout(() => OACT.oBillNew({ dataset: {} }), 80); },
@@ -2914,7 +2919,7 @@ const ownStart = () => !DEMO && !JOIN && !!store.get('own-start', 0);
 const clearJoin = () => { store.set('join', ''); if (Q.get('join')) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} };
 function vWelcome() {
   const pv = H.preview, st = H.auth || {};
-  const who = pv ? `<div class="card gold" style="margin-bottom:14px"><div class="row"><span class="ico g">${I('home2')}</span><div class="grow"><div class="t2" style="margin:0">${esc(pv.landlord || 'Your landlord')} invited you to</div><div class="t1" style="font-size:17px">${esc([pv.unit, pv.place].filter(Boolean).join(' at '))}</div></div></div></div>` : '';
+  const who = pv ? `<div class="card gold" style="margin-bottom:14px"><div class="row"><span class="ico g">${I('home2')}</span><div class="grow"><div class="t2" style="margin:0">${esc(llSay(pv.landlord))} invited you to</div><div class="t1" style="font-size:17px">${esc([pv.unit, pv.place].filter(Boolean).join(' at '))}</div></div></div></div>` : '';
   let form;
   if (st.step === 'code') form = `<form id="codeF"><div class="t1" style="font-size:16px">Check your email</div><div class="t2" style="margin-bottom:12px">We sent a 6-digit code to <b style="color:var(--ink)">${esc(st.email)}</b>. It can take a minute. Check spam too.</div>
       <div class="otp">${[0, 1, 2, 3, 4, 5].map(i => `<input class="in" inputmode="numeric" maxlength="1" autocomplete="${i ? 'off' : 'one-time-code'}" aria-label="Digit ${i + 1}" data-otp="${i}">`).join('')}</div>
@@ -2931,9 +2936,12 @@ function vWelcome() {
     ${who}<div class="card" style="background:rgba(17,28,46,.92)">${form}</div>
     <p class="note" style="text-align:center;margin-top:14px">By continuing you agree to the <a href="/terms" style="text-decoration:underline">Terms</a> and <a href="/privacy" style="text-decoration:underline">Privacy Policy</a>.<br><a href="${ownStart() ? '?demo=own' : '?demo'}" style="color:var(--gold);font-weight:650">See a demo first</a></p></div></div>`;
 }
+/* a landlord has this person in a home's tenant file: one tap and they're in */
+const llSay = n => !n || n === 'Your' ? 'Your landlord' : n;   // no name typed yet
+const waitCard = () => (H.wait || []).slice(0, 2).map(w => `<div class="card gold" style="margin-bottom:16px"><div class="row"><span class="ico g">${I('home2')}</span><div class="grow"><div class="t2" style="margin:0">${esc(llSay(w.landlord))} has you down for</div><div class="t1" style="font-size:17px"><span data-nt>${esc([w.unit, w.place].filter(Boolean).join(' · '))}</span></div></div></div><div class="btns c2" style="margin-top:14px"><button class="btn pri" data-act="takeHome" data-id="${esc(w.id)}">Join my home</button><button class="btn" data-act="notHome" data-id="${esc(w.id)}">Not mine</button></div><div class="err" data-terr role="alert" style="min-height:0;margin:0"></div></div>`).join('');
 function vNoHome() {
   return `<div class="welcome">${heroHTML(310, true)}<div class="brand wb" style="justify-content:space-between"><span class="row" style="gap:10px"><img src="icon-192.png" alt="">Larenta</span>${langPick()}</div><div class="panel">
-    ${O.home ? back('#me', 'My home') : ''}${(H.bye || []).slice(0, 1).map(x => `<div class="card kg" style="margin-bottom:18px"><div class="t1">${x.name && x.name !== 'Your landlord' ? esc(first(x.name)) + ' closed their Larenta account' : 'Your landlord closed their Larenta account'}</div><div class="t2">${x.place ? `<span data-nt>${esc(x.place)}</span> · ` : ''}${fDay(String(x.at).slice(0, 10))}</div><div style="margin-top:8px">This home and its receipts are no longer in the app. You can keep your own rent record here, free.</div><div class="btns c2" style="margin-top:12px"><button class="btn pri" data-act="oOwn">Start my record</button><button class="btn" data-act="byeOk" data-id="${esc(x.id)}">OK</button></div></div>`).join('')}<h1 class="h1">Join your home</h1><p class="mut" style="margin:8px 0 18px">Type the invite code from your landlord, or open the invite link they sent you.</p>
+    ${O.home ? back('#me', 'My home') : ''}${(H.bye || []).slice(0, 1).map(x => `<div class="card kg" style="margin-bottom:18px"><div class="t1">${x.name && x.name !== 'Your landlord' ? esc(first(x.name)) + ' closed their Larenta account' : 'Your landlord closed their Larenta account'}</div><div class="t2">${x.place ? `<span data-nt>${esc(x.place)}</span> · ` : ''}${fDay(String(x.at).slice(0, 10))}</div><div style="margin-top:8px">This home and its receipts are no longer in the app. You can keep your own rent record here, free.</div><div class="btns c2" style="margin-top:12px"><button class="btn pri" data-act="oOwn">Start my record</button><button class="btn" data-act="byeOk" data-id="${esc(x.id)}">OK</button></div></div>`).join('')}${waitCard()}<h1 class="h1">Join your home</h1><p class="mut" style="margin:8px 0 18px">Type the invite code from your landlord, or open the invite link they sent you.</p>
     <form id="joinF" class="card"><div class="field" style="margin-top:0"><label for="jName">Your name</label><input class="in" id="jName" autocomplete="name" placeholder="First and last name" value="${esc((H.auth && H.auth.name) || '')}"></div>
       <div class="field"><label for="jCode">Invite code</label><input class="in code" id="jCode" autocapitalize="characters" autocomplete="off" placeholder="ABCD2345EF" value="${esc(JOIN)}" style="text-transform:uppercase"></div>
       <div class="err" id="jErr" role="alert">${esc(H.joinErr || '')}</div><button class="btn pri full" style="height:52px" type="submit">Join my home</button></form>
@@ -3164,7 +3172,7 @@ function render(keepScroll) {
   if (askLang()) { root.innerHTML = vLang(); afterRender('lang'); return; }
   if (!H.user && !DEMO) { root.innerHTML = vWelcome(); afterRender('welcome'); return; }
   const [k, arg] = (location.hash.slice(1) || 'home').split('/');
-  if (H.none) { const own = k === 'start' || (ownStart() && k !== 'join'); root.innerHTML = own ? vStart() : vNoHome(); afterRender('nohome'); if (!keepScroll) scrollTo(0, 0); return; }
+  if (H.none) { const own = (k === 'start' && !(H.wait || []).length) || (ownStart() && k !== 'join' && !(H.wait || []).length); root.innerHTML = own ? vStart() : vNoHome(); afterRender('nohome'); if (!keepScroll) scrollTo(0, 0); return; }
   navMove(k, curView);
   if (OWN()) { root.innerHTML = k === 'news' ? vNews() : oView(k, arg); dkAfter(k); curView = k; applyTone(); scrollTo(0, keepScroll ? y : 0); afterRender(k); return; }
   if (H.closed) { root.innerHTML = k === 'receipt' ? vReceipt(arg) : k === 'join' ? vNoHome() : vClosed(); afterRender('closed'); if (!keepScroll) scrollTo(0, 0); return; }
@@ -3442,7 +3450,7 @@ Object.assign(ACT, OACT);
 const textZoom = () => { const z = VIEW ? 1 : store.get('text', 1); document.documentElement.style.zoom = z === 1 ? '' : z; document.documentElement.style.setProperty('--z', z); dkSync(); };
 document.addEventListener('change', async e => { if (e.target.matches && e.target.matches('[data-langsel]') && await LG.set(e.target.value)) render(true); });
 async function sendCode(email, name) {
-  const { error } = await H.sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { role: 'tenant', name: name || '' }, emailRedirectTo: location.origin + location.pathname + (JOIN ? '?join=' + JOIN : ownStart() ? '?own' : '') } });
+  const { error } = await H.sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { role: 'tenant', name: name || '', ...(JOIN ? { join: JOIN } : {}) }, emailRedirectTo: location.origin + location.pathname + (JOIN ? '?join=' + JOIN : ownStart() ? '?own' : '') } });
   if (error) throw error;
 }
 document.addEventListener('click', e => {
@@ -3542,6 +3550,11 @@ const noteSource = () => {
 async function boot2() {
   noteSource();
   try { await api.load(); } catch (e) { console.warn(e); H.ready = true; $('#app').innerHTML = `<div class="page"><div class="empty" style="padding-top:120px"><div class="ico c">${I('alert', 26)}</div><div class="t1">Couldn’t load your home</div><div class="t2">Check your connection and try again.</div><button class="btn pri" style="margin-top:16px" data-again>Try again</button></div></div>`; return; }
+  if (H.none || OWN()) {
+    H.wait = (await live.waiting()).filter(w => !store.get('wait-no', []).includes(w.id));
+    const c = H.wait.find(w => w.via === 'code');   // they signed up from this home's invite link, so finish the job
+    if (c) { try { await live.take(c.id, (H.auth && H.auth.name) || store.get('pending-name', '') || ''); H.wait = []; H.joinErr = ''; SU.auto = true; await api.load(); } catch (e) { console.warn(e); } }
+  } else H.wait = [];
   H.chat = store.get('chat-' + (H.unit && H.unit.id), []);
   if (!H.none) clearJoin();
   H.ready = true; render(true);
