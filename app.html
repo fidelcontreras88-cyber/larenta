@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Fg5UEQ+9TmnjMR+5G4aKtBMgU3wpTrlTiZoQFTu/oIA=' 'sha256-tSND5KEh5EAsQiEPuAPrmq2iY3y7iDcTJ9U3vECTqOI=' 'sha256-xEANFfxHY+vNOh8a9Q1cHOqblQsLI//1auB1othd3Vk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com https://imagery.nationalmap.gov; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://api.weather.gov https://services2.arcgis.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Fg5UEQ+9TmnjMR+5G4aKtBMgU3wpTrlTiZoQFTu/oIA=' 'sha256-tSND5KEh5EAsQiEPuAPrmq2iY3y7iDcTJ9U3vECTqOI=' 'sha256-ilPvuqxyNGKJfmFdiYZ01h9Lav6OUfMsGE5uhwgF9/o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co https://maps.googleapis.com https://imagery.nationalmap.gov; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://api.weather.gov https://services2.arcgis.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta: The all-in-one app for self-managing landlords</title>
@@ -663,7 +663,7 @@ html.desk #v-rent>#rnSum{margin-top:22px}
 .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:8px 0}
 .rgrid .num{font-size:clamp(32px,10vw,46px)}.pos{color:var(--ok)}.neg{color:light-dark(#b3261e,#ff8a80)}
 .refund details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.refund summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
-.sa-t{margin-top:10px}.sa-t:empty,.sa-t tbody:empty{display:none}.sa-t td{padding-left:0;padding-right:0}.sa-t .sa-b td{font-weight:700;font-size:15.5px}.sa-h{margin:18px 0 0;font-size:16px}.sa-fill{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sa-fill .btn{min-height:44px}.sa-ask{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px}.sa-ask p{margin:4px 0 0}.sa-ask .actions{margin:12px 0 0}.sa-ln{background:none;border:0;padding:8px 4px;margin:-8px 0;color:var(--acc);font:inherit;font-weight:600;cursor:pointer}
+.sa-t{margin-top:10px}.sa-t:empty,.sa-t tbody:empty{display:none}.sa-t td{padding-left:0;padding-right:0}.sa-t .sa-b td{font-weight:700;font-size:15.5px}.sa-t .sa-m td{color:var(--mut)}#rEdit .grid2{align-items:end}.sa-h{margin:22px 0 0;font-size:16px}.sa-fill{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sa-fill .btn{min-height:44px}.sa-ask{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px}.sa-ask p{margin:4px 0 0}.sa-ask .actions{margin:12px 0 0}.sa-ln{background:none;border:0;padding:8px 4px;margin:-8px 0;color:var(--acc);font:inherit;font-weight:600;cursor:pointer}
 .math td{font-size:14px}.math tr.h td{font-weight:700;padding-top:12px;border-bottom:2px solid var(--ink)}
 .mass span{display:flex;align-items:flex-end;padding:8px 10px;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
@@ -727,18 +727,32 @@ select{max-width:100%;text-overflow:ellipsis;padding-right:34px}option{white-spa
     <div class="rgrid"><div><span class="small mut">Federal</span><div class="num" id="rFed">—</div></div><div class="st-only"><span class="small mut">State</span><div class="num" id="rWi">—</div></div></div>
     <div id="rTotal" style="font-weight:600"></div>
     <div class="small mut" id="rSoFar" style="margin-top:4px" hidden></div>
-    <details id="rEdit"><summary>Your income &amp; withholding (from your W-2s)</summary>
+    <details id="rEdit"><summary>Your income &amp; withholding</summary>
       <div class="grid2">
         <div><label for="iFil">Filing status</label><select id="iFil" data-s="filing"><option value="single">Single</option><option value="mfj">Married filing jointly</option></select></div>
         <div><label for="iKids">Children under 17</label><input id="iKids" data-s="kids" type="number" inputmode="numeric" min="0"></div>
+      </div>
+      <h4 class="sa-h">From your W-2</h4>
+      <div class="grid2">
         <div><label for="iWag">W-2 wages (box 1)</label><input id="iWag" data-s="wages" type="number" inputmode="decimal" placeholder="0"></div>
-        <div><label for="iOth">Other income</label><input id="iOth" data-s="otherIncome" type="number" inputmode="decimal" placeholder="interest, side jobs"></div>
+        <div><label for="iOt">Overtime premium (box 12, code TT)</label><input id="iOt" data-s="otPrem" type="number" inputmode="decimal" placeholder="the extra half"></div>
         <div><label for="iFw">Federal tax withheld (box 2)</label><input id="iFw" data-s="fedWithheld" type="number" inputmode="decimal" placeholder="0"></div>
         <div class="st-only"><label for="iWw">State tax withheld (box 17)</label><input id="iWw" data-s="wiWithheld" type="number" inputmode="decimal" placeholder="0"></div>
-        <div><label for="iFe">Federal estimated payments</label><input id="iFe" data-s="fedEst" type="number" inputmode="decimal" placeholder="0"></div>
-        <div class="st-only"><label for="iWe">State estimated payments</label><input id="iWe" data-s="wiEst" type="number" inputmode="decimal" placeholder="0"></div>
-        <div><label for="iOt">Overtime premium (box 12, code TT)</label><input id="iOt" data-s="otPrem" type="number" inputmode="decimal" placeholder="the extra half"></div>
+      </div>
+      <h4 class="sa-h">From your last pay stub</h4>
+      <p class="small mut" style="margin:2px 0 0">For the year ahead. What comes out of one check now.</p>
+      <div class="grid2">
+        <div><label for="sPf">Federal tax per check</label><input id="sPf" data-s="payFed" type="number" inputmode="decimal" placeholder="0"></div>
+        <div class="st-only"><label for="sPs">State tax per check</label><input id="sPs" data-s="payState" type="number" inputmode="decimal" placeholder="0"></div>
+        <div style="grid-column:1/-1"><label for="sPn">How often you’re paid</label><select id="sPn" data-s="payN"><option value="">Pick one</option><option value="52">Every week</option><option value="26">Every two weeks</option><option value="24">Twice a month</option><option value="12">Once a month</option></select></div>
+      </div>
+      <h4 class="sa-h">Only if you have these</h4>
+      <p class="small mut" style="margin:2px 0 0">Most people leave them blank. Your rent is already counted.</p>
+      <div class="grid2">
+        <div><label for="iOth">Other income, not rent</label><input id="iOth" data-s="otherIncome" type="number" inputmode="decimal" placeholder="interest, side jobs"></div>
         <div><label for="iCh">Charitable gifts</label><input id="iCh" data-s="charity" type="number" inputmode="decimal" placeholder="0"></div>
+        <div><label for="iFe">Tax you mailed the IRS yourself</label><input id="iFe" data-s="fedEst" type="number" inputmode="decimal" placeholder="0"></div>
+        <div class="st-only"><label for="iWe">Tax you mailed the state yourself</label><input id="iWe" data-s="wiEst" type="number" inputmode="decimal" placeholder="0"></div>
       </div>
       <label class="chk"><input type="checkbox" id="iQ" data-s="qbi250"> I spend 250+ hours a year on the rentals (20% QBI deduction)</label>
     </details>
@@ -758,18 +772,16 @@ select{max-width:100%;text-overflow:ellipsis;padding-right:34px}option{white-spa
     <details id="sHow"><summary>How this is figured (you can adjust)</summary>
       <div class="grid2">
         <div><label for="sRent">Rent per month</label><input id="sRent" data-s="projRent" type="number" inputmode="decimal"></div>
-        <div><label for="sExp">Cash expenses per month</label><input id="sExp" data-s="projExp" type="number" inputmode="decimal"></div>
+        <div><label for="sExp">Write-off costs per month</label><input id="sExp" data-s="projExp" type="number" inputmode="decimal"></div>
       </div>
       <div class="sa-fill" id="sFill"></div>
-      <h4 class="sa-h">From your last pay stub</h4>
-      <p class="small mut" style="margin:2px 0 0">Optional. Use these if the tax taken out of your checks has changed.</p>
-      <div class="grid2">
-        <div><label for="sPf">Federal tax per check</label><input id="sPf" data-s="payFed" type="number" inputmode="decimal" placeholder="0"></div>
-        <div class="st-only"><label for="sPs">State tax per check</label><input id="sPs" data-s="payState" type="number" inputmode="decimal" placeholder="0"></div>
-        <div style="grid-column:1/-1"><label for="sPn">How often you’re paid</label><select id="sPn" data-s="payN"><option value="">Pick one</option><option value="52">Every week</option><option value="26">Every two weeks</option><option value="24">Twice a month</option><option value="12">Once a month</option></select></div>
-      </div>
-      <table class="math"><tbody id="sMath"></tbody></table>
-      <p class="small mut">Rent is your latest month's rent roll. Expenses are this year's recurring costs (mortgage interest, PMI, insurance, property tax, utilities) per month the building was rented, at the rental share. Repairs and one-time costs are left out, so this leans safe. Clear a box to go back to the automatic number.</p>
+      <h4 class="sa-h">What’s in the costs</h4>
+      <p class="small mut" style="margin:2px 0 0">Per month, for the part you rent out. Paying down your loan isn’t a write-off. Repairs are left out because they change.</p>
+      <table class="math sa-t"><tbody id="sParts"></tbody></table>
+      <div id="sPartsN"></div>
+      <h4 class="sa-h">The year</h4>
+      <table class="math sa-t"><tbody id="sMath"></tbody></table>
+      <p class="small mut">Clear the rent or costs box to go back to Larenta’s own number.</p>
     </details>
   </div>
   <div class="card ye" id="hYear" hidden></div>
@@ -3820,18 +3832,21 @@ function payCover(Y,net){const st=S.profile.settings,n=+st.payN||0,pf=n*(+st.pay
   let sw=stub&&st.payState!==''&&st.payState!=null?ps:+st.wiWithheld||0;const z=calcReturn(false,{Y,net:0,fed,st:sw}),guess=!sw&&z.stTax>0;if(guess)sw=z.stTax;
   const a=calcReturn(true,{Y,net,fed,st:sw}),fr=fed-a.tax,sr=sw-a.stTax,up=v=>Math.max(0,v);
   return{fed,sw,stub,guess,n,pay:z.tax+z.stTax,add:a.tax+a.stTax-z.tax-z.stTax,fr,sr,short:up(-fr)+up(-sr),back:up(fr)+up(sr),ot:a.ot}}
+/* a year of interest straight from the loan details, so lump entries like "paid Jan to Nov" don't throw the month off */
+function loanYr(p,Y){const L=loanOf(p.loanStart||p.bought?p:{...p,bought:p.inService}),R=N(p.loanRate)/1200;if(!L||!R)return null;let t=0;for(let m=Y*12;m<Y*12+12;m++)t+=Math.max(0,L.bal(m))*R;return t>0?t:null}
 function projection(){const now=new Date(),TY=now.getMonth()===11?NOW_YEAR+1:NOW_YEAR,st=S.profile.settings;
-  const REC=['mortgage','insurance','taxes','utilities','management','advertising','interest'];let rent=0,exp=0;
+  const REC=['mortgage','insurance','taxes','utilities','management','advertising','interest'];let rent=0,exp=0;const parts={},miss=[],put=(k,v)=>{exp+=v;parts[k]=(parts[k]||0)+v};
   for(const p of [...props(),{id:'general'}]){const pe=S.entries.filter(e=>run12(e)&&(e.prop===p.id||(p.id==='general'&&!propById(e.prop))));
     const inc=pe.filter(e=>e.kind==='income').sort((a,b)=>rentYm(b).localeCompare(rentYm(a)));let lm=inc.length?rentYm(inc[0]):null;if(lm&&lm>ymNow()&&inc.some(e=>rentYm(e)<=ymNow()))lm=ymNow();
     {const mr=m=>inc.filter(e=>rentYm(e)===m).reduce((a,e)=>a+(+e.amount||0),0);let r0=lm?mr(lm):0;if(lm===ymNow()&&now.getDate()<=10)r0=Math.max(r0,mr(ymAdd(lm,-1)));const nr=p.nextRent;rent+=nr!==undefined&&nr!==''&&nr!=null?(+nr||0):r0}
-    {const X=pe.filter(e=>e.kind==='expense'&&REC.includes(e.cat)&&(e.treat==='expense'||e.treat==='dm'||!e.treat)),g=runRate(X,runMonths(X,p),e=>share(e,TY));for(const k in g)exp+=g[k]}if(p.nextUtil!==undefined&&p.nextUtil!==''&&p.nextUtil!=null)exp+=((+p.nextUtil||0)-(+p.utilNow||0))*rentalPct(p,TY)}
+    {const X=pe.filter(e=>e.kind==='expense'&&REC.includes(e.cat)&&(e.treat==='expense'||e.treat==='dm'||!e.treat)),g=runRate(X,runMonths(X,p),e=>share(e,TY)),rp=p.id==='general'?1:rentalPct(p,TY),li=p.id==='general'?null:loanYr(p,TY);if(li)g.mortgage=li/12*rp;
+      if(p.id!=='general'&&rp>0&&(N(p.price)||inc.length)){if(!g.taxes){if(N(p.propTax)>0)g.taxes=N(p.propTax)/12*rp;else miss.push([p.name,'taxes'])}if(!g.insurance)miss.push([p.name,'insurance'])}for(const k in g)put(k,g[k])}if(p.nextUtil!==undefined&&p.nextUtil!==''&&p.nextUtil!=null)put('utilities',((+p.nextUtil||0)-(+p.utilNow||0))*rentalPct(p,TY))}
   const autoRent=Math.round(rent),autoExp=Math.round(exp),num=v=>v!==''&&v!=null&&!isNaN(+v);
   const mRent=num(st.projRent)?+st.projRent:autoRent,mExp=num(st.projExp)?+st.projExp:autoExp;
   let dep=0;props().forEach(p=>dep+=bldg(p,TY).dep);S.entries.forEach(e=>{if(e.kind==='expense'&&['b27','p5','l15'].includes(e.treat))dep+=capDep(e,TY,true)});
   const profit=12*(mRent-mExp)-dep,rate=((+st.fedRate||0)+(+st.wiRate||0))/100,w=payCover(TY,profit),annual=w?w.short:Math.max(0,profit)*rate,monthly=annual/12;
-  const elapsed=TY>NOW_YEAR?0:now.getMonth()+1,saved=+st['saved'+TY]||0,noTax=!num(st.projExp)&&!S.entries.some(e=>e.cat==='taxes'&&run12(e)),typed=num(st.projRent)||num(st.projExp);
-  return{TY,autoRent,autoExp,mRent,mExp,dep,profit,rate,annual,monthly,elapsed,shouldHave:monthly*elapsed,saved,noTax,typed,w}}
+  const elapsed=TY>NOW_YEAR?0:now.getMonth()+1,saved=+st['saved'+TY]||0,noTax=!num(st.projExp)&&miss.some(x=>x[1]==='taxes'),typed=num(st.projRent)||num(st.projExp);
+  return{TY,autoRent,autoExp,mRent,mExp,dep,profit,rate,annual,monthly,elapsed,shouldHave:monthly*elapsed,saved,noTax,typed,w,parts,miss}}
 function renderSetAside(){const P=projection(),st=S.profile.settings,w=P.w,ok=w&&w.short<1;
   $('#sTitle').textContent=`Tax set-aside for ${P.TY}`;$('#sMonthly').textContent=money(P.monthly)+' / month';HM.set={l:`Set aside for ${P.TY}`,v:money(P.monthly)+'/mo'};
   $('#sLine').textContent=w?(ok?(P.profit>0?'Your paychecks already cover the tax on your rentals.':'Nothing extra to set aside. Your paychecks cover it.')
@@ -3847,7 +3862,7 @@ function renderSetAside(){const P=projection(),st=S.profile.settings,w=P.w,ok=w&
   if(P.noTax&&!ok)L.push('Property tax isn\'t logged yet. Once it is, this number drops.');
   if(!w)L.push('Move this into a separate savings account each month. Recheck every quarter.');
   else if(!ok)L.push(w.n?`Move it into savings each month, or have payroll take out about ${money(w.short/w.n)} more per check (W-4, step 4c).`:'Move it into savings each month, or have payroll take out more (W-4, step 4c).');
-  $('#sNote').innerHTML=L.map(x=>`<span>${esc(x)}</span>`).join(' ');
+  $('#sNote').innerHTML=L.map(x=>`<span>${esc(x)}</span>`).join(' ')+` <button class="sa-ln" type="button" data-payopen>${w?'Update my pay':'Count my paychecks'}</button>`;
   $('#sTyped').hidden=!P.typed;if(P.typed)$('#sTypedT').textContent=`Uses ${money(P.mRent)} rent and ${money(P.mExp)} costs a month, the way you set them.`;
   {const q=pctAsk(P.TY),el=$('#sAsk');el.hidden=!q;if(q)el.innerHTML=`<b>${esc(q.p.name)}</b><p>${esc(`Counted as ${q.now}% rental. Going by its units, ${P.TY} would be ${q.auto}%.`)}</p><div class="actions"><button class="btn sm pri" type="button" data-pctuse="${esc(q.p.id)}">${esc(`Use ${q.auto}% for ${P.TY}`)}</button><button class="btn sm" type="button" data-pctkeep="${esc(q.p.id)}">${esc(`Keep ${q.now}%`)}</button></div>`}
   $('#sSave').hidden=!!ok&&!P.saved;
@@ -3855,12 +3870,17 @@ function renderSetAside(){const P=projection(),st=S.profile.settings,w=P.w,ok=w&
   $('#sProg').innerHTML=ok?'':`<div class="small">${P.elapsed?`Should have saved by now: <b>${esc(money(P.shouldHave))}</b>`:`Goal for the year: <b>${esc(money(P.annual))}</b>`} · saved ${esc(money(P.saved))}</div><div style="height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:${pct.toFixed(1)}%;background:var(--ok)"></i></div>`;
   $('#sSavedLab').textContent=`Saved for ${P.TY} so far`;
   const R=(l,v)=>`<tr><td>${esc(l)}</td><td class="n">${esc(money(v))}</td></tr>`;
-  $('#sMath').innerHTML=R('Rent × 12',P.mRent*12)+R('Cash expenses × 12',-P.mExp*12)+R(`Depreciation in ${P.TY}`,-P.dep)+R('Projected rental profit',P.profit)+(w?'':R('Tax on it',P.annual))+(w&&w.ot?R('Overtime deduction (federal)',-w.ot):'');
+  $('#sMath').innerHTML=R('Rent × 12',P.mRent*12)+R('Write-off costs × 12',-P.mExp*12)+R(`Depreciation in ${P.TY}`,-P.dep)+R('Projected rental profit',P.profit)+(w?'':R('Tax on it',P.annual))+(w&&w.ot?R('Overtime deduction (federal)',-w.ot):'');
+  {const NM={mortgage:'Mortgage interest',insurance:'Insurance and PMI',taxes:'Property tax',utilities:'Utilities, internet and phone',management:'Management fees',advertising:'Advertising',interest:'Other interest'},Z=Object.entries(P.parts).filter(x=>Math.round(x[1])>0).sort((a,b)=>b[1]-a[1]);
+  $('#sParts').innerHTML=Z.map(([k,v])=>R(NM[k]||CATN[k]||k,v)).join('')+P.miss.slice(0,4).map(([n,k])=>`<tr class="sa-m"><td>${esc(k==='taxes'?`Property tax, ${n}`:`Insurance, ${n}`)}</td><td class="n">Not logged</td></tr>`).join('')+`<tr class="sa-b"><td>From your records</td><td class="n">${esc(money(P.autoExp))}</td></tr>`;
+  const ty=st.projExp!==''&&st.projExp!=null&&!isNaN(+st.projExp);$('#sPartsN').innerHTML=ty&&Math.abs(P.mExp-P.autoExp)>=5?`<p class="small mut" style="margin:10px 0 0"><span>${esc(`The box says ${money(P.mExp)}, so that’s the number in use.`)}</span>${P.miss.length?'':` <button class="sa-ln" type="button" data-sxfill>${esc(`Use ${money(P.autoExp)}`)}</button>`}</p>`:''}
   {const q=props().map(potential),cur=Math.round(q.reduce((a,x)=>a+x.cur,0)),full=Math.round(q.reduce((a,x)=>a+x.full,0));$('#sFill').innerHTML=(cur>0?[[cur,'Rented now'],[full,'Every unit rented']]:[]).filter((x,i)=>!i||x[0]!==cur).map(x=>`<button class="btn sm" type="button" data-sfill="${x[0]}"><span>${x[1]}</span> <b>${esc(money(x[0]))}</b></button>`).join('')}
-  if(!$('#setCard').contains(document.activeElement)){$('#sRent').value=st.projRent??'';$('#sRent').placeholder=String(P.autoRent);$('#sExp').value=st.projExp??'';$('#sExp').placeholder=String(P.autoExp);$('#sSaved').value=st['saved'+P.TY]??'';$('#sPf').value=st.payFed??'';$('#sPs').value=st.payState??'';$('#sPn').value=st.payN||''}}
+  if(!$('#setCard').contains(document.activeElement)){$('#sRent').value=st.projRent??'';$('#sRent').placeholder=String(P.autoRent);$('#sExp').value=st.projExp??'';$('#sExp').placeholder=String(P.autoExp);$('#sSaved').value=st['saved'+P.TY]??''}}
 /* a typed-in rental % that no longer matches who lives there: ask once */
 function pctAsk(Y){for(const p of props()){const o=parseFloat(p.rentalPctOverride);if(isNaN(o)||p.pctOK||+p.pctThru||!p.inService||yOf(p.inService)>=Y)continue;const a=Math.round(rentalPct({...p,rentalPctOverride:''},Y)*100),now=Math.round(o);if(a!==now)return{p,auto:a,now}}return null}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pctuse],[data-pctkeep],[data-sfill],[data-sopen]');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pctuse],[data-pctkeep],[data-sfill],[data-sopen],[data-payopen],[data-sxfill]');if(!b)return;
+  if(b.dataset.payopen!==undefined){hmOpen('refundCard',true);const d=$('#rEdit');d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),90);return}
+  if(b.dataset.sxfill!==undefined){S.profile.settings.projExp='';$('#sExp').value='';renderRefund();renderMoney();saveProfile();return}
   if(b.dataset.sopen!==undefined){const d=$('#sHow');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.sfill){S.profile.settings.projRent=+b.dataset.sfill;$('#sRent').value=b.dataset.sfill;renderRefund();renderMoney();saveProfile();return}
   const p=propById(b.dataset.pctuse||b.dataset.pctkeep);if(!p)return;const Y=projection().TY;
@@ -3869,7 +3889,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 $('#setCard').addEventListener('input',e=>{const t=e.target,P=projection();const key=t.id==='sSaved'?'saved'+P.TY:t.dataset.s;if(!key)return;
   S.profile.settings[key]=t.value===''?'':+t.value;renderRefund();renderMoney();saveProfile()});
 const refTxt=v=>v>=0?'Refund '+money(v):'Owe '+money(-v);
-function renderRefund(){{const k=$('#rBrk');if(k)k.textContent=fedY().y===2027?'Uses 2027 federal brackets.':'Uses 2026 federal brackets.'}const sc=stCode();stMigrate();renderSetAside();const st=S.profile.settings,a=calcReturn(true),b=calcReturn(false);{const w=$('#rWi');if(w)w.parentElement.style.display=stHasTax()?'':'none';const l1=$('label[for=iWw]'),l2=$('label[for=iWe]');if(l1)l1.textContent=stName()+' tax withheld (box 17)';if(l2)l2.textContent=stName()+' estimated payments'}
+function renderRefund(){{const k=$('#rBrk');if(k)k.textContent=fedY().y===2027?'Uses 2027 federal brackets.':'Uses 2026 federal brackets.'}const sc=stCode();stMigrate();renderSetAside();const st=S.profile.settings,a=calcReturn(true),b=calcReturn(false);{const w=$('#rWi');if(w)w.parentElement.style.display=stHasTax()?'':'none';const l1=$('label[for=iWw]'),l2=$('label[for=iWe]');if(l1)l1.textContent=stName()+' tax withheld (box 17)';if(l2)l2.textContent='Tax you mailed '+stName()+' yourself'}
   const set=(id,v)=>{const el=$(id);el.textContent=money(Math.abs(v));el.className='num'+(v>=0?' pos':'');el.previousElementSibling.textContent=(id==='#rFed'?'Federal':stName())+(v>=0?' refund':' you owe')};
   const has=(+st.wages||0)+(+st.otherIncome||0)+(+st.fedWithheld||0)+(+st.wiWithheld||0)>0;
   set('#rFed',a.fedRef);set('#rWi',a.wiRef);{const lab=$('#refundCard .lab');if(lab)lab.innerHTML=has?`Estimated <span class="yr">${S.year}</span> tax refund`:`Estimated <span class="yr">${S.year}</span> tax on your rentals`}
@@ -3886,7 +3906,7 @@ function renderRefund(){{const k=$('#rBrk');if(k)k.textContent=fedY().y===2027?'
    +R(a.ded===a.itemized&&a.itemized>FSTD[a.f]?'Itemized deductions (your home’s share of interest + taxes)':'Standard deduction',-a.ded)+(a.ot?R('Overtime deduction',-a.ot):'')+(a.qbi?R('20% QBI deduction',-a.qbi):'')+R('Taxable income',a.ti)+R('Income tax',a.gross)+(a.ctc?R('Child tax credit',-a.ctc):'')+R('Withheld + estimated payments',a.paid)+R(a.fedRef>=0?'Federal refund':'Federal owed',Math.abs(a.fedRef))
    +(stCode()==='WI'?R('Wisconsin','',1)+R('Wisconsin income (no bonus depreciation)',a.wagi)+R('Wisconsin standard deduction',-a.wstd)+R('Exemptions',-a.ex)+R('Taxable income',a.wti)+R('Wisconsin tax',a.wtax)+R('Withheld + estimated payments',a.wpaid)+R(a.wiRef>=0?'Wisconsin refund':'Wisconsin owed',Math.abs(a.wiRef)):(a.sx.none?R(stName(),'',1)+`<tr><td colspan="2" class="small mut">${esc((stInfo()||{}).note||stName()+' has no state income tax on wages or rental income.')}</td></tr>`:R(stName(),'',1)+R(stName()+' income (starts from federal AGI)',a.sx.agi)+(a.sx.sd?R('Standard deduction',-a.sx.sd):'')+(a.sx.ex?R('Exemptions',-a.sx.ex):'')+R('Taxable income',a.sx.ti)+(a.sx.cr?R('Tax before credits',a.sx.pre)+R('Exemption / deduction credits',-a.sx.cr):'')+R(stName()+' tax',a.sx.tax)+R('Withheld + estimated payments',a.wpaid)+R(a.wiRef>=0?stName()+' refund':stName()+' owed',Math.abs(a.wiRef))+`<tr><td colspan="2" class="small mut">Based on ${esc(stName())}’s 2026 rates and standard amounts. Leaves out ${(stInfo()||{}).local?'city and county income taxes, ':''}state credits and state-only adjustments (some states don’t allow federal bonus depreciation).</td></tr>`))
    +R('Your rentals','',1)+R('Rent collected',totals().inc)+R('All deductions (federal)',-totals().dedF)+R('Your home’s share of interest (itemized)',a.pi.int)+R('Your home’s share of property tax',a.pi.tax);
-  if(!$('#refundCard').contains(document.activeElement)){$$('#refundCard [data-s]').forEach(el=>{const v=st[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else el.value=v??(el.tagName==='SELECT'?'single':'')})}}
+  if(!$('#refundCard').contains(document.activeElement)){$$('#refundCard [data-s]').forEach(el=>{const v=st[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else el.value=v??(el.dataset.s==='filing'?'single':'')})}}
 
 /* ---------- themes ---------- */
 const THEMES=[
