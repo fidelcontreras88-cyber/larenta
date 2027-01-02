@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eUGs2TkZnZjfFZrO3EilGbb91DgosAxKvLX9ZMGWo28='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-stNrk8sUzb/y9dfimn3F/Zse9QZH6Kb1XfAzcqQ6xwc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co; media-src 'self' data: blob:; connect-src 'self' data: blob: https://qaahczahhuuiustpzpph.supabase.co wss://qaahczahhuuiustpzpph.supabase.co https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Larenta Home</title>
 <meta name="description" content="Your home, all in one place: pay rent, ask for repairs, get receipts and see building news from your landlord.">
@@ -769,7 +769,7 @@ function demoSeed() {
       landlord: { name: 'Alex Morgan', phone: '(217) 555-0142', email: 'alex@example.com', photo: 'demo:alex' }, rent: 1200, due: 1, lmr: { amt: 1200, month: '' },
       lease: { start: leaseStart, end: leaseEnd, type: 'Fixed term' }, deposit: 1200, mailbox: 'Box 2 · code 4173', keys: '2 front door, 1 mailbox', parking: 'Spot 2 behind the building',
       pets: 'One cat is OK', utilsIn: ['heat', 'electric', 'gas', 'water', 'trash'], insurance: { need: true, has: true }, emergency: { name: 'Riley Lee', phone: '(217) 555-0199' },
-      pay: { venmo: 'Alex-Morgan-Rentals', cashapp: '$AlexMRentals', zelle: 'alex@example.com', paypal: 'alexmrentals', note: 'Put “Unit 2 rent” in the note.' },
+      pay: { venmo: 'Alex-Morgan-Rentals', cashapp: '$AlexMRentals', zelle: 'alex@example.com', paypal: 'alexmrentals', cash: 1, cashNote: 'Any evening after 5. Text me first.', note: 'Put “Unit 2 rent” in the note.' },
       months, pays: pays.reverse(), bills: { on: true, list: bills, use: { gas: dUse('gas'), electric: dUse('electric') }, avg: { n: 6, amt: 224, use: [{ t: 'electric', u: 'kWh', v: 428 }], in: leaseStart.slice(0, 7) }, why: { b: 198, n: 244, p: 17, w: 8, u: 21, k: 0, x: 0, hot: false, known: true, from: leaseStart.slice(0, 7), mode: 'rent', early: false, unsure: false, pos: 1, hi: { ym: ymAdd(ym, -1), exp: 262, cold: true } } }, market: { low: 1350, high: 1500, note: '2-bed places nearby with utilities included' }, updated: new Date().toISOString(),
     }, updated_at: new Date().toISOString(),
   };
@@ -1570,13 +1570,14 @@ function payMethods() {
   if (p.cashapp) L.push(['cashapp', 'Cash App', '#00C244', '$']);
   if (p.zelle) L.push(['zelle', 'Zelle', '#6D1ED4', 'Z']);
   if (p.paypal) L.push(['paypal', 'PayPal', '#1A5FB4', 'P']);
+  if (p.cash) L.push(['cash', 'Cash', '#9A7420', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>']);
   return L;
 }
 function vRent() {
   const r = rentInfo(), s = U(), M = (s.months || []).filter(m => m.ym <= ymNow() || early(m)).sort((a, b) => b.ym.localeCompare(a.ym)), st = streak(), ll = LL(), PM = payMethods();
   const rc = H.items.filter(i => i.kind === 'receipt');
   let h = `<div class="page">${ph('Rent', I('pin', 14, 2) + esc((s.street || '') + (s.unit ? ' · ' + s.unit : '')))}<div style="margin-top:12px">${rentCard(true)}</div>`;
-  if (PM.length) h += `<div class="eyebrow">Pay with</div><div class="chips">${PM.map(([k, l, c, g]) => `<button class="chip" data-act="pay" data-m="${k}"><span class="logo" style="background:${c}">${g}</span>${l}</button>`).join('')}</div><div class="note">${esc(s.pay && s.pay.note || 'Opens the app with your rent filled in.')}</div>`;
+  if (PM.length) h += `<div class="eyebrow">Pay with</div><div class="chips">${PM.map(([k, l, c, g]) => `<button class="chip" data-act="pay" data-m="${k}"><span class="logo" style="background:${c}">${g}</span>${l}</button>`).join('')}</div><div class="note">${esc(s.pay && s.pay.note || (PM.some(x => x[0] !== 'cash') ? 'Opens the app with your rent filled in.' : ll + ' takes cash in person.'))}</div>`;
   else h += `<div class="card flat" style="margin-top:12px"><div class="t2" style="margin:0">${esc(ll)} hasn’t added payment apps yet. Pay the way you normally do, then tap <b>I paid</b> so ${esc(ll)} can confirm.</div></div>`;
   { const rn = rentNote(); if (rn) h += `<a class="card tight row" href="#notice/${esc(rn.id)}" style="margin-top:12px"><span class="ico s">${I('cal')}</span><div class="grow"><div class="t1">${money(rn.data.to)} from ${fDay(rn.data.start)}</div><div class="t2">See ${esc(ll)}’s notice</div></div>${I('chev', 18, 2)}</a>`; }
   if (st >= 2) {
@@ -1619,7 +1620,7 @@ function vPaid() {
   (s.months || []).filter(m => m.ym <= ymNow() && (m.st === 'm' || m.st === 'h')).forEach(m => opts.push(m.ym));
   [ymNow(), ymAdd(ymNow(), 1)].forEach(m => { if (!opts.includes(m)) opts.push(m); });
   const month = pre.month || (r.none ? ymNow() : r.month), amt = pre.amount != null ? pre.amount : (r.none ? N(s.rent) : (r.amount || r.rent));
-  const methods = PM.map(x => x[1]).concat(['Cash', 'Check', 'Bank transfer', 'Other']);
+  const methods = [...new Set(PM.map(x => x[1]).concat(['Cash', 'Check', 'Bank transfer', 'Other']))];
   const m0 = pre.method || (PM[0] ? PM[0][1] : 'Cash');
   return `<div class="page">${back('#rent', 'Rent')}${ph('I paid', 'Tell ' + esc(LL()) + ' so they can confirm and send your receipt')}
     <form id="paidF" class="card" style="margin-top:12px" autocomplete="off">
@@ -1627,7 +1628,8 @@ function vPaid() {
       <div class="field"><label for="pMonth">For</label><select class="in" id="pMonth">${opts.map(m => `<option value="${m}"${m === month ? ' selected' : ''}>${mon(m)} ${m.slice(0, 4)} rent</option>`).join('')}</select></div>
       <div class="field"><span class="lab">How you paid</span><div class="chips" id="pMeth">${methods.map(m => `<button type="button" class="chip" aria-pressed="${m === m0}" data-act="chipPick" data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
       <div class="field"><label for="pDate">Date you paid</label><input class="in" type="date" id="pDate" value="${today()}" max="${today()}"></div>
-      <div class="field"><span class="lab">Screenshot of the payment <span class="dim">(optional)</span></span><label class="drop" id="pDrop">${I('camera', 22)} Add a screenshot<input type="file" accept="image/*" id="pShot" hidden></label><div class="shots" id="pShots"></div><div class="note">A screenshot from Venmo, Zelle or your bank helps ${esc(LL())} match your payment faster.</div></div>
+      <div class="card flat" id="pCash" style="margin-top:14px"${m0 === 'Cash' ? '' : ' hidden'}><div class="t2" style="margin:0">Send this while you’re still with ${esc(LL())} if you can. They can confirm it right there, and you get your receipt before you go.</div></div>
+      <div class="field" id="pShotF"${m0 === 'Cash' ? ' hidden' : ''}><span class="lab">Screenshot of the payment <span class="dim">(optional)</span></span><label class="drop" id="pDrop">${I('camera', 22)} Add a screenshot<input type="file" accept="image/*" id="pShot" hidden></label><div class="shots" id="pShots"></div><div class="note">A screenshot from Venmo, Zelle or your bank helps ${esc(LL())} match your payment faster.</div></div>
       <div class="field"><label for="pNote">Note <span class="dim">(optional)</span></label><input class="in" id="pNote" placeholder="Like “sent from my partner’s Zelle”"></div>
       <div class="err" id="pErr" role="alert"></div>
       <button class="btn pri full" style="height:52px" type="submit">${I('send', 18, 2)} Send to ${esc(LL())}</button></form></div>${navHTML('rent')}`;
@@ -2948,6 +2950,7 @@ function answer(q) {
   if (/^\s*(hi|hello|hey|hola|good (morning|afternoon|evening))\b/.test(t)) return { text: `Hi ${first(myName())}! Ask me about rent, your lease, your mailbox, trash day, repairs or anything ${ll} has posted.` };
   if (has('thank')) return { text: 'Anytime!' };
   if (has('mailbox', 'mail code', 'mail key', ' mail ')) return s.mailbox ? { text: `Your mailbox: ${s.mailbox}.${s.keysMail ? ' Mailbox key: ' + s.keysMail + '.' : ''}`, acts: [{ label: 'Open My home', href: '#me' }] } : { text: `${ll} hasn’t added your mailbox info yet.`, acts: [{ label: 'Ask ' + ll, act: 'askLL', q }] };
+  if (has('cash') && !has('cash app', 'cashapp')) { const p = s.pay || {}; return p.cash ? { text: `Yes, ${ll} takes cash in person.${p.cashNote ? ' ' + p.cashNote : ''} Don’t leave it in a mailbox or under a door. When you hand it over, tap I paid so ${ll} can confirm it and send your receipt.`, acts: [{ label: 'I paid', href: '#paid', pri: true }] } : { text: `${ll} hasn’t said if they take cash.`, acts: [{ label: 'Ask ' + ll, act: 'askLL', q }] }; }
   if (has('venmo', 'zelle', 'cash app', 'cashapp', 'paypal', 'how do i pay', 'how to pay', 'pay rent', 'pay my rent', 'payment app')) {
     const pm = payMethods(), p = s.pay || {};
     return pm.length ? { text: `You can pay ${ll} with ${pm.map(x => x[1]).join(', ').replace(/, ([^,]*)$/, ' or $1')}.${p.zelle ? ' Zelle goes to ' + p.zelle + '.' : ''}${p.note ? ' ' + p.note : ''} After you pay, tap I paid so ${ll} can confirm and send a receipt.`, acts: [{ label: 'Pay rent', act: 'pay', pri: true }, { label: 'I paid', href: '#paid' }] } : { text: `${ll} hasn’t added payment apps yet. Pay the way you normally do, then tap I paid.`, acts: [{ label: 'I paid', href: '#paid', pri: true }] };
@@ -3230,7 +3233,9 @@ function paySheet(k0) {
   let k = k0 || PM[0][0];
   const draw = el => {
     const m = PM.find(x => x[0] === k) || PM[0], v = N($('#psAmt', el) ? $('#psAmt', el).value : amt) || amt;
-    $('#psBody', el).innerHTML = k === 'zelle'
+    $('#psBody', el).innerHTML = k === 'cash'
+      ? `<div class="card flat" style="margin-top:12px"><div class="t1">Give ${money2(v)} to ${esc(LL())} in person</div>${p.cashNote ? `<div class="t2" style="margin-top:6px;color:var(--ink)" data-nt>${esc(p.cashNote)}</div>` : `<div class="t2" style="margin-top:6px">Message ${esc(LL())} to agree on a time and place.</div>`}<div class="t2" style="margin-top:8px">Don’t leave cash in a mailbox or under a door. Get your receipt before you go.</div></div>`
+      : k === 'zelle'
       ? `<div class="card flat" style="margin-top:12px"><div class="t2" style="margin:0">Zelle doesn’t open from a link. In your bank app, choose Zelle and send ${money2(v)} to:</div><div class="row" style="margin-top:10px"><b class="grow" style="font-size:17px;overflow-wrap:anywhere">${esc(p.zelle)}</b><button class="btn sm soft" data-act="copy" data-v="${esc(p.zelle)}">${I('copy', 16)} Copy</button></div></div>`
       : `<a class="btn pri full" style="height:54px;margin-top:14px" href="${esc(payLink(k, v))}" target="_blank" rel="noopener" data-act="payOpen">Open ${m[1]} ${I('out', 17, 2.4)}</a>`;
   };
@@ -3290,7 +3295,7 @@ const ACT = {
   pay(el, e) { e.preventDefault(); paySheet(el.dataset.m); },
   payOpen() { setTimeout(() => toast(I('check', 18) + ' Paid? Tap I paid so ' + esc(LL()) + ' can confirm.'), 1200); },
   copy(el) { navigator.clipboard && navigator.clipboard.writeText(el.dataset.v).then(() => toast(I('copy', 18) + ' Copied')).catch(() => {}); },
-  chipPick(el) { $$('.chip', el.parentElement).forEach(c => c.setAttribute('aria-pressed', String(c === el))); },
+  chipPick(el) { $$('.chip', el.parentElement).forEach(c => c.setAttribute('aria-pressed', String(c === el))); if (el.closest('#pMeth')) { const c = el.dataset.v === 'Cash'; $('#pCash').hidden = !c; $('#pShotF').hidden = c; } },
   code() { H.showCode = !H.showCode; render(true); },
   renew(el) { H.renewPick = el.dataset.v; go('#lease'); },
   renewPick(el) { H.renewPick = el.dataset.v; const n = $('#rnNote') ? $('#rnNote').value : ''; render(true); if ($('#rnNote')) $('#rnNote').value = n; },

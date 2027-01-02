@@ -144,7 +144,7 @@ function unitSnap(u) {
     pets: [u.petK ? lab(TN.PETS, u.petK) : '', u.pets || ''].filter(Boolean).join(' · '), utilsIn: u.utilsIn || [], insurance: ins,
     emergency: (u.emName || u.emPhone) && !(mine && HB.members.filter(m => m.unit_id === mine.id).length > 1) ? { name: u.emName || '', phone: u.emPhone || '' } : null,
     mine: mine && (HB.members.filter(m => m.unit_id === mine.id).length > 1 || HB.items.some(i => i.unit_id === mine.id && i.kind === 'contact' && i.data && i.data.setup)) ? null : { phone: u.phone || '', reach: u.reach || '', enter: u.enter || '', enterN: u.enterN || '', pay: u.pay || '', payName: u.payName || '' },
-    pay: { venmo: h.pay.venmo || '', cashapp: h.pay.cashapp || '', zelle: h.pay.zelle || '', paypal: h.pay.paypal || '', note: h.pay.note || '' },
+    pay: { venmo: h.pay.venmo || '', cashapp: h.pay.cashapp || '', zelle: h.pay.zelle || '', paypal: h.pay.paypal || '', note: h.pay.note || '', ...(h.pay.cash ? { cash: 1, cashNote: h.pay.cashNote || '' } : {}) },
     months, pays, bills, market: hu.market && N(hu.market.low) ? hu.market : null,
   };
 }
@@ -619,7 +619,8 @@ window.__hubCal = () => { if (!HB.loaded || window.__demo) return []; const out 
   for (const b of HB.board) { const d = b.data || {}; if ((b.kind === 'reminder' || b.kind === 'alert') && d.date) out.push({ d: d.date, tm: /^\d{2}:\d{2}/.test(d.time || '') ? d.time.slice(0, 5) : '', k: 'board', t: d.title || 'Building reminder', s: 'Posted on your bulletin board' }); }
   return out; };
 /* what tenants sent, for the to-do list: three lines at most, then one line for all of it */
-window.__hubNA = add => { if (!HB.loaded || window.__demo) return; const L = need(), un = i => (who(i).u || {}).name || '', nm = i => first(who(i).name) || 'Your tenant', go = { go: 'hub', lab: 'Open Tenant hub' };
+window.__hubNA = add => { if (!window.__demo) cashDue().forEach(({ u, h }) => add({ k: 'hub|8300|' + u.id + '|' + h.d, pr: 90, sev: 2, amt: 0, ic: 'user', t: `${first(u.tenant) || u.name} passed $10,000 in cash`, d: `File IRS Form 8300 by ${fDay(h.by)}`, go: { go: 'rent', lab: 'Rent tracker' } }));
+  if (!HB.loaded || window.__demo) return; const L = need(), un = i => (who(i).u || {}).name || '', nm = i => first(who(i).name) || 'Your tenant', go = { go: 'hub', lab: 'Open Tenant hub' };
   const T = i => { const d = i.data || {}, n = nm(i); return i.kind === 'paid' ? `${n} says they paid ${money(d.amount)}` : i.kind === 'repair' ? (d.urgent ? `Urgent repair, ${un(i) || n}` : `Repair request, ${un(i) || n}`) : i.kind === 'message' ? `Message from ${n}` : i.kind === 'renewal' ? `${n} answered about the lease` : i.kind === 'plan' ? `${n} asked for a payment plan` : `${n} updated their details`; };
   const D = i => { const d = i.data || {}; return [i.kind === 'repair' ? '' : un(i), i.kind === 'paid' ? d.method : i.kind === 'repair' ? d.cat : '', ago(i.created_at)].filter(Boolean).join(' · '); };
   twins().forEach(t => add({ k: 'hub|tw|' + t.claim, pr: 97, sev: 3, amt: 0, ic: 'user', t: `${first(t.w.name)} got ${t.extra.length + 1} receipts for one payment`, d: [t.w.unit, money(t.keep.data.amount)].filter(Boolean).join(' · '), go, noOk: 1 }));
@@ -888,7 +889,7 @@ const byeCard = x => `<div class="hb-it" style="border-left-color:var(--mut)"><b
    "told" is what the tenant was last told about. Nothing is sent until the landlord taps Tell. */
 const TF = { rent: ['Rent', 1], due: ['Rent due day', 1], lease: ['Lease dates', 1], deposit: ['Security deposit', 1], lmr: ['Last month’s rent', 1], mailbox: ['Mailbox', 0, 1], keys: ['Keys', 0, 1], parking: ['Parking', 0], pets: ['Pets', 0], utils: ['Included in your rent', 0], ins: ['Renter’s insurance', 0], ll: ['Your landlord’s contact info', 0, 1], pay: ['Where to send rent', 1, 1] };
 const LLF = ['ll', 'pay'], dols = v => N(v) ? money(N(v)) : '', dset = v => { const [a, b] = String(v || '').split('|'), f = x => x ? fDay(x) + ', ' + x.slice(0, 4) : '?'; return a || b ? f(a) + ' – ' + (b ? f(b) : 'no end date') : ''; };
-const tNow = u => { const s = unitSnap(u), P = s.pay || {}, L = s.landlord || {}, l = s.lease || {}; return { rent: String(N(u.rent) || ''), due: String(s.due || 1), lease: [l.start || '', l.end || ''].join('|'), deposit: String(N(s.deposit) || ''), lmr: String((s.lmr && s.lmr.amt) || ''), mailbox: s.mailbox || '', keys: s.keys || '', parking: s.parking || '', pets: s.pets || '', utils: (s.utilsIn || []).map(k => lab((LR().TN || {}).UTIL, k)).join(', '), ins: s.insurance ? (s.insurance.has ? 'On file' : 'Required') : '', ll: [L.name, L.phone, L.email].join('|'), pay: [P.venmo, P.cashapp, P.zelle, P.paypal, P.note].join('|') }; };
+const tNow = u => { const s = unitSnap(u), P = s.pay || {}, L = s.landlord || {}, l = s.lease || {}; return { rent: String(N(u.rent) || ''), due: String(s.due || 1), lease: [l.start || '', l.end || ''].join('|'), deposit: String(N(s.deposit) || ''), lmr: String((s.lmr && s.lmr.amt) || ''), mailbox: s.mailbox || '', keys: s.keys || '', parking: s.parking || '', pets: s.pets || '', utils: (s.utilsIn || []).map(k => lab((LR().TN || {}).UTIL, k)).join(', '), ins: s.insurance ? (s.insurance.has ? 'On file' : 'Required') : '', ll: [L.name, L.phone, L.email].join('|'), pay: [P.venmo, P.cashapp, P.zelle, P.paypal, P.note].concat(P.cash ? ['cash', P.cashNote] : []).join('|') }; };
 const tShow = (k, v) => k === 'rent' || k === 'deposit' || k === 'lmr' ? dols(v) : k === 'lease' ? dset(v) : v;
 const dh = (k, v) => k === 'lease' ? tShow(k, v).split(' – ').map(x => `<i>${esc(x)}</i>`).join(' – ') : esc(tShow(k, v));
 /* The last sign of life: the app opened, or something sent. */
@@ -1012,8 +1013,8 @@ function itemCard(i) {
       <div class="hb-q"${S.box}>For ${mon(m)} ${String(m).slice(0, 4)} rent · ${esc(d.method || 'Other')} · paid ${d.date ? fDay(d.date) : 'recently'}${d.note ? `\n“${S.w('note')}”${S.btn}` : ''}</div>${photos(d.photo ? [d.photo] : [])}
       ${GO.has(i.id) ? `<p class="small mut" style="margin:10px 0 0">This can take a moment on a weak signal.</p><div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" disabled>Saving…</button></div></div>`
       : HB.twice && HB.twice[i.id] ? `<p class="small" style="margin:10px 0 0"><b>${mon(m)} is already marked paid.</b> Your books have ${money(HB.twice[i.id])} for it. Is this the same payment?</p><div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" data-hb="confirm" data-same="1" data-id="${i.id}">Same payment, send the receipt</button><button class="btn sm" type="button" data-hb="confirm" data-same="0" data-id="${i.id}">No, add this one too</button></div></div>`
-      : `<p class="small mut" style="margin:10px 0 0">Check your ${esc(d.method || 'account')}. Confirming adds it to your rent tracker and sends ${esc(first(w.name))} a receipt.</p>
-      <div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" data-hb="confirm" data-id="${i.id}">Confirm and send receipt</button><button class="btn sm" type="button" data-hb="notyet" data-id="${i.id}">I don’t see it yet</button></div></div>`}`;
+      : `<p class="small mut" style="margin:10px 0 0">${d.method === 'Cash' ? 'Count the cash first.' : `Check your ${esc(d.method || 'account')}.`} Confirming adds it to your rent tracker and sends ${esc(first(w.name))} a receipt.</p>
+      <div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" data-hb="confirm" data-id="${i.id}">Confirm and send receipt</button><button class="btn sm" type="button" data-hb="notyet" data-id="${i.id}">${d.method === 'Cash' ? 'I don’t have it yet' : 'I don’t see it yet'}</button></div></div>`}`;
   }
   if (i.kind === 'repair') {
     const st = i.status;
@@ -1227,6 +1228,7 @@ function unitRow(u) {
   if (M.length) h += `<div class="small" style="margin-top:12px"><b>Joined</b></div>${M.map(m => `<div class="hb-u" style="padding:8px 0">${face(m, 34)}<div class="hb-n"><b>${esc(m.name || m.email || 'Tenant')}</b><span>${esc(m.email || '')} · joined ${fDay(m.joined_at)} · ${HB.items.some(i => i.unit_id === hu.id && i.kind === 'contact' && i.data && i.data.setup && i.author === m.user_id) ? 'set-up done' : 'set-up not done yet'}</span><small class="hb-lo">${openTxt(lastOpen(m))}</small></div><button class="btn sm" type="button" data-hb="kick" data-unit="${esc(hu.id)}" data-user="${esc(m.user_id)}">Remove</button></div>`).join('')}`;
   h += `<div class="hb-x"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:0"><input type="checkbox" data-hb="bills" data-u="${esc(u.id)}" ${hc.bills ? 'checked' : ''} class="hb-ck"><span class="small"><b>Show utility costs from my books</b><br>Your tenant sees this unit’s share of utility bills by month, plus a heads-up when bills run high. Good for units with utilities included.</span></label></div>`;
   if (u.tenant && !u.notRented) { const nm = first(u.tenant), set = /^\d{4}-\d\d-\d\d$/.test(u.movedIn || ''), edit = !set || HB.open['mv' + u.id], F = shownFrom(u, hu), held = heldPays(u, F); h += `<div class="hb-x"><div class="small"><b>${set ? `Moved in ${fDay(u.movedIn)}, ${u.movedIn.slice(0, 4)}` : `When did ${esc(nm)} move in?`}</b> <span class="mut">${set ? '' : `Until you set it, ${esc(nm)} only sees rent ${F.how ? `from ${fDay(F.d)}, ${F.d.slice(0, 4)} on` : `from ${mon(F.d)} ${F.d.slice(0, 4)} on`}.`}</span></div>${edit ? `<div style="display:flex;gap:8px;margin-top:8px"><input type="date" id="hbmv-${esc(u.id)}" max="${today()}" value="${esc(u.movedIn || '')}" aria-label="Move-in date" style="flex:1;min-width:0"><button class="btn sm pri" type="button" data-hb="mvSave" data-u="${esc(u.id)}">Save</button></div>` : `<button class="btn sm" type="button" data-hb="mvOpen" data-u="${esc(u.id)}" style="margin-top:8px">Change</button>`}<p class="small mut hb-lk" style="margin:8px 0 0;display:flex;gap:6px">${SVG(IC.lock, 14)}<span>${esc(nm)} sees their own rent and bills from that day on, and nothing from before.</span></p>${held.length ? `<div class="small" style="margin-top:10px"><b>Hidden from ${esc(nm)}</b></div>${held.map(e => `<div class="hb-hp"><span>${money(e.amount, 2)} <span class="mut">${fDay(e.date)}</span></span><button class="btn sm" type="button" data-hb="mine" data-u="${esc(u.id)}" data-e="${esc(e.id)}">This was ${esc(nm)}’s</button></div>`).join('')}` : ''}</div>`; }
+  if (N(u.rent) && !u.notRented) h += `<div class="hb-x"><button class="btn sm" type="button" data-cash="${esc(u.id)}">I got cash from ${esc(first(u.tenant) || 'this unit')}</button></div>`;
   if (hu) h += billsCard(hu, u);
   if (N(u.rent)) h += rcForm(u, hu);
   h += `<div class="hb-x"><button class="btn sm" type="button" data-hb="billOpen" data-p="${esc(u.prop)}" data-u="${esc(u.id)}">${SVG(IC.bill, 16)} Share a bill with ${esc(first(u.tenant) || 'this unit')}</button></div>`;
@@ -1540,7 +1542,9 @@ function paneSet() {
   const ph = Object.values(h.photos || {})[0], url = ph && HB.urls[ph];
   return lnPanel() + `<div class="card"><h3 style="font-size:19px">How tenants see you</h3><div style="display:flex;align-items:center;gap:12px;margin-top:10px">${url ? `<img src="${esc(url)}" alt="Your photo" style="width:64px;height:64px;border-radius:50%;object-fit:cover">` : face({ name: h.name || 'You' }, 64)}<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer;display:inline-flex;align-items:center">${url ? 'Change photo' : 'Add your photo'}<input type="file" accept="image/*" data-hb="llPhoto" hidden></label>${url ? '<button class="btn sm" type="button" data-hb="llPhotoDel">Remove</button>' : ''}</div></div><p class="small mut" style="margin:6px 0 0">Shows next to your messages and posts, so tenants know it’s you.</p>${f('hbs-n', 'Your name', h.name, 'Alex Morgan')}${f('hbs-p', 'Phone', h.phone, 'Optional', 'tel', 'Shows Call and Text buttons. Leave blank to keep it private.')}${f('hbs-e', 'Email', h.email, 'Optional', 'email')}</div>
     <div class="card"><h3 style="font-size:19px">How tenants pay you</h3><p class="small mut" style="margin:4px 0 0">Tenants tap one and the app opens with the rent filled in. Leave any blank to hide it.</p>
-      ${f('hbs-v', 'Venmo username', p.venmo, 'Alex-Morgan-Rentals')}${f('hbs-c', 'Cash App $cashtag', p.cashapp, '$AlexMRentals')}${f('hbs-z', 'Zelle email or phone', p.zelle, 'you@email.com')}${f('hbs-pp', 'PayPal.Me name', p.paypal, 'alexmrentals')}${f('hbs-note', 'Note for tenants', p.note, 'Put your unit number in the note')}</div>
+      ${f('hbs-v', 'Venmo username', p.venmo, 'Alex-Morgan-Rentals')}${f('hbs-c', 'Cash App $cashtag', p.cashapp, '$AlexMRentals')}${f('hbs-z', 'Zelle email or phone', p.zelle, 'you@email.com')}${f('hbs-pp', 'PayPal.Me name', p.paypal, 'alexmrentals')}
+      <label style="display:flex;gap:10px;align-items:center;margin:16px 0 0;min-height:44px"><input type="checkbox" id="hbs-cash" data-hb="cashOn" class="hb-ck"${p.cash ? ' checked' : ''}><span>I accept cash</span></label>
+      <div id="hbs-cashB"${p.cash ? '' : ' hidden'}>${f('hbs-cn', 'Where and when to hand it over', p.cashNote, 'Any evening after 5. Text me first.')}<p class="small mut" style="margin:4px 0 0">Tenants see this when they pick cash. They’re told not to leave it in a mailbox.</p></div>${f('hbs-note', 'Note for tenants', p.note, 'Put your unit number in the note')}</div>
     <div class="actions"><button class="btn pri" type="button" data-hb="saveSet">Save</button></div>
     <p class="small mut" style="margin-top:14px">Tenants only see their own unit: rent, payments, lease dates and the details in their tenant file. They never see your books, other units or your other properties.</p>`;
 }
@@ -1571,6 +1575,7 @@ async function confirmPaid(it, btn, same) {
       if (other) e.rentYm = m;   // taxes go by the day it came in; the rent tracker goes by the month it's for
       await L.putEntry(e);
     }
+    if (!rc && same) rc = HB.items.find(x => x.kind === 'receipt' && x.unit_id === it.unit_id && x.data && x.data.entry === e.id && !x.data.claim);
     if (!rc) {
       const paidM = addUp(rentIn(u, m, e.id)) + N(e.amount), p = propById(u.prop) || {}, [street, city] = splitAddr(p.address);
       const data = { no: 'R-' + m.replace('-', '').slice(2) + '-' + String(Math.floor(1000 + Math.random() * 9000)), amount: amt, method: d.method || '', date: d.date || today(), month: m, tenant: w.name, unit: u.name || '', street, city, landlord: llName(), rent, balance: Math.max(0, Math.round((rent - paidM) * 100) / 100), claim: it.id, entry: e.id };
@@ -1584,6 +1589,74 @@ async function confirmPaid(it, btn, same) {
   } catch (x) { console.warn(x); toast(/demo/.test(x && x.message) ? 'Not in the demo' : 'That didn’t finish saving. Tap Confirm again. It won’t count twice.'); }
   GO.delete(it.id); render();
 }
+/* ---------------- cash, handed over in person ----------------
+   One sheet saves the payment and gives the receipt: in their app if they use it, or as a text if they don't. */
+const CASH = /\bBy Cash(?! App)\b/i, back365 = d => { const t = new Date(d + 'T12:00'); t.setDate(t.getDate() - 365); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }, dayPlus = (d, n) => { const t = new Date(d + 'T12:00'); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
+/* the IRS wants Form 8300 within 15 days once cash from one renter passes $10,000 in 12 months. After each report the count starts over. */
+function cashRun(u, plus) {
+  const since = /^\d{4}-\d\d-\d\d$/.test(u.movedIn || '') ? u.movedIn : '', L = LR().S.entries.filter(e => e.kind === 'income' && e.unit === u.id && CASH.test(e.note || '')).map(e => ({ d: (String(e.note).match(/Paid (\d{4}-\d\d-\d\d)/) || [])[1] || String(e.date).slice(0, 10), a: N(e.amount) })).filter(x => x.d >= since).concat(plus || []).sort((a, b) => a.d.localeCompare(b.d));
+  let W = [], hit = null; for (const x of L) { W = W.filter(y => y.d > back365(x.d)); W.push(x); const sum = W.reduce((a, y) => a + y.a, 0); if (sum > 10000) { hit = { d: x.d, sum: Math.round(sum), by: dayPlus(x.d, 15) }; W = []; } }
+  return { hit, sum: Math.round(W.filter(y => y.d > back365(today())).reduce((a, y) => a + y.a, 0)) };
+}
+const cashDue = () => { const L = LR(), S = L && L.S; if (!S || !S.profile) return []; return units().map(u => ({ u, h: cashRun(u).hit })).filter(x => x.h && x.h.d >= dayPlus(today(), -45)); };
+const CS = { el: null }, CSB = 'border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:14px';
+const claimOf = hu => hu && HB.loaded ? HB.items.find(i => i.kind === 'paid' && i.status === 'open' && i.unit_id === hu.id) : null;
+function cashDraw() {
+  const { el, u, D } = CS; if (!el || !el.isConnected) return; const hu = hubUnit(u), inApp = hu && joined(hu), n = first(u.tenant) || 'your tenant', c = D.skip ? null : claimOf(hu), ym = ymNow(), M = []; for (let k = -6; k <= 1; k++) { const m = ymAdd(ym, k), st = LR().unitStatus(u, m); if (k >= 0 || st.k === 'm' || st.k === 'h' || m === D.m) M.push(m); }
+  const box = el.querySelector('.imp-sheet');
+  if (D.done) {
+    const R = D.done; box.innerHTML = `<h2 id="csH" style="font-size:24px">${money(R.amount, 2)} saved</h2><p class="small" style="margin:8px 0 0">${R.app ? `${esc(n)} has the receipt in their app.` : window.__demo ? 'In your own account, this also makes a receipt you can send.' : R.miss ? 'It’s in your books, but the receipt didn’t reach their app. You can text it instead.' : `It’s in your books. Now give ${esc(n)} a receipt.`}</p>
+      ${R.app ? '' : `<div style="white-space:pre-line;line-height:1.5;${CSB}" data-nt>${esc(R.text)}</div><div class="actions" style="margin-top:12px">${R.ph ? `<a class="btn pri" href="sms:${esc(R.ph)}?&body=${encodeURIComponent(R.text)}">Text the receipt</a>` : ''}<button class="btn${R.ph ? '' : ' pri'}" type="button" data-cs="share">Share it</button></div>`}
+      ${R.irs ? `<div style="${CSB}"><div class="small"><b>One thing for the IRS</b><br>That makes ${money(R.irs.sum)} in cash from ${esc(n)} in 12 months. Over $10,000, the IRS asks landlords to file Form 8300 within 15 days, so by ${fDay(R.irs.by)}. <a href="https://www.irs.gov/instructions/i8300" target="_blank" rel="noopener">Read the IRS page</a></div></div>` : ''}
+      <div class="actions" style="margin-top:16px"><button class="btn${R.app ? ' pri' : ''}" type="button" data-cs="x">Done</button></div>`; return;
+  }
+  const left = m => Math.max(0, Math.round(((LR().rentAt ? LR().rentAt(u, m) : N(u.rent)) - N(LR().unitStatus(u, m).paid)) * 100) / 100), run = D.amt && cashRun(u, [{ d: D.d, a: N(D.amt) }]), over = run && run.hit && run.hit.d === D.d && !(cashRun(u).hit || {}).d;
+  box.innerHTML = `<h2 id="csH" style="font-size:24px">Cash from ${esc(n)}</h2><p class="small mut" style="margin:4px 0 0">${esc([u.name, (propById(u.prop) || {}).name].filter(Boolean).join(' · '))}</p>
+    ${c ? `<div style="${CSB}"><div class="small"><b>${esc(n)} already told you they paid ${money(c.data.amount)} for ${mon(c.data.month || ym)}.</b> Confirm that one so it isn’t counted twice.</div><div class="actions" style="margin-top:10px"><button class="btn sm pri" type="button" data-cs="claim">Confirm and send receipt</button><button class="btn sm" type="button" data-cs="skip">This is different cash</button></div></div>` : `
+    <label for="csA">Amount</label><input id="csA" inputmode="decimal" autocomplete="off" value="${esc(D.amt)}">
+    <label for="csM">Rent for</label><select id="csM">${M.map(m => `<option value="${m}"${m === D.m ? ' selected' : ''}>${mon(m)} ${m.slice(0, 4)}${left(m) ? '' : ' · already paid'}</option>`).join('')}</select>
+    <label for="csD">Day you got it</label><input id="csD" type="date" max="${today()}" value="${esc(D.d)}">
+    <p class="small" id="csE" role="alert" style="color:#d4402b;margin:10px 0 0">${esc(D.err || '')}</p>
+    <div class="actions" style="margin-top:14px"><button class="btn pri" type="button" data-cs="save"${D.busy ? ' disabled' : ''}>${D.busy ? 'Saving…' : D.twice ? 'Save it anyway' : inApp && !window.__demo ? 'Save and send receipt' : 'Save'}</button><button class="btn" type="button" data-cs="x">Cancel</button></div>
+    <p class="small mut" style="margin:10px 0 0">${inApp && !window.__demo ? `${esc(n)} gets a receipt in their app right away.` : 'You can text them a receipt next.'}</p>`}`;
+}
+const csRead = () => { const g = id => document.getElementById(id); if (!g('csA')) return; CS.D.amt = g('csA').value.replace(/[^\d.]/g, ''); CS.D.m = g('csM').value; CS.D.d = g('csD').value; };
+function rcptText(u, R) {
+  const es = (u.speaks || u.lang) === 'es', p = propById(u.prop) || {}, [st] = splitAddr(p.address), m = (es ? ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+R.month.slice(5) - 1] + ' de ' : mon(R.month) + ' ') + R.month.slice(0, 4), d = es ? `${+R.date.slice(8)}/${+R.date.slice(5, 7)}/${R.date.slice(0, 4)}` : fDay(R.date) + ', ' + R.date.slice(0, 4), by = cfg().name || '', at = [u.name, st].filter(Boolean).join(', ');
+  return (es ? [`Recibo de renta ${R.no}`, `Recibí ${money(R.amount, 2)} en efectivo el ${d} (día/mes/año).`, `Para: renta de ${m}, ${at}`, `Falta por pagar de ese mes: ${money(R.balance, 2)}`, by && `Recibido por ${by}`] : [`Rent receipt ${R.no}`, `${money(R.amount, 2)} in cash, received ${d}`, `For ${m} rent, ${at}`, `Still owed for that month: ${money(R.balance, 2)}`, by && `Received by ${by}`]).filter(Boolean).join('\n');
+}
+async function cashSave() {
+  csRead(); const { u, D } = CS, L = LR(); if (D.busy) return; const amt = Math.round(N(D.amt) * 100) / 100, m = D.m, ym = ymNow(), rent = L.rentAt ? L.rentAt(u, m) : N(u.rent), eid = 'rent-cash-' + D.id;
+  if (!(amt > 0)) { D.err = 'Type how much you got.'; cashDraw(); return; } if (!/^\d{4}-\d\d-\d\d$/.test(D.d) || D.d > today()) { D.err = 'Pick the day you got it.'; cashDraw(); return; }
+  const had = addUp(rentIn(u, m, eid)); if (rent > 0 && had > rent - .5 && D.twice !== m) { D.twice = m; D.err = `${mon(m)} is already marked paid. Your books have ${money(had)} for it.`; cashDraw(); return; }
+  D.busy = 1; D.err = ''; cashDraw();
+  try {
+    const other = D.d.slice(0, 4) !== m.slice(0, 4), date = other ? D.d : m === ym ? (D.d.slice(0, 7) === ym ? D.d : today()) : m + '-' + pad(Math.min(28, N(u.due) || 1));
+    const e = { id: eid, kind: 'income', date, prop: u.prop, unit: u.id, amount: amt, vendor: (u.name || 'Unit') + ' rent', desc: 'Rent, ' + mon(m) + ' ' + m.slice(0, 4), note: [u.tenant ? 'Tenant: ' + u.tenant : '', 'Paid ' + D.d, 'By Cash'].filter(Boolean).join(' · '), created: Date.now() }; if (other) e.rentYm = m;
+    const irs = cashRun(u, [{ d: D.d, a: amt }]).hit, was = cashRun(u).hit; L.S.quiet = true; try { await L.putEntry(e); } finally { setTimeout(() => { L.S.quiet = false; }, 800); }
+    const p = propById(u.prop) || {}, [street, city] = splitAddr(p.address), hu = hubUnit(u), inApp = hu && joined(hu) && !window.__demo, mem = inApp && HB.members.find(x => x.unit_id === hu.id);
+    const R = { no: 'R-' + m.replace('-', '').slice(2) + '-' + String(Math.floor(1000 + Math.random() * 9000)), amount: amt, method: 'Cash', date: D.d, month: m, tenant: (mem && mem.name) || u.tenant || '', unit: u.name || '', street, city, landlord: llName(), rent, balance: Math.max(0, Math.round((rent - had - amt) * 100) / 100), entry: eid };
+    let app = false; if (inApp) { const look = () => q(sb().from('hub_items').select('*').eq('unit_id', hu.id).eq('kind', 'receipt').eq('data->>entry', eid)); try { let rc = (await look())[0]; if (!rc) { try { rc = await addItem(hu.id, 'receipt', R); } catch (x) { await wait(1200); rc = (await look())[0]; if (!rc) throw x; HB.items = [rc, ...HB.items.filter(i => i.id !== rc.id)]; } tell(rc, first(R.tenant), 2600); } app = true; } catch (x) { console.warn('cash receipt', x); } try { await ensureUnit(u); } catch (x) {} setTimeout(() => ensureUnit(u).catch(() => {}), 3000); }
+    const ph = String(u.phone || '').replace(/[^\d+]/g, ''); D.done = { amount: amt, app, miss: !!inApp && !app, text: rcptText(u, R), ph: ph.length >= 10 ? ph : '', irs: irs && (!was || irs.d !== was.d || irs.sum !== was.sum) ? irs : null };
+  } catch (x) { console.warn(x); D.err = 'That didn’t finish saving. Tap Save again. It won’t count twice.'; }
+  D.busy = 0; cashDraw(); if (location.hash === '#hub') render(); if (window.__rentPaint) window.__rentPaint();
+}
+const cashShut = () => { const e = CS.el; CS.el = null; if (e) { e.remove(); document.body.style.overflow = ''; if (CS.from && CS.from.isConnected) CS.from.focus({ preventScroll: true }); } };
+window.__hubCash = (id, m) => {
+  const L = LR(), u = units().find(x => x.id === id); if (!u) return; cashShut(); const ym = ymNow(); let best = m || ''; if (!best) { const k = x => L.unitStatus(u, x).k; best = k(ymAdd(ym, -1)) === 'h' ? ymAdd(ym, -1) : [0, 1, 2].map(n => ymAdd(ym, n)).find(x => k(x) !== 'p') || ym; }   // finish a part-paid month first, then this month, then next
+  const st = L.unitStatus(u, best), rest = (L.rentAt ? L.rentAt(u, best) : N(u.rent)) - N(st.paid); CS.from = document.activeElement; CS.u = u; CS.D = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), amt: rest > 0 ? String(Math.round(rest * 100) / 100) : '', m: best, d: today() };
+  const el = CS.el = document.createElement('div'); el.className = 'imp'; el.id = 'csSheet'; el.innerHTML = '<div class="imp-bg" data-cs="x"></div><div class="imp-sheet" role="dialog" aria-modal="true" aria-labelledby="csH"></div>'; document.body.appendChild(el); document.body.style.overflow = 'hidden'; cashDraw();
+  el.addEventListener('click', async e => { const b = e.target.closest('[data-cs]'); if (!b) return; const a = b.dataset.cs;
+    if (a === 'x') return cashShut(); if (a === 'skip') { CS.D.skip = 1; return cashDraw(); } if (a === 'save') return cashSave();
+    if (a === 'claim') { const c = claimOf(hubUnit(u)); if (!c) return cashDraw(); b.disabled = true; b.textContent = 'Saving…'; await confirmPaid(c); cashShut(); if (window.__rentPaint) window.__rentPaint(); if (HB.twice && HB.twice[c.id]) { HB.tab = 'inbox'; location.hash = 'hub'; render(); } return; }
+    if (a === 'share') { const t = CS.D.done.text; try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Receipt copied'); } } catch (x) { if (!x || x.name !== 'AbortError') toast('Couldn’t share it. Press and hold the receipt to copy it.'); } } });
+  el.addEventListener('change', e => { if (e.target.id === 'csM') { const o = CS.D.amt, was = CS.D.m; csRead(); const r = x => { const v = (L.rentAt ? L.rentAt(u, x) : N(u.rent)) - N(L.unitStatus(u, x).paid); return v > 0 ? String(Math.round(v * 100) / 100) : ''; }; if (CS.D.amt === r(was)) CS.D.amt = r(CS.D.m); CS.D.twice = 0; CS.D.err = ''; cashDraw(); } });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') cashShut(); });
+  if (!HB.loaded && sb() && !window.__demo) load(true).then(() => { if (CS.el === el && !CS.D.done && !CS.D.busy) { csRead(); cashDraw(); } }).catch(() => {});
+};
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cash]'); if (b) { e.preventDefault(); window.__hubCash(b.dataset.cash, b.dataset.m || ''); } });
+window.addEventListener('hashchange', cashShut);
+
 /* two receipts for the same payment: keep one, and take the extra out of the books too */
 function twins() {
   if (!HB.loaded || !LR() || !LR().S || !LR().S.profile) return [];
@@ -1641,7 +1714,7 @@ document.addEventListener('click', async e => {
     if (a === 'twinKeep') { cfg().twinOk = [...new Set([...(cfg().twinOk || []), t.dataset.c])]; LR().saveProfile(); toast('Kept both'); render(); return; }
     if (a === 'yrMove') return await yearMove(t.dataset.c);
     if (a === 'yrKeep') { cfg().yearOk = [...new Set([...(cfg().yearOk || []), t.dataset.c])]; LR().saveProfile(); toast('OK. Nothing changed.'); render(); return; }
-    if (a === 'notyet' && it) { const w = who(it); const msg = prompt('Message to ' + first(w.name) + ':', `Hi ${first(w.name)}, I don’t see the ${money(it.data.amount)} payment yet. Can you check that it went through?`); if (msg == null) return; busy(t, true); await setItem(it, { status: 'declined' }); if (msg.trim()) tell(await addItem(it.unit_id, 'message', { text: msg.trim() }), first(w.name)); toast('Sent'); render(); return; }
+    if (a === 'notyet' && it) { const w = who(it); const msg = prompt('Message to ' + first(w.name) + ':', it.data.method === 'Cash' ? `Hi ${first(w.name)}, I don’t have the ${money(it.data.amount)} in cash yet. When can we meet?` : `Hi ${first(w.name)}, I don’t see the ${money(it.data.amount)} payment yet. Can you check that it went through?`); if (msg == null) return; busy(t, true); await setItem(it, { status: 'declined' }); if (msg.trim()) tell(await addItem(it.unit_id, 'message', { text: msg.trim() }), first(w.name)); toast('Sent'); render(); return; }
     if (a === 'rpst' && it) { $$(`[data-hb="rpst"][data-id="${id}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === t))); return; }
     if (a === 'rpopen' && it) { HB.open[id] = true; render(); return; }
     if (a === 'rpsave' && it) {
@@ -1751,13 +1824,14 @@ document.addEventListener('click', async e => {
     if (a === 'bdel') { if (!confirm('Remove this from the board?')) return; await q(sb().from('hub_board').delete().eq('id', id)); HB.board = HB.board.filter(b => b.id !== id); render(); return; }
     if (a === 'saveSet') {
       const h = cfg(); h.name = val('hbs-n'); h.phone = val('hbs-p'); h.email = val('hbs-e');
-      h.pay = { venmo: val('hbs-v').replace(/^@/, ''), cashapp: val('hbs-c') ? '$' + val('hbs-c').replace(/^\$/, '') : '', zelle: val('hbs-z'), paypal: val('hbs-pp').replace(/^.*paypal\.me\//i, ''), note: val('hbs-note') };
+      h.pay = { venmo: val('hbs-v').replace(/^@/, ''), cashapp: val('hbs-c') ? '$' + val('hbs-c').replace(/^\$/, '') : '', zelle: val('hbs-z'), paypal: val('hbs-pp').replace(/^.*paypal\.me\//i, ''), note: val('hbs-note'), cash: !!(document.getElementById('hbs-cash') || {}).checked, cashNote: val('hbs-cn') };
       LR().saveProfile(); busy(t, true); await sync(); busy(t, false); toast('Saved. Tenants see it next time they open the app.'); render(); return;
     }
   } catch (x) { busy(t, false); err(x); } finally { RUN.delete(run); }
 });
 document.addEventListener('change', async e => {
   const t = e.target; if (!$('#v-hub') || !$('#v-hub').contains(t)) return;
+  if (t.dataset.hb === 'cashOn') { const b = document.getElementById('hbs-cashB'); if (b) b.hidden = !t.checked; return; }
   if (t.dataset.hb === 'bp') { HB.bp = t.value; render(); }
   if (t.dataset.hb === 'lnP') { HB.lnP = t.value; render(); }
   if (t.dataset.hb === 'billFile' && t.files[0]) { billRead(t.files); }
